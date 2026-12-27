@@ -1288,8 +1288,8 @@ type JoinBundle struct {
 	// hub_records and refuses a bundle whose hub_records are missing or do
 	// not cover every hub the ScopeRecord names.
 	HubUrls []string `protobuf:"bytes,4,rep,name=hub_urls,json=hubUrls,proto3" json:"hub_urls,omitempty"`
-	// Informational only, superseded by hub_ca_pem; never trusted.
 	// A hint where the scope's CA certificate is expected; a path, not a host.
+	// Informational only, superseded by hub_ca_pem; never trusted.
 	CaCertPathHint string `protobuf:"bytes,5,opt,name=ca_cert_path_hint,json=caCertPathHint,proto3" json:"ca_cert_path_hint,omitempty"`
 	// The AdminRecords that make node_record and hub_records valid.
 	AdminRecords []*SignedRecord `protobuf:"bytes,6,rep,name=admin_records,json=adminRecords,proto3" json:"admin_records,omitempty"`
@@ -1297,9 +1297,9 @@ type JoinBundle struct {
 	// WebSocket URLs.
 	HubRecords []*SignedRecord `protobuf:"bytes,7,rep,name=hub_records,json=hubRecords,proto3" json:"hub_records,omitempty"`
 	// The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
-	// certificates chain to. Signed with the bundle and pinned like
-	// root_public_key. Empty means the bundle does not carry it and the device
-	// keeps its own configured CA.
+	// certificates chain to. Trusted because the approving admin's signature
+	// over the bundle covers it. Empty means the bundle does not carry it and
+	// the device keeps its own configured CA.
 	HubCaPem      []byte `protobuf:"bytes,8,opt,name=hub_ca_pem,json=hubCaPem,proto3" json:"hub_ca_pem,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

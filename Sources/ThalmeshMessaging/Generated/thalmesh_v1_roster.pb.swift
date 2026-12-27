@@ -563,8 +563,8 @@ public nonisolated struct TMJoinBundle: Sendable {
   /// not cover every hub the ScopeRecord names.
   public var hubUrls: [String] = []
 
-  /// Informational only, superseded by hub_ca_pem; never trusted.
   /// A hint where the scope's CA certificate is expected; a path, not a host.
+  /// Informational only, superseded by hub_ca_pem; never trusted.
   public var caCertPathHint: String = String()
 
   /// The AdminRecords that make node_record and hub_records valid.
@@ -575,9 +575,9 @@ public nonisolated struct TMJoinBundle: Sendable {
   public var hubRecords: [TMSignedRecord] = []
 
   /// The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
-  /// certificates chain to. Signed with the bundle and pinned like
-  /// root_public_key. Empty means the bundle does not carry it and the device
-  /// keeps its own configured CA.
+  /// certificates chain to. Trusted because the approving admin's signature
+  /// over the bundle covers it. Empty means the bundle does not carry it and
+  /// the device keeps its own configured CA.
   public var hubCaPem: Data = Data()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()

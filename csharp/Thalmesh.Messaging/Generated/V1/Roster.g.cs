@@ -5031,8 +5031,8 @@ namespace Thalmesh.Messaging.V1 {
     private string caCertPathHint_ = "";
     /**
      * <summary>
-     *  Informational only, superseded by hub_ca_pem; never trusted.
      *  A hint where the scope's CA certificate is expected; a path, not a host.
+     *  Informational only, superseded by hub_ca_pem; never trusted.
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5083,9 +5083,9 @@ namespace Thalmesh.Messaging.V1 {
     /**
      * <summary>
      *  The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
-     *  certificates chain to. Signed with the bundle and pinned like
-     *  root_public_key. Empty means the bundle does not carry it and the device
-     *  keeps its own configured CA.
+     *  certificates chain to. Trusted because the approving admin's signature
+     *  over the bundle covers it. Empty means the bundle does not carry it and
+     *  the device keeps its own configured CA.
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
