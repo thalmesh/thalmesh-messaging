@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+// Application kinds: the message set of the agent app built on thalmesh.
+// They travel as Body.payload under the kind named in subjects.yaml; the
+// core (thalmesh.v1) does not depend on them.
+package thalmesh.app.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.App.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1;thalmeshappv1";
+option swift_prefix = "TMApp";
+
+// state.snapshot (event, every 30 s): the tabs on a node. Coarse when the
+// scope's policy withholds detail.
+message StateSnapshot {
+  int64 at_unix_ms = 1;
+  repeated SnapshotTab tabs = 2;
+  // Heartbeat only: tabs is empty and means "unchanged".
+  bool heartbeat = 3;
+  // Set when the tab list is withheld but the count is known.
+  optional int32 tab_count = 4;
+  optional bool caps_known = 5;
+  // Last user input on this node, unix milliseconds; 0 if unknown.
+  int64 last_input_unix_ms = 6;
+  // Heartbeat: the node installs an update (unset when it does not).
+  Updating updating = 7;
+  // When the node measured last_input_unix_ms, unix milliseconds; 0 if it
+  // sent no measurement (a stale one counts as none).
+  int64 input_at_unix_ms = 8;
+}
+
+// Updating is an update a node installs: the release and when the mark stops
+// counting.
+message Updating {
+  string to = 1;
+  int64 until_unix_ms = 2;
+}
+
+message SnapshotTab {
+  string id = 1;
+  // "manager", "child" or "terminal".
+  string tab_type = 2;
+  string name = 3;
+  string parent = 4;
+  string status = 5;
+  string title = 6;
+  string cwd = 7;
+  string model = 8;
+  string account = 9;
+  string scope = 10;
+  int64 since_unix_ms = 11;
+  bool long_running = 12;
+  bool attended = 13;
+  bool named = 14;
+  string session = 15;
+  bool roadmap = 16;
+  // Lease epoch held by this manager.
+  int64 lease = 17;
+  string moved_to = 18;
+}
+
+// presence.set (event): when the user last used this node.
+message PresenceSet {
+  string host = 1;
+  int64 last_input_unix_ms = 2;
+  int64 at_unix_ms = 3;
+}

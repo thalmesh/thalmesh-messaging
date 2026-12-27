@@ -1,0 +1,267 @@
+syntax = "proto3";
+
+package thalmesh.v1;
+
+import "thalmesh/v1/envelope.proto";
+
+option csharp_namespace = "Thalmesh.Messaging.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshv1;thalmeshv1";
+option swift_prefix = "TM";
+
+// The roster of one scope: who may administer it, which nodes and apps are
+// enrolled, their published epoch keys, and who is revoked for good. It is a
+// set of independently signed records, stored in the scope's ROSTER
+// key-value bucket on its hubs. The bucket is only storage: every reader
+// verifies every record itself, against the scope root key pinned in its
+// config. The verification rules and the reference implementation are in
+// thalmesh/thalmesh identity/ (Go, C#, Swift, shared test vectors).
+//
+// Keys: every public key is a P-256 point in SEC1 uncompressed form
+// (65 bytes, 0x04 || X || Y). A key id is
+//   SHA-256("thalmesh.v1.identity-key-id" || 0x00 || point)[0:16]
+// for signing keys (scope root, admin and identity keys), and
+//   SHA-256("thalmesh.v1.epoch-key-id" || 0x00 || point)[0:16]
+// for epoch keys. Everything is per (node, scope): a node in two scopes has
+// two identity keys, mailboxes, NATS users and epoch key series.
+
+// One signed roster record. `record` is the serialized record message that
+// `type` names; signatures cover those bytes, never a re-encoding.
+//
+// Signature input:
+//   "thalmesh.v1.RosterRecord" || 0x00 || u8(type) || record
+// with ECDSA P-256 / SHA-256, value as 64 bytes r||s (low S when signing;
+// verifiers accept either). The context keeps a record signature from ever
+// passing for a Body signature ("thalmesh.v1.SignedBody"), and u8(type)
+// keeps one record type from passing for another.
+message SignedRecord {
+  RecordType type = 1;
+  bytes record = 2;
+  // key_id names the signer: the scope root for SCOPE and ADMIN records, an
+  // admin for NODE (never the root), an unrevoked admin or the root for
+  // REVOCATION, and the node's identity key for EPOCH_KEY and LEASE.
+  Signature signature = 3;
+}
+
+enum RecordType {
+  RECORD_TYPE_UNSPECIFIED = 0;
+  RECORD_TYPE_SCOPE = 1;
+  RECORD_TYPE_ADMIN = 2;
+  RECORD_TYPE_NODE = 3;
+  RECORD_TYPE_EPOCH_KEY = 4;
+  RECORD_TYPE_REVOCATION = 5;
+  RECORD_TYPE_LEASE = 6;
+}
+
+// The scope itself, signed by the scope root. The highest version wins.
+message ScopeRecord {
+  string scope = 1;
+  // Must equal the root key pinned in the reader's config.
+  bytes root_public_key = 2;
+  // Node ids of the scope's hubs, in preference order.
+  repeated string hubs = 3;
+  uint64 version = 4;
+  int64 issued_at_unix_ms = 5;
+}
+
+// An approver key, signed by the scope root.
+message AdminRecord {
+  string scope = 1;
+  bytes admin_public_key = 2;
+  bytes key_id = 3;
+  // Free text naming the key's purpose; generic, never a person or host.
+  string label = 4;
+  int64 issued_at_unix_ms = 5;
+  // The admin's NATS user public nkey for this scope ("U..."). The hub
+  // gives it the hub API request subjects and the reply prefix
+  // _INBOX_<hex(key_id)> only; admins write ROSTER through roster.put.
+  string nats_user = 6;
+}
+
+enum DeviceKind {
+  DEVICE_KIND_UNSPECIFIED = 0;
+  // A computer running the node agent.
+  DEVICE_KIND_NODE = 1;
+  // A phone or the desktop app, a node of its own without a leaf server.
+  DEVICE_KIND_APP = 2;
+  // An approver terminal key with no mailbox.
+  DEVICE_KIND_ADMIN = 3;
+}
+
+// An enrolled node or app, signed by an admin (never the root).
+message NodeRecord {
+  string scope = 1;
+  // [a-z0-9][a-z0-9-]{0,31}; Body.node of what it sends.
+  string node_id = 2;
+  DeviceKind kind = 3;
+  bytes identity_public_key = 4;
+  bytes key_id = 5;
+  // ^[a-z0-9]{12,40}$, random, never derived from the node id.
+  string mailbox = 6;
+  // The node's NATS user public nkey for this scope ("U...").
+  string nats_user = 7;
+  // Roles this node may hold, e.g. "hub" or "assistant".
+  repeated string roles_allowed = 8;
+  // Hubs only: the leaf URLs nodes dial.
+  repeated string hub_leaf_urls = 9;
+  // Hubs only: the WebSocket URLs apps dial.
+  repeated string app_websocket_urls = 10;
+  int64 enrolled_at_unix_ms = 11;
+  // Hubs only: the NATS user public nkey ("U...") the hub service uses to
+  // reach the other hubs of the scope. Each other hub renders it as a user
+  // allowed only WebSocket connections, the hub API subjects and its own
+  // _INBOX_<hub node id>.> prefix; the hub's nats_user stays leaf-node only.
+  // Empty for every other node.
+  string peer_nats_user = 12;
+}
+
+// A node's published epoch key, signed by that node's identity key.
+message EpochKeyRecord {
+  string scope = 1;
+  string node_id = 2;
+  // RecipientWrap.epoch_key_id of envelopes sealed to this key.
+  bytes epoch_key_id = 3;
+  // The HPKE DHKEM(P-256) public key.
+  bytes public_key = 4;
+  int64 created_at_unix_ms = 5;
+}
+
+enum RevocationReason {
+  REVOCATION_REASON_UNSPECIFIED = 0;
+  REVOCATION_REASON_LOST = 1;
+  REVOCATION_REASON_RETIRED = 2;
+  REVOCATION_REASON_COMPROMISED = 3;
+}
+
+// A key that is out for good, signed by an admin or the scope root.
+// Revocation is permanent: the key id never becomes valid again.
+message RevocationRecord {
+  string scope = 1;
+  // The revoked identity or admin key.
+  bytes key_id = 2;
+  // The node the key belonged to; empty for an admin key.
+  string node_id = 3;
+  RevocationReason reason = 4;
+  int64 revoked_at_unix_ms = 5;
+  // Copied from the revoked NodeRecord, so the hubs can drop the NATS user,
+  // its mailbox consumer and its mail after the NodeRecord is gone.
+  string nats_user = 6;
+  string mailbox = 7;
+}
+
+// Who holds a role now, signed by the holder's identity key. The lease
+// protocol (renewal, takeover) is the hub service's.
+message LeaseRecord {
+  string scope = 1;
+  string role = 2;
+  string holder_node = 3;
+  uint64 epoch = 4;
+  int64 renewed_at_unix_ms = 5;
+}
+
+// The hub service API. ROSTER and LEASE live in a hub-only account that no
+// node, app or admin can reach; they are read and written only through
+// request/reply on these subjects of the scope account, served by the hub
+// service in queue group "hub" (see subjects.yaml, hub_*). The hub answers
+// only to reply subjects that start with "_INBOX_".
+//
+//   {scope}.hub.roster.put    SignedRecord          -> PutResult
+//   {scope}.hub.roster.get    RosterGet             -> RosterChunk
+//   {scope}.hub.roster.watch  (the hub publishes each newly stored SignedRecord)
+//   {scope}.hub.lease.put     SignedRecord (LEASE)  -> PutResult
+//   {scope}.hub.lease.get     LeaseGet              -> SignedRecord, or an empty payload when the role has no lease
+
+// The answer to a roster.put or lease.put. The hub stores a record only
+// after verifying it fully (chain to the pinned root, signer allowed for the
+// record type and node, nothing revoked); readers still verify it again.
+message PutResult {
+  bool ok = 1;
+  // Why the record was refused; empty when ok. Free text for logs; callers
+  // branch on ok only.
+  string reason = 2;
+}
+
+// A page request for the scope's current roster records.
+message RosterGet {
+  // 0 for the first page; then the revision of the previous chunk.
+  uint64 after_revision = 1;
+}
+
+// One page of current roster records, at most 256.
+message RosterChunk {
+  repeated SignedRecord records = 1;
+  // Pass as after_revision to get the next page.
+  uint64 revision = 2;
+  // True when more records follow.
+  bool more = 3;
+}
+
+// Asks for the current lease of a role.
+message LeaseGet {
+  string role = 1;
+}
+
+// What a joining device hands to an approver, out of band (R in the
+// pairing flow). The device first shows only its commitment
+//   C = SHA-256("thalmesh.v1.join-commit" || 0x00 || R)
+// and reveals R after it has seen the approver's JoinChallenge; both sides
+// then show
+//   SAS = u32be(SHA-256("thalmesh.v1.SAS" || 0x00 || R || approver_nonce ||
+//                        root_key_id || admin_key_id)[0:4]) mod 10^6
+// as six digits, each over the challenge it sent or received. The device
+// answers exactly one challenge per R, also after a restart. R is always the
+// bytes as transferred, never a re-encoding.
+message JoinRequest {
+  string scope = 1;
+  string node_id = 2;
+  DeviceKind kind = 3;
+  bytes identity_public_key = 4;
+  string nats_user = 5;
+  string mailbox = 6;
+  // 16 random bytes, fresh per request.
+  bytes device_nonce = 7;
+}
+
+// The approver's answer to a commitment. The device keeps root_key_id and
+// admin_key_id and later accepts only a SignedJoinBundle signed by that
+// admin under that root, so a relay can neither enrol it under a root of
+// its own nor change the bundle.
+message JoinChallenge {
+  // 16 random bytes, fresh per pairing.
+  bytes approver_nonce = 1;
+  // Key id of the scope root the device is enrolled under.
+  bytes root_key_id = 2;
+  // Key id of the approving admin key, which signs the bundle.
+  bytes admin_key_id = 3;
+}
+
+// The JoinBundle as the approver hands it over: its serialized bytes and the
+// approving admin's signature over
+//   "thalmesh.v1.JoinBundle" || 0x00 || bundle
+// (ECDSA P-256 / SHA-256, r||s). The device verifies it under the
+// challenge's admin_key_id before it reads anything in the bundle.
+message SignedJoinBundle {
+  // A serialized JoinBundle.
+  bytes bundle = 1;
+  Signature signature = 2;
+}
+
+// What the approver hands back to the joining device, inside a
+// SignedJoinBundle. The device checks every record under root_public_key
+// (whose key id must be the challenge's root_key_id) and takes hub URLs only
+// from the signed hub records.
+message JoinBundle {
+  SignedRecord scope_record = 1;
+  SignedRecord node_record = 2;
+  bytes root_public_key = 3;
+  // Unsigned; never used to dial. The device takes hub URLs only from
+  // hub_records and refuses a bundle whose hub_records are missing or do
+  // not cover every hub the ScopeRecord names.
+  repeated string hub_urls = 4;
+  // A hint where the scope's CA certificate is expected; a path, not a host.
+  string ca_cert_path_hint = 5;
+  // The AdminRecords that make node_record and hub_records valid.
+  repeated SignedRecord admin_records = 6;
+  // The NodeRecords of the scope's hubs, for their signed leaf and
+  // WebSocket URLs.
+  repeated SignedRecord hub_records = 7;
+}

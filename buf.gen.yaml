@@ -1,0 +1,22 @@
+version: v2
+# Local plugins only (pinned by scripts/tools.sh), so codegen needs no network.
+# No `clean`: the Go output root also holds hand-written code; scripts/gen.sh
+# deletes stale generated files itself.
+plugins:
+  - local: protoc-gen-go
+    out: go
+    opt:
+      - module=github.com/thalmesh/thalmesh-messaging/go
+  # Google.Protobuf binary codec only; consumers must not use the JSON,
+  # Any or descriptor/reflection APIs (not AOT-safe).
+  - protoc_builtin: csharp
+    protoc_path: .tools/bin/protoc
+    out: csharp/Thalmesh.Messaging/Generated
+    opt:
+      - file_extension=.g.cs
+      - base_namespace=Thalmesh.Messaging
+  - local: protoc-gen-swift
+    out: Sources/ThalmeshMessaging/Generated
+    opt:
+      - Visibility=Public
+      - FileNaming=PathToUnderscores

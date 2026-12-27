@@ -1,0 +1,49 @@
+{
+  "valid": [
+    { "fn": "local_out", "args": { "scope": "private", "kind": "assistant.ask" }, "want": "local.v1.out.private.assistant.ask" },
+    { "fn": "local_out_all", "args": { "scope": "work" }, "want": "local.v1.out.work.>" },
+    { "fn": "local_in", "args": { "scope": "acme-ops", "kind": "ack" }, "want": "local.v1.in.acme-ops.ack" },
+    { "fn": "local_in_all", "args": { "scope": "private" }, "want": "local.v1.in.private.>" },
+    { "fn": "local_ctl_envelope_get", "args": {}, "want": "local.v1.ctl.envelope.get" },
+    { "fn": "local_ctl_roster_get", "args": {}, "want": "local.v1.ctl.roster.get" },
+    { "fn": "local_ctl_status", "args": {}, "want": "local.v1.ctl.status" },
+    { "fn": "local_evt_delivery", "args": { "scope": "work" }, "want": "local.v1.evt.delivery.work" },
+    { "fn": "node_mailbox", "args": { "scope": "private", "mailbox": "k3q9z7m2x5w8r4t6" }, "want": "private.node.k3q9z7m2x5w8r4t6.in" },
+    { "fn": "role_mailbox", "args": { "scope": "work", "role": "assistant" }, "want": "work.role.assistant.in" },
+    { "fn": "mail_subjects", "args": { "scope": "private" }, "want_list": ["private.node.*.in", "private.role.*.in"] },
+    { "fn": "hub_roster_put", "args": { "scope": "scope-a" }, "want": "scope-a.hub.roster.put" },
+    { "fn": "hub_roster_get", "args": { "scope": "scope-a" }, "want": "scope-a.hub.roster.get" },
+    { "fn": "hub_roster_watch", "args": { "scope": "scope-a" }, "want": "scope-a.hub.roster.watch" },
+    { "fn": "hub_lease_put", "args": { "scope": "scope-a" }, "want": "scope-a.hub.lease.put" },
+    { "fn": "hub_lease_get", "args": { "scope": "scope-a" }, "want": "scope-a.hub.lease.get" }
+  ],
+  "invalid": [
+    { "token": "scope", "value": "local" },
+    { "token": "scope", "value": "Private" },
+    { "token": "scope", "value": "" },
+    { "token": "scope", "value": "a.b" },
+    { "token": "scope", "value": "*" },
+    { "token": "scope", "value": ">" },
+    { "token": "scope", "value": "-private" },
+    { "token": "scope", "value": "private\n" },
+    { "token": "scope", "value": "abcdefghijklmnopqrstuvwxyz0123456" },
+    { "token": "mailbox", "value": "node-a" },
+    { "token": "mailbox", "value": "short1" },
+    { "token": "mailbox", "value": "k3q9z7m2x5w8 r4t6" },
+    { "token": "mailbox", "value": "k3q9z7m2x5w8.r4t6" },
+    { "token": "mailbox", "value": "K3Q9Z7M2X5W8R4T6" },
+    { "token": "role", "value": "x>" },
+    { "token": "kind", "value": "assistant..ask" },
+    { "token": "kind", "value": "ask." },
+    { "token": "kind", "value": ".ask" },
+    { "token": "kind", "value": "a*" },
+    { "token": "kind", "value": "Ask" }
+  ],
+  "valid_tokens": [
+    { "token": "scope", "value": "abcdefghijklmnopqrstuvwxyz012345" },
+    { "token": "scope", "value": "private" },
+    { "token": "kind", "value": "assistant.ask" },
+    { "token": "mailbox", "value": "p8w2n5r7t3y6u9i4" },
+    { "token": "role", "value": "hub" }
+  ]
+}

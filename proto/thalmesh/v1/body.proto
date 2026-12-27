@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package thalmesh.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshv1;thalmeshv1";
+option swift_prefix = "TM";
+
+// One message, signed by its sender (SignedBody) and sealed to its
+// recipients. Also the plaintext a local process publishes on its node's
+// LOCAL account (local.v1.out): there the node agent stamps envelope_id,
+// node, seq, from and sent_at before it signs and seals.
+//
+// The message itself is `payload`, a serialized message of the type that
+// `kind` names in the kind table of subjects.yaml (core kinds from
+// thalmesh.v1, application kinds from thalmesh.app.v1).
+message Body {
+  // Same as RoutingHeader.envelope_id: binds the header to the signature.
+  bytes envelope_id = 1;
+  // Same as RoutingHeader.scope.
+  string scope = 2;
+  // Where the sender addressed it; checked against the subject it came from.
+  Destination destination = 3;
+  // Sending node's name. Checked against the roster entry of the signer.
+  string node = 4;
+  // Order is kept per (node, lane) only.
+  string lane = 5;
+  // Ordered lanes: gapless per (node, lane), from 1. Never restarts: not at a
+  // key epoch, not on restart (the node keeps it in its OUTBOX state).
+  // Unordered lanes: 0.
+  uint64 seq = 6;
+  MessageClass message_class = 7;
+  // Who on the sending node sent it; stamped by the node, never by a tab.
+  Sender from = 8;
+  // The envelope_id this replies to or is about, if any.
+  bytes re = 9;
+  // Unix milliseconds, sender's clock.
+  int64 sent_at_unix_ms = 10;
+  // Same as RoutingHeader.once.
+  bool once = 11;
+  // Exact expiry, unix milliseconds; the header carries it rounded up.
+  // Receivers cap it at sent_at_unix_ms + 7 days.
+  int64 expires_at_unix_ms = 12;
+  // Test traffic; receivers may file it apart.
+  bool test = 13;
+  // Message kind, e.g. "ack" or "assistant.ask" (kind token rules).
+  string kind = 14;
+  // The serialized message of that kind.
+  bytes payload = 15;
+  // The lane is unordered (acks, presence): no seq, no reorder buffer, no
+  // gap wait. Fixed per lane by the sender.
+  bool unordered = 16;
+  // The sender's own id of the message, from the client that handed it to its
+  // node agent (e.g. a host client's outbox id). Inside the seal, so hubs and
+  // the relay never see it. The agent copies it unchanged and never uses it;
+  // receivers use it only to drop a message they already got over another
+  // transport of the same client. Empty when the client has none.
+  string origin_id = 17;
+  // When the client queued the message, unix milliseconds on its own clock
+  // (origin_id's time). Inside the seal like origin_id; the agent copies it
+  // unchanged. For display only: no receiver rule reads it (expiry, order and
+  // dedup use sent_at_unix_ms, seq and envelope_id). 0 when the client has none.
+  int64 origin_sent_at_unix_ms = 18;
+}
+
+// The addressee: one node's mailbox, or a role in the scope.
+message Destination {
+  oneof target {
+    // The node's mailbox id (random, never a host name).
+    string mailbox = 1;
+    // A role, e.g. "assistant" or "hub"; whichever node holds it.
+    string role = 2;
+  }
+}
+
+// The process on the sending node that sent a Body.
+message Sender {
+  string tab = 1;
+  string name = 2;
+  SenderKind kind = 3;
+}
+
+enum SenderKind {
+  SENDER_KIND_UNSPECIFIED = 0;
+  SENDER_KIND_MANAGER = 1;
+  SENDER_KIND_CHILD = 2;
+  // The node itself (agent, daemon), not a tab.
+  SENDER_KIND_NODE = 3;
+}
+
+enum MessageClass {
+  MESSAGE_CLASS_UNSPECIFIED = 0;
+  MESSAGE_CLASS_EVENT = 1;
+  MESSAGE_CLASS_REQUEST = 2;
+  MESSAGE_CLASS_REPLY = 3;
+  MESSAGE_CLASS_ACK = 4;
+}

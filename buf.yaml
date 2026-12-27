@@ -1,0 +1,11 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+breaking:
+  # Wire and JSON compatibility: field numbers, types and names stay. Stricter
+  # FILE rules are not used, so messages may move between files within v1.
+  use:
+    - WIRE_JSON

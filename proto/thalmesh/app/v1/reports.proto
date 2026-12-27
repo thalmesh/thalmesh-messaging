@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+// Application kinds: the message set of the agent app built on thalmesh.
+// They travel as Body.payload under the kind named in subjects.yaml; the
+// core (thalmesh.v1) does not depend on them.
+package thalmesh.app.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.App.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1;thalmeshappv1";
+option swift_prefix = "TMApp";
+
+// report.received (event): a child's report reached its manager.
+message ReportReceived {
+  string tab = 1;
+  string name = 2;
+  string scope = 3;
+  // The reporting child.
+  string reporter = 4;
+  int64 at_unix_ms = 5;
+  // Capped; empty when the scope's policy withholds report text.
+  string body = 6;
+}
+
+// question.opened (event): a tab is waiting on a question to the user.
+message QuestionOpened {
+  string tab = 1;
+  string name = 2;
+  string scope = 3;
+  string tool_use_id = 4;
+  int64 at_unix_ms = 5;
+  int32 count = 6;
+  // Empty when the scope's policy withholds question text.
+  repeated QuestionItem questions = 7;
+  // What answering the question would grant, for the client that answers it
+  // on the user's device; unset when it grants nothing.
+  GrantPreview grant = 8;
+}
+
+// GrantPreview says what each Yes of a question would grant.
+message GrantPreview {
+  // The question may grant at all (the user's device may answer it with
+  // grants).
+  bool may = 1;
+  repeated GrantOption options = 2;
+}
+
+// GrantOption is one Yes: question n (from 1), its option (from 1) and what
+// picking it grants, or why it cannot grant now.
+message GrantOption {
+  int32 n = 1;
+  int32 option = 2;
+  repeated GrantSpec grants = 3;
+  // Why this option cannot grant now; empty when it can.
+  string refused = 4;
+  // A grant of this option reaches outside the asking session's folders;
+  // reason says where it works and what the grant is for.
+  bool outside = 5;
+  string reason = 6;
+}
+
+// GrantSpec is one grant: its permission scope in the client's grant model
+// (not a thalmesh scope), the repository, the session and the target.
+message GrantSpec {
+  string grant_scope = 1;
+  string repo = 2;
+  string tab = 3;
+  string target = 4;
+  bool outside = 5;
+}
+
+// question.settled (event): the question was answered or withdrawn.
+message QuestionSettled {
+  string tab = 1;
+  string name = 2;
+  string scope = 3;
+  string tool_use_id = 4;
+  int64 at_unix_ms = 5;
+  int64 settled_at_unix_ms = 6;
+}
+
+message QuestionItem {
+  int32 n = 1;
+  string header = 2;
+  string question = 3;
+  bool multi_select = 4;
+  repeated QuestionOption options = 5;
+}
+
+message QuestionOption {
+  int32 n = 1;
+  string label = 2;
+  string description = 3;
+}

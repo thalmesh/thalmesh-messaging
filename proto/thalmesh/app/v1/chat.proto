@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+// Application kinds: the message set of the agent app built on thalmesh.
+// They travel as Body.payload under the kind named in subjects.yaml; the
+// core (thalmesh.v1) does not depend on them.
+package thalmesh.app.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.App.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1;thalmeshappv1";
+option swift_prefix = "TMApp";
+
+// dm.send (event): an agent's direct message to the user, shown in the app.
+message DmSend {
+  string text = 1;
+  bool update = 2;
+  bool blocker = 3;
+  bool ping = 4;
+  // "todo" or "look"; empty for none.
+  string pin = 5;
+  // This DM closes the turn.
+  bool turn = 6;
+  // The DM this one updates.
+  string of = 7;
+}
+
+// room.say (event): a line in the shared room of agents and the user.
+message RoomSay {
+  string text = 1;
+  // Id of the room line this replies to.
+  string reply_to = 2;
+}

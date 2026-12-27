@@ -1,0 +1,190 @@
+# The NATS subject scheme of thalmesh, version 1.
+# Source of truth for the subject builders in Go, C# and Swift:
+# tools/subjectgen turns this file into go/subjects, csharp/.../Subjects.g.cs
+# and Sources/ThalmeshMessaging/Subjects.swift. Edit here, then run
+# scripts/gen.sh. Same compatibility rule as the protos: within v1 only add.
+
+version: 1
+
+# Token rules. Every {placeholder} in a pattern is one of these.
+tokens:
+  scope:
+    pattern: "^[a-z0-9][a-z0-9-]{0,31}$"
+    reserved: [local]
+    doc: A scope id from the install's config, e.g. private or work; names the scope account. "local" is taken by the LOCAL account.
+  mailbox:
+    pattern: "^[a-z0-9]{12,40}$"
+    doc: A node's mailbox id, random per node (never a host name); hubs and the relay see it.
+  role:
+    pattern: "^[a-z0-9][a-z0-9-]{0,31}$"
+    doc: A role in a scope, served by whichever node holds it, e.g. assistant or hub.
+  kind:
+    pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)*$"
+    doc: A message kind; dotted, so it spans one or more subject tokens and is always last.
+
+subjects:
+  - name: local_out
+    pattern: "local.v1.out.{scope}.{kind}"
+    account: LOCAL
+    direction: local process -> node agent
+    payload: thalmesh.v1.Body (plaintext, envelope_id and seq empty) -> thalmesh.local.v1.SendResult
+    retention: none on the subject; the node agent files it into its OUTBOX bucket before it replies
+    doc: A local process on the node hands a Body to the node agent for sealing and sending (request/reply; header Thalmesh-Idempotency-Key optional).
+  - name: local_in
+    pattern: "local.v1.in.{scope}.{kind}"
+    account: LOCAL
+    direction: node agent -> local handlers
+    payload: thalmesh.v1.Body (plaintext, already verified and deduplicated)
+    retention: stream LOCAL_IN on the node's own server; filed in the agent's INBOX bucket first
+    doc: The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.
+  - name: local_ctl_envelope_get
+    pattern: "local.v1.ctl.envelope.get"
+    account: LOCAL
+    direction: local process -> node agent (request/reply)
+    payload: thalmesh.local.v1.EnvelopeQuery -> thalmesh.local.v1.EnvelopeState
+    retention: none
+    doc: Asks the agent where one sent envelope is.
+  - name: local_ctl_roster_get
+    pattern: "local.v1.ctl.roster.get"
+    account: LOCAL
+    direction: local process -> node agent (request/reply)
+    payload: thalmesh.local.v1.RosterQuery -> thalmesh.local.v1.RosterView
+    retention: none
+    doc: The scope's verified roster (mailboxes, roles, hubs), so local processes can address mail.
+  - name: local_ctl_status
+    pattern: "local.v1.ctl.status"
+    account: LOCAL
+    direction: local process -> node agent (request/reply)
+    payload: thalmesh.local.v1.StatusQuery -> thalmesh.local.v1.AgentStatus
+    retention: none
+    doc: The agent's status per scope.
+  - name: local_ctl_lease_sign
+    pattern: "local.v1.ctl.lease.sign"
+    account: LOCAL
+    direction: hub service -> its host's node agent (request/reply)
+    payload: thalmesh.v1.LeaseRecord -> thalmesh.v1.SignedRecord
+    retention: none
+    doc: The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
+  - name: local_evt_delivery
+    pattern: "local.v1.evt.delivery.{scope}"
+    account: LOCAL
+    direction: node agent -> local processes
+    payload: thalmesh.local.v1.EnvelopeState
+    retention: none (core publish; query local_ctl_envelope_get for the current state)
+    doc: Each change of a sent envelope's phase (published, acked, expired, dropped).
+  - name: node_mailbox
+    pattern: "{scope}.node.{mailbox}.in"
+    account: scope
+    direction: any node -> one node
+    payload: thalmesh.v1.Envelope
+    retention: MAIL stream on the scope's hubs, 7 days
+    doc: Sealed envelopes for one node; the node pulls them with its durable consumer.
+  - name: role_mailbox
+    pattern: "{scope}.role.{role}.in"
+    account: scope
+    direction: any node -> the node holding the role
+    payload: thalmesh.v1.Envelope
+    retention: MAIL stream on the scope's hubs, 7 days
+    doc: Sealed envelopes for a role (the assistant, the hub service); the role holder pulls them.
+  - name: hub_roster_put
+    pattern: "{scope}.hub.roster.put"
+    account: scope
+    direction: node, app or admin -> hub service (request/reply, queue group hub)
+    payload: thalmesh.v1.SignedRecord -> thalmesh.v1.PutResult
+    retention: none on the subject; the hub verifies the record, then stores it in ROSTER
+    doc: Submit a roster record. A record is its own authority; any user may submit one.
+  - name: hub_roster_get
+    pattern: "{scope}.hub.roster.get"
+    account: scope
+    direction: node, app or admin -> hub service (request/reply, queue group hub)
+    payload: thalmesh.v1.RosterGet -> thalmesh.v1.RosterChunk
+    retention: none
+    doc: Read the scope's current roster records, at most 256 per chunk.
+  - name: hub_roster_watch
+    pattern: "{scope}.hub.roster.watch"
+    account: scope
+    direction: hub service -> nodes and apps
+    payload: thalmesh.v1.SignedRecord
+    retention: none (core publish); catch up with hub_roster_get
+    doc: Each newly stored roster record; readers verify it again.
+  - name: hub_lease_put
+    pattern: "{scope}.hub.lease.put"
+    account: scope
+    direction: role holder -> hub service (request/reply, queue group hub)
+    payload: thalmesh.v1.SignedRecord (LEASE) -> thalmesh.v1.PutResult
+    retention: none on the subject; the hub stores accepted leases in LEASE
+    doc: Take or renew a role lease, signed by the holder.
+  - name: hub_lease_get
+    pattern: "{scope}.hub.lease.get"
+    account: scope
+    direction: any user -> hub service (request/reply, queue group hub)
+    payload: thalmesh.v1.LeaseGet -> thalmesh.v1.SignedRecord, or empty
+    retention: none
+    doc: Read the current lease of a role.
+
+# JetStream streams and key-value buckets that the subjects above feed.
+storage:
+  - name: MAIL
+    type: stream
+    where: every hub of the scope
+    subjects: ["{scope}.node.*.in", "{scope}.role.*.in"]
+    retention: limits, max age 7 days, Nats-Msg-Id dedup on hex(RoutingHeader.envelope_id)
+  - name: ROSTER
+    type: kv
+    where: every hub of the scope, hub-only account <scope>-hub (no node, app or admin can reach it)
+    key: "scope | admin.<hex(key_id)> | node.<node id> | epoch.<node id> | revoked.<hex(key_id)>"
+    retention: history 8 per key; rollup headers and purges refused; written only by the hub service after verification
+  - name: LEASE
+    type: kv
+    where: every hub of the scope, hub-only account <scope>-hub
+    key: "role.<role>"
+    retention: history 8 per key; rollup headers and purges refused; written only by the hub service
+  - name: LOCAL_IN
+    type: stream
+    where: the node's own server, LOCAL account
+    subjects: ["local.v1.in.>"]
+    retention: limits, file storage, max age 7 days, Nats-Msg-Id "<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window
+  - name: OUTBOX
+    type: kv
+    where: the node's own server, AGENT account (the agent is its only user; no exports, imports or leaf); rollup headers off
+    key: "<scope>.<hex(envelope_id)>"
+    retention: until the end-to-end ack or the deadline, at most 7 days (10 min for Once); settled entries are purged, not deleted
+  - name: OUTBOX_SEQ
+    type: kv
+    where: the node's own server, AGENT account (the agent is its only user; no exports, imports or leaf); rollup headers off
+    key: "<scope>.<lane>"
+    retention: forever; the last seq assigned on an ordered lane, or "u" for a lane used unordered
+  - name: OUTBOX_IDEM
+    type: kv
+    where: the node's own server, AGENT account (the agent is its only user; no exports, imports or leaf); rollup headers off
+    key: "<scope>.<hex(sha256(idempotency key))>"
+    retention: 7 days; envelope_id and seq of the first request with that key
+  - name: INBOX
+    type: kv
+    where: the node's own server, AGENT account (the agent is its only user; no exports, imports or leaf); rollup headers off
+    key: "<scope>.<sender node>.<hex(envelope_id)>"
+    retention: 9-day seen window; filing by KV Create is the dedup
+  - name: LANES
+    type: kv
+    where: the node's own server, AGENT account (the agent is its only user; no exports, imports or leaf); rollup headers off
+    key: "<scope>.<sender node>.<lane>"
+    retention: as long as the seen window; each ordered lane's seq floor and recorded skips
+# Message kinds: the token in Body.kind and in the last tokens of local
+# subjects, and the full name of the message type Body.payload holds. Core
+# kinds come from thalmesh.v1, application kinds from thalmesh.app.v1.
+kinds:
+  - { kind: ack, message: thalmesh.v1.DeliveryAck }
+  - { kind: assistant.ask, message: thalmesh.app.v1.AssistantAsk }
+  - { kind: assistant.note, message: thalmesh.app.v1.AssistantNote }
+  - { kind: assistant.answer, message: thalmesh.app.v1.AssistantAnswer }
+  - { kind: report.received, message: thalmesh.app.v1.ReportReceived }
+  - { kind: question.opened, message: thalmesh.app.v1.QuestionOpened }
+  - { kind: question.settled, message: thalmesh.app.v1.QuestionSettled }
+  - { kind: state.snapshot, message: thalmesh.app.v1.StateSnapshot }
+  - { kind: presence.set, message: thalmesh.app.v1.PresenceSet }
+  - { kind: lease.check, message: thalmesh.app.v1.LeaseCheck }
+  - { kind: lease.state, message: thalmesh.app.v1.LeaseState }
+  - { kind: inbox.put, message: thalmesh.app.v1.InboxPut }
+  - { kind: tab.say, message: thalmesh.app.v1.TabSay }
+  - { kind: dm.send, message: thalmesh.app.v1.DmSend }
+  - { kind: room.say, message: thalmesh.app.v1.RoomSay }

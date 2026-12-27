@@ -1,0 +1,9 @@
+# Toolchains downloaded by scripts/tools.sh
+/.tools/
+# Build outputs
+/.build/
+/.swiftpm/
+bin/
+obj/
+*.user
+/csharp/**/publish/

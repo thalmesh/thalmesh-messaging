@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+// Application kinds: the message set of the agent app built on thalmesh.
+// They travel as Body.payload under the kind named in subjects.yaml; the
+// core (thalmesh.v1) does not depend on them.
+package thalmesh.app.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.App.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1;thalmeshappv1";
+option swift_prefix = "TMApp";
+
+// lease.check (request): a node asks the hub to confirm the leases it holds.
+message LeaseCheck {
+  string nonce = 1;
+  repeated LeaseHeld agents = 2;
+  bool release = 3;
+  repeated string live_tabs = 4;
+  // Build time of the sender's binary, unix milliseconds.
+  int64 built_unix_ms = 5;
+}
+
+// lease.state (reply): the hub's view of the leases.
+message LeaseState {
+  string nonce = 1;
+  bool released = 2;
+  repeated LeaseHeld confirmed = 3;
+  repeated LeaseMoved moved = 4;
+  // Agent name -> home host.
+  map<string, string> home = 5;
+  // Host -> seconds alive.
+  map<string, int64> steady = 6;
+  // Set when the sender sent a home map, true even when it is empty; unset
+  // when it sent none. proto3 maps cannot tell "none" from "empty" alone.
+  optional bool home_known = 7;
+  // The same for steady.
+  optional bool steady_known = 8;
+}
+
+message LeaseHeld {
+  string name = 1;
+  string tab_id = 2;
+}
+
+message LeaseMoved {
+  string name = 1;
+  string tab_id = 2;
+  string host = 3;
+  string new_tab = 4;
+}

@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+// Application kinds: the message set of the agent app built on thalmesh.
+// They travel as Body.payload under the kind named in subjects.yaml; the
+// core (thalmesh.v1) does not depend on them.
+package thalmesh.app.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.App.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1;thalmeshappv1";
+option swift_prefix = "TMApp";
+
+// assistant.ask (request): an agent asks the assistant something.
+message AssistantAsk {
+  string text = 1;
+  repeated string options = 2;
+  // Also post the line in the shared room.
+  bool room_echo = 3;
+  // Optional topic, e.g. "check".
+  string topic = 4;
+  // What this is about, in the sending client's own ids (e.g. the question it
+  // answers, or the session it concerns). Not an envelope id: Body.re stays
+  // the thalmesh envelope id this replies to.
+  string re = 5;
+}
+
+// assistant.note (event): an agent tells the assistant something.
+message AssistantNote {
+  string text = 1;
+  // "note" (default), "blocker", "voiced".
+  string note_type = 2;
+  bool room_echo = 3;
+  // The user's own line: raises the unread alarm.
+  bool from_user = 4;
+  bool draft = 5;
+  // What this is about, in the sending client's own ids (e.g. the question it
+  // answers, or the session it concerns). Not an envelope id: Body.re stays
+  // the thalmesh envelope id this replies to.
+  string re = 6;
+}
+
+// assistant.answer (reply): an answer to a question the assistant asked;
+// re names the question in the client's own ids.
+message AssistantAnswer {
+  string text = 1;
+  // What this is about, in the sending client's own ids (e.g. the question it
+  // answers, or the session it concerns). Not an envelope id: Body.re stays
+  // the thalmesh envelope id this replies to.
+  string re = 2;
+}

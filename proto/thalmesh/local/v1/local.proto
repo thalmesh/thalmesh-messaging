@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+// The LOCAL API between a node's agent and the local client programs on the
+// same node, carried on the node's own nats-server in the
+// LOCAL account. It never crosses a leaf link and is never sealed. Subjects
+// are in subjects.yaml (local_out, local_in, local_ctl_*, local_evt_*).
+package thalmesh.local.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.Local.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshlocalv1;thalmeshlocalv1";
+option swift_prefix = "TMLocal";
+
+// Reply to a send request on local.v1.out.{scope}.{kind}. The request is a
+// thalmesh.v1.Body with envelope_id and seq left empty; an optional header
+// Thalmesh-Idempotency-Key makes a repeated request return the first
+// request's result instead of sending again (kept 7 days).
+message SendResult {
+  // Assigned by the agent; 16 bytes. Empty when rejected.
+  bytes envelope_id = 1;
+  // Assigned per (scope, lane) on ordered lanes; 0 on unordered lanes.
+  uint64 seq = 2;
+  SendState state = 3;
+  // Why it was rejected, e.g. "unknown kind", "scope policy", "no epoch key
+  // for destination", "revoked", "bad destination", "too large".
+  string reason = 4;
+}
+
+enum SendState {
+  SEND_STATE_UNSPECIFIED = 0;
+  // Filed durably in the agent's OUTBOX; the agent delivers it from there.
+  SEND_STATE_QUEUED = 1;
+  // Not filed; nothing will be sent.
+  SEND_STATE_REJECTED = 2;
+}
+
+// Request on local.v1.ctl.envelope.get; the reply is an EnvelopeState.
+message EnvelopeQuery {
+  string scope = 1;
+  bytes envelope_id = 2;
+}
+
+// Where one sent envelope is. The reply to EnvelopeQuery, and the payload
+// of local.v1.evt.delivery.{scope} on each change.
+message EnvelopeState {
+  bytes envelope_id = 1;
+  string scope = 2;
+  EnvelopePhase phase = 3;
+  // When the envelope entered this phase, unix milliseconds.
+  int64 at_unix_ms = 4;
+  // Publishes so far (first send, retries and resends).
+  uint32 attempts = 5;
+  // Why it was dropped or expired, when it was.
+  string reason = 6;
+}
+
+enum EnvelopePhase {
+  ENVELOPE_PHASE_UNSPECIFIED = 0;
+  // Filed in OUTBOX, no hub has stored it yet.
+  ENVELOPE_PHASE_QUEUED = 1;
+  // A hub's MAIL stream stored it (JetStream PubAck); not yet acked end to end.
+  ENVELOPE_PHASE_PUBLISHED = 2;
+  // The addressee filed it and sent its end-to-end ack.
+  ENVELOPE_PHASE_ACKED = 3;
+  // Its deadline passed before an ack.
+  ENVELOPE_PHASE_EXPIRED = 4;
+  // Given up: a final publish error or a revoked addressee.
+  ENVELOPE_PHASE_DROPPED = 5;
+  // The agent has no record of it (never sent from here, or its record aged
+  // out after it settled).
+  ENVELOPE_PHASE_UNKNOWN = 6;
+}
+
+// Request on local.v1.ctl.roster.get; the reply is a RosterView.
+message RosterQuery {
+  string scope = 1;
+}
+
+// The scope's verified roster as a local client needs it to address mail.
+message RosterView {
+  string scope = 1;
+  repeated RosterNode nodes = 2;
+  // Hub node ids in the scope's preference order.
+  repeated string hubs = 3;
+}
+
+// One valid, unrevoked node of the roster.
+message RosterNode {
+  string node = 1;
+  string mailbox = 2;
+  RosterNodeKind kind = 3;
+  // Roles this node may hold.
+  repeated string roles = 4;
+  // The node has a valid current epoch key, so mail can be sealed to it.
+  bool has_epoch_key = 5;
+}
+
+enum RosterNodeKind {
+  ROSTER_NODE_KIND_UNSPECIFIED = 0;
+  // A Mac or server running the agent.
+  ROSTER_NODE_KIND_NODE = 1;
+  // A phone or the desktop app.
+  ROSTER_NODE_KIND_APP = 2;
+}
+
+// Request on local.v1.ctl.status (empty).
+message StatusQuery {}
+
+// The reply on local.v1.ctl.status.
+message AgentStatus {
+  // Unix milliseconds of this snapshot.
+  int64 at_unix_ms = 1;
+  repeated ScopeStatus scopes = 2;
+}
+
+// One scope as the agent sees it.
+message ScopeStatus {
+  string scope = 1;
+  // Node id of the hub the leaf is connected to; empty when none.
+  string connected_hub = 2;
+  bool leaf_up = 3;
+  // Envelopes in OUTBOX waiting to be published or acked.
+  uint32 outbox_depth = 4;
+  // Age of the oldest of them, milliseconds; 0 when none.
+  int64 oldest_pending_ms = 5;
+  // Deprecated, always 0: the outbox has no park state; an envelope is
+  // retried until stored or expired. See outbox_retrying.
+  uint32 outbox_parked = 6;
+  // Filed envelopes inside the seen window.
+  uint32 inbox_count = 7;
+  // Age of the node's newest epoch key in this scope, milliseconds.
+  int64 epoch_key_age_ms = 8;
+  // Envelopes whose last publish failed and that wait for their retry.
+  uint32 outbox_retrying = 9;
+  // Failed mailbox pulls of this scope since the agent started (a hub away, a
+  // store error); each failure counts, though the agent logs it only once.
+  uint64 pull_failures = 10;
+}

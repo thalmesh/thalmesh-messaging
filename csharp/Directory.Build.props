@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Restore for every runtime CI may publish the AOT smoke for, so a
+         plain locked restore and an AOT publish agree on the lock files. -->
+    <RuntimeIdentifiers>osx-arm64;osx-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
+    <!-- Restore only from the sources in nuget.config (nuget.org). Some SDK
+         builds ship a library-packs folder that the SDK adds as an implicit
+         source; packages from it have other content hashes than nuget.org's
+         and break the locked restore (NU1403). -->
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
+  </PropertyGroup>
+</Project>

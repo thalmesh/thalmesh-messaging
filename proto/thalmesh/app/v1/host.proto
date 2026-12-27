@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+// Application kinds: the message set of the agent app built on thalmesh.
+// They travel as Body.payload under the kind named in subjects.yaml; the
+// core (thalmesh.v1) does not depend on them.
+package thalmesh.app.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.App.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1;thalmeshappv1";
+option swift_prefix = "TMApp";
+
+// inbox.put (request): put an item into a tab's inbox on the receiving node.
+message InboxPut {
+  string tab_id = 1;
+  InboxMessage message = 2;
+  // Deliver now instead of at the tab's next quiet moment.
+  bool now = 3;
+}
+
+message InboxMessage {
+  string item_type = 1;
+  string text = 2;
+  string re = 3;
+  string ask_id = 4;
+  string event = 5;
+  bool quiet = 6;
+}
+
+// tab.say (request): type a line into a tab on the receiving node.
+message TabSay {
+  string tab_id = 1;
+  string text = 2;
+  // "relay" (default) or "brief".
+  string mode = 3;
+  bool now = 4;
+}

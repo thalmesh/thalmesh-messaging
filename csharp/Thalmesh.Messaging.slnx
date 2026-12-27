@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Thalmesh.Messaging/Thalmesh.Messaging.csproj" />
+  <Project Path="Thalmesh.Messaging.Tests/Thalmesh.Messaging.Tests.csproj" />
+  <Project Path="AotSmoke/AotSmoke.csproj" />
+</Solution>

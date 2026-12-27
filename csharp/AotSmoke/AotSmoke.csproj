@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Both packages are pinned on purpose, so the lock files do not follow the SDK patch. -->
+    <SuppressILLinkExplicitPackageReferenceWarning>true</SuppressILLinkExplicitPackageReferenceWarning>
+    <SuppressGenerateILCompilerExplicitPackageReferenceWarning>true</SuppressGenerateILCompilerExplicitPackageReferenceWarning>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Thalmesh.Messaging.Tests/GoldenCases.cs" Link="Shared/GoldenCases.cs" />
+    <Compile Include="../Thalmesh.Messaging.Tests/GoldenChecks.cs" Link="Shared/GoldenChecks.cs" />
+    <ProjectReference Include="../Thalmesh.Messaging/Thalmesh.Messaging.csproj" />
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.DotNet.ILCompiler" Version="10.0.16" />
+  </ItemGroup>
+</Project>

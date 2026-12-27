@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package thalmesh.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshv1;thalmeshv1";
+option swift_prefix = "TM";
+
+// End-to-end delivery ack (kind "ack"). Sent by the receiving node once it
+// has filed the envelopes; it travels as a sealed, signed Body like any
+// other kind, so a hub or relay cannot fake it. Only this ack removes an
+// envelope from the sender's outbox, and only when it comes from the node
+// the envelope was addressed to. Acks travel on an unordered lane and are
+// not acked themselves.
+message DeliveryAck {
+  // envelope_id values filed, all from the node this ack goes to.
+  repeated bytes envelope_ids = 1;
+}

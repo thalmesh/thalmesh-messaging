@@ -1,0 +1,100 @@
+{
+  "_doc": "Shared vectors for the receiver rules (envelope.proto). Times are unix ms. Lane steps run in order on one lane; 'want' lists deliver (seqs), skip ([from, to] inclusive) and reject ('' for none). Every implementation must match exactly.",
+  "constants": { "skew": 120000, "default_lifetime": 604800000, "seen_window": 777600000, "gap_wait": 60000 },
+  "expiry": [
+    { "sent": 0, "expires": 1000, "now": 121000, "expired": false },
+    { "sent": 9223372036854774807, "expires": 0, "now": 9223372036854775807, "expired": false },
+    { "sent": 9223372036249915807, "expires": 0, "now": 9223372036854775807, "expired": false },
+    { "sent": 9223372036854775807, "expires": 9223372036854775807, "now": 9223372036854775807, "expired": false },
+    { "sent": 0, "expires": 1000, "now": 121001, "expired": true },
+    { "sent": 1000, "expires": 0, "now": 604921000, "expired": false },
+    { "sent": 1000, "expires": 0, "now": 604921001, "expired": true },
+    { "sent": 5000, "expires": 600000, "now": 0, "expired": false },
+    { "sent": 1000, "expires": 900000000000, "now": 604921000, "expired": false },
+    { "sent": 1000, "expires": 900000000000, "now": 604921001, "expired": true },
+    { "sent": 1000, "expires": 604801000, "now": 604921001, "expired": true },
+    { "sent": 1000, "expires": 604801001, "now": 604921001, "expired": true }
+  ],
+  "seen_key": [
+    { "node": "node-a", "envelope_id_hex": "101112131415161718191a1b1c1d1e1f", "want": "node-a/101112131415161718191a1b1c1d1e1f" }
+  ],
+  "signature_input": [
+    { "body_hex": "0a0b", "want_hex": "7468616c6d6573682e76312e5369676e6564426f6479000a0b" },
+    { "body_hex": "", "want_hex": "7468616c6d6573682e76312e5369676e6564426f647900" }
+  ],
+  "lanes": [
+    {
+      "name": "in order, then replays below the floor",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 1, "at": 0, "deadline": 999999999, "want": { "deliver": [1], "skip": [], "reject": "" } },
+        { "op": "offer", "seq": 2, "at": 10, "deadline": 999999999, "want": { "deliver": [2], "skip": [], "reject": "" } },
+        { "op": "offer", "seq": 2, "at": 20, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "below_floor" } },
+        { "op": "offer", "seq": 1, "at": 30, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "below_floor" } }
+      ]
+    },
+    {
+      "name": "reorder within the wait",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 2, "at": 0, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "offer", "seq": 2, "at": 5, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "duplicate" } },
+        { "op": "offer", "seq": 1, "at": 1000, "deadline": 999999999, "want": { "deliver": [1, 2], "skip": [], "reject": "" } }
+      ]
+    },
+    {
+      "name": "gap skipped after 60 s",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 2, "at": 0, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "tick", "at": 59999, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "tick", "at": 60000, "want": { "deliver": [2], "skip": [[1, 1]], "reject": "" } },
+        { "op": "offer", "seq": 1, "at": 60001, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "below_floor" } }
+      ]
+    },
+    {
+      "name": "gap skipped at the expiry of the waiting envelope",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 3, "at": 0, "deadline": 30000, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "tick", "at": 29999, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "tick", "at": 30000, "want": { "deliver": [3], "skip": [[1, 2]], "reject": "" } }
+      ]
+    },
+    {
+      "name": "two gaps, each with its own wait",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 2, "at": 0, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "offer", "seq": 5, "at": 10, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "tick", "at": 60000, "want": { "deliver": [2], "skip": [[1, 1]], "reject": "" } },
+        { "op": "tick", "at": 60009, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "tick", "at": 60010, "want": { "deliver": [5], "skip": [[3, 4]], "reject": "" } }
+      ]
+    },
+    {
+      "name": "floor restored after a restart",
+      "floor": 10,
+      "steps": [
+        { "op": "offer", "seq": 10, "at": 0, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "below_floor" } },
+        { "op": "offer", "seq": 11, "at": 0, "deadline": 999999999, "want": { "deliver": [11], "skip": [], "reject": "" } }
+      ]
+    },
+    {
+      "name": "seq 0 is not valid on an ordered lane",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 0, "at": 0, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "no_seq" } }
+      ]
+    },
+    {
+      "name": "the highest seq ends the lane without overflow",
+      "floor": 0,
+      "steps": [
+        { "op": "offer", "seq": 18446744073709551615, "at": 0, "deadline": 0, "want": { "deliver": [18446744073709551615], "skip": [[1, 18446744073709551614]], "reject": "" } },
+        { "op": "tick", "at": 120000, "want": { "deliver": [], "skip": [], "reject": "" } },
+        { "op": "offer", "seq": 5, "at": 120001, "deadline": 999999999, "want": { "deliver": [], "skip": [], "reject": "below_floor" } }
+      ]
+    }
+  ]
+}
