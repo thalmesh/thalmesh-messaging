@@ -1289,12 +1289,18 @@ type JoinBundle struct {
 	// not cover every hub the ScopeRecord names.
 	HubUrls []string `protobuf:"bytes,4,rep,name=hub_urls,json=hubUrls,proto3" json:"hub_urls,omitempty"`
 	// A hint where the scope's CA certificate is expected; a path, not a host.
+	// Informational only, superseded by hub_ca_pem; never trusted.
 	CaCertPathHint string `protobuf:"bytes,5,opt,name=ca_cert_path_hint,json=caCertPathHint,proto3" json:"ca_cert_path_hint,omitempty"`
 	// The AdminRecords that make node_record and hub_records valid.
 	AdminRecords []*SignedRecord `protobuf:"bytes,6,rep,name=admin_records,json=adminRecords,proto3" json:"admin_records,omitempty"`
 	// The NodeRecords of the scope's hubs, for their signed leaf and
 	// WebSocket URLs.
-	HubRecords    []*SignedRecord `protobuf:"bytes,7,rep,name=hub_records,json=hubRecords,proto3" json:"hub_records,omitempty"`
+	HubRecords []*SignedRecord `protobuf:"bytes,7,rep,name=hub_records,json=hubRecords,proto3" json:"hub_records,omitempty"`
+	// The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
+	// certificates chain to. Trusted because the approving admin's signature
+	// over the bundle covers it. Empty means the bundle does not carry it and
+	// the device keeps its own configured CA.
+	HubCaPem      []byte `protobuf:"bytes,8,opt,name=hub_ca_pem,json=hubCaPem,proto3" json:"hub_ca_pem,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1374,6 +1380,13 @@ func (x *JoinBundle) GetAdminRecords() []*SignedRecord {
 func (x *JoinBundle) GetHubRecords() []*SignedRecord {
 	if x != nil {
 		return x.HubRecords
+	}
+	return nil
+}
+
+func (x *JoinBundle) GetHubCaPem() []byte {
+	if x != nil {
+		return x.HubCaPem
 	}
 	return nil
 }
@@ -1464,7 +1477,7 @@ const file_thalmesh_v1_roster_proto_rawDesc = "" +
 	"adminKeyId\"`\n" +
 	"\x10SignedJoinBundle\x12\x16\n" +
 	"\x06bundle\x18\x01 \x01(\fR\x06bundle\x124\n" +
-	"\tsignature\x18\x02 \x01(\v2\x16.thalmesh.v1.SignatureR\tsignature\"\xf0\x02\n" +
+	"\tsignature\x18\x02 \x01(\v2\x16.thalmesh.v1.SignatureR\tsignature\"\x8e\x03\n" +
 	"\n" +
 	"JoinBundle\x12<\n" +
 	"\fscope_record\x18\x01 \x01(\v2\x19.thalmesh.v1.SignedRecordR\vscopeRecord\x12:\n" +
@@ -1475,7 +1488,9 @@ const file_thalmesh_v1_roster_proto_rawDesc = "" +
 	"\x11ca_cert_path_hint\x18\x05 \x01(\tR\x0ecaCertPathHint\x12>\n" +
 	"\radmin_records\x18\x06 \x03(\v2\x19.thalmesh.v1.SignedRecordR\fadminRecords\x12:\n" +
 	"\vhub_records\x18\a \x03(\v2\x19.thalmesh.v1.SignedRecordR\n" +
-	"hubRecords*\xbb\x01\n" +
+	"hubRecords\x12\x1c\n" +
+	"\n" +
+	"hub_ca_pem\x18\b \x01(\fR\bhubCaPem*\xbb\x01\n" +
 	"\n" +
 	"RecordType\x12\x1b\n" +
 	"\x17RECORD_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +

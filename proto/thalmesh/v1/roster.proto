@@ -258,10 +258,16 @@ message JoinBundle {
   // not cover every hub the ScopeRecord names.
   repeated string hub_urls = 4;
   // A hint where the scope's CA certificate is expected; a path, not a host.
+  // Informational only, superseded by hub_ca_pem; never trusted.
   string ca_cert_path_hint = 5;
   // The AdminRecords that make node_record and hub_records valid.
   repeated SignedRecord admin_records = 6;
   // The NodeRecords of the scope's hubs, for their signed leaf and
   // WebSocket URLs.
   repeated SignedRecord hub_records = 7;
+  // The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
+  // certificates chain to. Trusted because the approving admin's signature
+  // over the bundle covers it. Empty means the bundle does not carry it and
+  // the device keeps its own configured CA.
+  bytes hub_ca_pem = 8;
 }

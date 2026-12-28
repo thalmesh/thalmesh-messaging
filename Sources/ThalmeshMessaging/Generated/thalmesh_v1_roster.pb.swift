@@ -564,6 +564,7 @@ public nonisolated struct TMJoinBundle: Sendable {
   public var hubUrls: [String] = []
 
   /// A hint where the scope's CA certificate is expected; a path, not a host.
+  /// Informational only, superseded by hub_ca_pem; never trusted.
   public var caCertPathHint: String = String()
 
   /// The AdminRecords that make node_record and hub_records valid.
@@ -572,6 +573,12 @@ public nonisolated struct TMJoinBundle: Sendable {
   /// The NodeRecords of the scope's hubs, for their signed leaf and
   /// WebSocket URLs.
   public var hubRecords: [TMSignedRecord] = []
+
+  /// The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
+  /// certificates chain to. Trusted because the approving admin's signature
+  /// over the bundle covers it. Empty means the bundle does not carry it and
+  /// the device keeps its own configured CA.
+  public var hubCaPem: Data = Data()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1267,7 +1274,7 @@ nonisolated extension TMSignedJoinBundle: SwiftProtobuf.Message, SwiftProtobuf._
 
 nonisolated extension TMJoinBundle: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".JoinBundle"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}scope_record\0\u{3}node_record\0\u{3}root_public_key\0\u{3}hub_urls\0\u{3}ca_cert_path_hint\0\u{3}admin_records\0\u{3}hub_records\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}scope_record\0\u{3}node_record\0\u{3}root_public_key\0\u{3}hub_urls\0\u{3}ca_cert_path_hint\0\u{3}admin_records\0\u{3}hub_records\0\u{3}hub_ca_pem\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1282,6 +1289,7 @@ nonisolated extension TMJoinBundle: SwiftProtobuf.Message, SwiftProtobuf._Messag
       case 5: try { try decoder.decodeSingularStringField(value: &self.caCertPathHint) }()
       case 6: try { try decoder.decodeRepeatedMessageField(value: &self.adminRecords) }()
       case 7: try { try decoder.decodeRepeatedMessageField(value: &self.hubRecords) }()
+      case 8: try { try decoder.decodeSingularBytesField(value: &self.hubCaPem) }()
       default: break
       }
     }
@@ -1313,6 +1321,9 @@ nonisolated extension TMJoinBundle: SwiftProtobuf.Message, SwiftProtobuf._Messag
     if !self.hubRecords.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.hubRecords, fieldNumber: 7)
     }
+    if !self.hubCaPem.isEmpty {
+      try visitor.visitSingularBytesField(value: self.hubCaPem, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1324,6 +1335,7 @@ nonisolated extension TMJoinBundle: SwiftProtobuf.Message, SwiftProtobuf._Messag
     if lhs.caCertPathHint != rhs.caCertPathHint {return false}
     if lhs.adminRecords != rhs.adminRecords {return false}
     if lhs.hubRecords != rhs.hubRecords {return false}
+    if lhs.hubCaPem != rhs.hubCaPem {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

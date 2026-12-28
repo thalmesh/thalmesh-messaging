@@ -75,7 +75,7 @@ namespace Thalmesh.Messaging.V1 {
             "IAEoDFIJcm9vdEtleUlkEiAKDGFkbWluX2tleV9pZBgDIAEoDFIKYWRtaW5L",
             "ZXlJZCJgChBTaWduZWRKb2luQnVuZGxlEhYKBmJ1bmRsZRgBIAEoDFIGYnVu",
             "ZGxlEjQKCXNpZ25hdHVyZRgCIAEoCzIWLnRoYWxtZXNoLnYxLlNpZ25hdHVy",
-            "ZVIJc2lnbmF0dXJlIvACCgpKb2luQnVuZGxlEjwKDHNjb3BlX3JlY29yZBgB",
+            "ZVIJc2lnbmF0dXJlIo4DCgpKb2luQnVuZGxlEjwKDHNjb3BlX3JlY29yZBgB",
             "IAEoCzIZLnRoYWxtZXNoLnYxLlNpZ25lZFJlY29yZFILc2NvcGVSZWNvcmQS",
             "OgoLbm9kZV9yZWNvcmQYAiABKAsyGS50aGFsbWVzaC52MS5TaWduZWRSZWNv",
             "cmRSCm5vZGVSZWNvcmQSJgoPcm9vdF9wdWJsaWNfa2V5GAMgASgMUg1yb290",
@@ -83,19 +83,20 @@ namespace Thalmesh.Messaging.V1 {
             "cnRfcGF0aF9oaW50GAUgASgJUg5jYUNlcnRQYXRoSGludBI+Cg1hZG1pbl9y",
             "ZWNvcmRzGAYgAygLMhkudGhhbG1lc2gudjEuU2lnbmVkUmVjb3JkUgxhZG1p",
             "blJlY29yZHMSOgoLaHViX3JlY29yZHMYByADKAsyGS50aGFsbWVzaC52MS5T",
-            "aWduZWRSZWNvcmRSCmh1YlJlY29yZHMquwEKClJlY29yZFR5cGUSGwoXUkVD",
-            "T1JEX1RZUEVfVU5TUEVDSUZJRUQQABIVChFSRUNPUkRfVFlQRV9TQ09QRRAB",
-            "EhUKEVJFQ09SRF9UWVBFX0FETUlOEAISFAoQUkVDT1JEX1RZUEVfTk9ERRAD",
-            "EhkKFVJFQ09SRF9UWVBFX0VQT0NIX0tFWRAEEhoKFlJFQ09SRF9UWVBFX1JF",
-            "Vk9DQVRJT04QBRIVChFSRUNPUkRfVFlQRV9MRUFTRRAGKmsKCkRldmljZUtp",
-            "bmQSGwoXREVWSUNFX0tJTkRfVU5TUEVDSUZJRUQQABIUChBERVZJQ0VfS0lO",
-            "RF9OT0RFEAESEwoPREVWSUNFX0tJTkRfQVBQEAISFQoRREVWSUNFX0tJTkRf",
-            "QURNSU4QAyqTAQoQUmV2b2NhdGlvblJlYXNvbhIhCh1SRVZPQ0FUSU9OX1JF",
-            "QVNPTl9VTlNQRUNJRklFRBAAEhoKFlJFVk9DQVRJT05fUkVBU09OX0xPU1QQ",
-            "ARIdChlSRVZPQ0FUSU9OX1JFQVNPTl9SRVRJUkVEEAISIQodUkVWT0NBVElP",
-            "Tl9SRUFTT05fQ09NUFJPTUlTRUQQA0JeWj9naXRodWIuY29tL3RoYWxtZXNo",
-            "L3RoYWxtZXNoLW1lc3NhZ2luZy9nby90aGFsbWVzaHYxO3RoYWxtZXNodjGq",
-            "AhVUaGFsbWVzaC5NZXNzYWdpbmcuVjG6AgJUTWIGcHJvdG8z"));
+            "aWduZWRSZWNvcmRSCmh1YlJlY29yZHMSHAoKaHViX2NhX3BlbRgIIAEoDFII",
+            "aHViQ2FQZW0quwEKClJlY29yZFR5cGUSGwoXUkVDT1JEX1RZUEVfVU5TUEVD",
+            "SUZJRUQQABIVChFSRUNPUkRfVFlQRV9TQ09QRRABEhUKEVJFQ09SRF9UWVBF",
+            "X0FETUlOEAISFAoQUkVDT1JEX1RZUEVfTk9ERRADEhkKFVJFQ09SRF9UWVBF",
+            "X0VQT0NIX0tFWRAEEhoKFlJFQ09SRF9UWVBFX1JFVk9DQVRJT04QBRIVChFS",
+            "RUNPUkRfVFlQRV9MRUFTRRAGKmsKCkRldmljZUtpbmQSGwoXREVWSUNFX0tJ",
+            "TkRfVU5TUEVDSUZJRUQQABIUChBERVZJQ0VfS0lORF9OT0RFEAESEwoPREVW",
+            "SUNFX0tJTkRfQVBQEAISFQoRREVWSUNFX0tJTkRfQURNSU4QAyqTAQoQUmV2",
+            "b2NhdGlvblJlYXNvbhIhCh1SRVZPQ0FUSU9OX1JFQVNPTl9VTlNQRUNJRklF",
+            "RBAAEhoKFlJFVk9DQVRJT05fUkVBU09OX0xPU1QQARIdChlSRVZPQ0FUSU9O",
+            "X1JFQVNPTl9SRVRJUkVEEAISIQodUkVWT0NBVElPTl9SRUFTT05fQ09NUFJP",
+            "TUlTRUQQA0JeWj9naXRodWIuY29tL3RoYWxtZXNoL3RoYWxtZXNoLW1lc3Nh",
+            "Z2luZy9nby90aGFsbWVzaHYxO3RoYWxtZXNodjGqAhVUaGFsbWVzaC5NZXNz",
+            "YWdpbmcuVjG6AgJUTWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Thalmesh.Messaging.V1.EnvelopeReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Thalmesh.Messaging.V1.RecordType), typeof(global::Thalmesh.Messaging.V1.DeviceKind), typeof(global::Thalmesh.Messaging.V1.RevocationReason), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -113,7 +114,7 @@ namespace Thalmesh.Messaging.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.V1.JoinRequest), global::Thalmesh.Messaging.V1.JoinRequest.Parser, new[]{ "Scope", "NodeId", "Kind", "IdentityPublicKey", "NatsUser", "Mailbox", "DeviceNonce" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.V1.JoinChallenge), global::Thalmesh.Messaging.V1.JoinChallenge.Parser, new[]{ "ApproverNonce", "RootKeyId", "AdminKeyId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.V1.SignedJoinBundle), global::Thalmesh.Messaging.V1.SignedJoinBundle.Parser, new[]{ "Bundle", "Signature" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.V1.JoinBundle), global::Thalmesh.Messaging.V1.JoinBundle.Parser, new[]{ "ScopeRecord", "NodeRecord", "RootPublicKey", "HubUrls", "CaCertPathHint", "AdminRecords", "HubRecords" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.V1.JoinBundle), global::Thalmesh.Messaging.V1.JoinBundle.Parser, new[]{ "ScopeRecord", "NodeRecord", "RootPublicKey", "HubUrls", "CaCertPathHint", "AdminRecords", "HubRecords", "HubCaPem" }, null, null, null, null)
           }));
     }
     #endregion
@@ -4961,6 +4962,7 @@ namespace Thalmesh.Messaging.V1 {
       caCertPathHint_ = other.caCertPathHint_;
       adminRecords_ = other.adminRecords_.Clone();
       hubRecords_ = other.hubRecords_.Clone();
+      hubCaPem_ = other.hubCaPem_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -5030,6 +5032,7 @@ namespace Thalmesh.Messaging.V1 {
     /**
      * <summary>
      *  A hint where the scope's CA certificate is expected; a path, not a host.
+     *  Informational only, superseded by hub_ca_pem; never trusted.
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5074,6 +5077,26 @@ namespace Thalmesh.Messaging.V1 {
       get { return hubRecords_; }
     }
 
+    /// <summary>Field number for the "hub_ca_pem" field.</summary>
+    public const int HubCaPemFieldNumber = 8;
+    private pb::ByteString hubCaPem_ = pb::ByteString.Empty;
+    /**
+     * <summary>
+     *  The PEM of the CA (one or more CERTIFICATE blocks) that the scope's hub
+     *  certificates chain to. Trusted because the approving admin's signature
+     *  over the bundle covers it. Empty means the bundle does not carry it and
+     *  the device keeps its own configured CA.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString HubCaPem {
+      get { return hubCaPem_; }
+      set {
+        hubCaPem_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -5096,6 +5119,7 @@ namespace Thalmesh.Messaging.V1 {
       if (CaCertPathHint != other.CaCertPathHint) return false;
       if(!adminRecords_.Equals(other.adminRecords_)) return false;
       if(!hubRecords_.Equals(other.hubRecords_)) return false;
+      if (HubCaPem != other.HubCaPem) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -5110,6 +5134,7 @@ namespace Thalmesh.Messaging.V1 {
       if (CaCertPathHint.Length != 0) hash ^= CaCertPathHint.GetHashCode();
       hash ^= adminRecords_.GetHashCode();
       hash ^= hubRecords_.GetHashCode();
+      if (HubCaPem.Length != 0) hash ^= HubCaPem.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -5147,6 +5172,10 @@ namespace Thalmesh.Messaging.V1 {
       }
       adminRecords_.WriteTo(output, _repeated_adminRecords_codec);
       hubRecords_.WriteTo(output, _repeated_hubRecords_codec);
+      if (HubCaPem.Length != 0) {
+        output.WriteRawTag(66);
+        output.WriteBytes(HubCaPem);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -5176,6 +5205,10 @@ namespace Thalmesh.Messaging.V1 {
       }
       adminRecords_.WriteTo(ref output, _repeated_adminRecords_codec);
       hubRecords_.WriteTo(ref output, _repeated_hubRecords_codec);
+      if (HubCaPem.Length != 0) {
+        output.WriteRawTag(66);
+        output.WriteBytes(HubCaPem);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -5201,6 +5234,9 @@ namespace Thalmesh.Messaging.V1 {
       }
       size += adminRecords_.CalculateSize(_repeated_adminRecords_codec);
       size += hubRecords_.CalculateSize(_repeated_hubRecords_codec);
+      if (HubCaPem.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(HubCaPem);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -5234,6 +5270,9 @@ namespace Thalmesh.Messaging.V1 {
       }
       adminRecords_.Add(other.adminRecords_);
       hubRecords_.Add(other.hubRecords_);
+      if (other.HubCaPem.Length != 0) {
+        HubCaPem = other.HubCaPem;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -5287,6 +5326,10 @@ namespace Thalmesh.Messaging.V1 {
             hubRecords_.AddEntriesFrom(input, _repeated_hubRecords_codec);
             break;
           }
+          case 66: {
+            HubCaPem = input.ReadBytes();
+            break;
+          }
         }
       }
     #endif
@@ -5338,6 +5381,10 @@ namespace Thalmesh.Messaging.V1 {
           }
           case 58: {
             hubRecords_.AddEntriesFrom(ref input, _repeated_hubRecords_codec);
+            break;
+          }
+          case 66: {
+            HubCaPem = input.ReadBytes();
             break;
           }
         }
