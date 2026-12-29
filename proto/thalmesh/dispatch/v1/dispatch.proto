@@ -1,46 +1,132 @@
 syntax = "proto3";
 
-// Task dispatch kinds. DRAFT: not stable until the protocol is signed off;
-// field numbers may still change.
+// Task dispatch kinds. DRAFT: field numbers may still change until the first
+// release that carries them.
 //
-// A dispatcher (the holder of a role lease, e.g. role "dispatcher") places
-// build and test tasks on hosts. Hosts send heartbeats to the scheduler's
-// role mailbox, the scheduler sends orders to a host's mailbox, and the host
-// reports results. Everything travels as Body.payload under the kind named
-// in subjects.yaml, like the application kinds; the core (thalmesh.v1) does
-// not depend on it.
+// A scheduler (the holder of a role lease, e.g. role "dispatcher") places
+// tasks on hosts. Everything travels as Body.payload under the kinds named in
+// subjects.yaml, on unordered lanes, like the application kinds; the core
+// (thalmesh.v1) does not depend on it. Nothing here relies on the order in
+// which messages arrive.
 //
-// Facts and actions are opaque names that each host declares. The dispatcher
-// never interprets them, except the action "task.run". A task is keyed by
-// repo and declared target, never by raw command text. Secrets travel only
-// inside an Order to one host. Each host follows exactly one scheduler,
-// named by an admin-signed SchedulerClaim roster record.
+// Facts, actions, conditions and questions are opaque names. The dispatcher
+// interprets none of them, except the action "task.run". Secrets travel only
+// inside an Order to one host.
+//
+// Terms:
+//   claim   the SchedulerClaim that the evaluated roster holds for a host. It
+//           names the one role the host follows.
+//   giver   the role whose holder gave an order.
+//   ledger  the host's durable record of orders, keyed by (giver, order_id).
+//           It survives a restart. If a second transport carries orders of
+//           the same giver, both use the same order_id and the same ledger.
+//
+// Clocks: scheduler and host may differ by 30 seconds. Machines with a time
+// service are well inside that; it is one heartbeat interval, so a host whose
+// clock is off is noticed at once; and it is less than the core's 2 minutes
+// because a refused order costs only a new one, while a late one can act on a
+// machine whose state has changed.
+//
+// Sender check, by the receiver of an Order, Cancel, ResultAck or Answer:
+//   S1. The sending node holds the role: a LeaseRecord the receiver verified
+//       names it, with exactly the message's lease_epoch. The host reads the
+//       lease when the message arrives, and without one nothing passes.
+//   S2. If the host pins its scheduler nodes, the sending node is pinned.
+//   S3. For Order, Cancel and Answer: the role is the one the claim names, and
+//       claim_epoch is exactly the claim's epoch. For ResultAck: the role is
+//       the giver of the results it confirms.
+// A message that fails is dropped and counted (Heartbeat.dropped_messages). It
+// is not answered and not entered in the ledger, so it can neither tell a
+// stranger anything nor use up an order_id.
+//
+// The host, for an Order that passed the sender check:
+//   H1. Known (giver, order_id): run nothing, answer with the state on record.
+//       This holds for refused and cancelled orders too.
+//   H2. Refuse it unless not_after and issued_at are set, issued_at is at most
+//       30 seconds ahead of the host's clock, and issued_at is later than the
+//       creation of the ledger (an older order may have run before the ledger
+//       was lost).
+//   H3. Refuse it when the action is not declared, or when the message is
+//       malformed for it.
+//   H4. Enter it in the ledger, then report. The deadline is the smaller of
+//       not_after and issued_at + the action's max_age_seconds, with no
+//       tolerance added.
+//   H5. At the moment it acts, not only on arrival: refuse when the deadline
+//       has passed, when the host's own condition for the action does not hold
+//       (e.g. locked, idle), or when the host has no room. No order overrides
+//       a condition of the host.
+// Every refusal here is entered in the ledger and final for that order_id.
+// An entry is kept while the order is open. After that it is kept until its
+// final result is confirmed and not_after + 30 seconds has passed, whichever
+// is later; an unconfirmed one is given up 7 days after the order ended.
+//
+// The scheduler:
+//   P1. Place nothing on a host unless its newest heartbeat was sent at most
+//       90 seconds ago, names the role the scheduler holds, and its
+//       claim_epoch is that of the claim in the scheduler's own roster. So a
+//       new scheduler waits until the host itself follows the new claim.
+//   P2. Place nothing on a host whose clock is off: over the heartbeats of the
+//       last 90 seconds, the smallest difference between its arrival and
+//       sent_at must be within 30 seconds either way.
+//   P3. A resend repeats the order unchanged, issued_at and not_after
+//       included; only lease_epoch may differ. More time or other content
+//       needs a new order_id.
+//   P4. An order counts as never run only when a heartbeat with the same
+//       ledger_id, sent more than 30 seconds and less than 7 days after
+//       not_after, lists it neither in open_orders nor in unconfirmed_results,
+//       and more_unconfirmed is false. Until then the outcome is unknown and
+//       the task is not placed again. Once ledger_id has changed, or the 7
+//       days are over, it stays unknown: the order is LOST, not "never run".
+//   P5. Accept a result only from the node the order was sent to. States only
+//       move forward; anything after a final state is ignored but confirmed.
 package thalmesh.dispatch.v1;
 
 option csharp_namespace = "Thalmesh.Messaging.Dispatch.V1";
 option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshdispatchv1;thalmeshdispatchv1";
 option swift_prefix = "TMDispatch";
 
-// dispatch.heartbeat: a host tells its scheduler what it can run and what is
-// running. Sent to the scheduler's role mailbox.
+// dispatch.heartbeat: a host tells its scheduler what it can run, what is
+// running and what has ended. Sent to the role mailbox of the claim's role
+// every 30 seconds, and at once on a change.
+//
+// Its Body expires 90 seconds after it was sent, and a scheduler ignores one
+// whose sent_at_unix_ms is older than that or not newer than the last it took
+// from the same node: after an outage only the newest counts.
 message Heartbeat {
   string host_version = 1;
-  // sha256 of the host's declared actions and limits; a change tells the
-  // scheduler to re-read them.
+  // sha256 of the host's local dispatch config. For display and to notice a
+  // change; everything a scheduler needs from that config is in this message.
   bytes config_fingerprint = 2;
-  repeated SlotCapacity capacity = 3;
-  uint64 memory_free_bytes = 4;
+  // The role named by the claim the host follows.
+  string scheduler_role = 3;
+  // The epoch of that claim. 0 is never valid.
+  uint64 claim_epoch = 4;
+  // Random id of the ledger, new whenever the host starts an empty one.
+  string ledger_id = 5;
+  // Random id of the physical machine, set in the config of every host on it
+  // (a machine and its VMs count as one). A scheduler counts the free memory,
+  // CPU and disk of one machine_id once. Empty: the host is alone on it.
+  string machine_id = 6;
+  repeated SlotCapacity capacity = 7;
+  uint64 memory_free_bytes = 8;
   // Free CPU in thousandths of a core.
-  uint32 cpu_free_milli = 5;
+  uint32 cpu_free_milli = 9;
+  // Free space of the file system the tasks work on.
+  uint64 disk_free_bytes = 10;
   // Opaque named facts the host declares (name -> value).
-  map<string, string> facts = 6;
-  // Opaque action names the host declares it can perform.
-  repeated string actions = 7;
-  repeated RunningTask running = 8;
-  // The role named by the host's SchedulerClaim; the receiver checks it is
-  // the role it holds.
-  string scheduler_role = 9;
-  int64 sent_at_unix_ms = 10;
+  map<string, string> facts = 11;
+  repeated DeclaredAction actions = 12;
+  // Every order accepted and not ended, whoever gave it.
+  repeated OpenOrder open_orders = 13;
+  // Final results that this role gave the orders for and has not confirmed,
+  // oldest first, at most 64; the next ones follow once these are confirmed.
+  repeated OrderResult unconfirmed_results = 14;
+  // More unconfirmed results exist than are listed. While true, an order
+  // missing from both lists is not known to have never run (rule P4).
+  bool more_unconfirmed = 15;
+  // Messages dropped by the sender check since the ledger was created.
+  uint64 dropped_messages = 16;
+  int64 sent_at_unix_ms = 17;
 }
 
 // Slots of one class on a host.
@@ -51,14 +137,32 @@ message SlotCapacity {
   uint32 free = 3;
 }
 
-// A task the host is running now.
-message RunningTask {
-  string order_id = 1;
-  TaskKey key = 2;
-  int64 started_at_unix_ms = 3;
+// An action the host can perform.
+message DeclaredAction {
+  // Opaque, e.g. "task.run".
+  string name = 1;
+  // The longest time from Order.issued_at_unix_ms to acting that this host
+  // allows. Must be set: an action with 0 takes no orders.
+  uint32 max_age_seconds = 2;
 }
 
-// What a task is: a repo and a target the repo declares.
+// An order the host has accepted and not ended.
+message OpenOrder {
+  string order_id = 1;
+  // The role that gave it. Differs from the heartbeat's scheduler_role after
+  // the claim changed; it still uses up capacity.
+  string giver_role = 2;
+  // Empty for an order another role gave.
+  string action = 3;
+  // Set for "task.run"; empty for an order another role gave.
+  TaskKey key = 4;
+  int64 accepted_at_unix_ms = 5;
+  // 0 while it waits.
+  int64 started_at_unix_ms = 6;
+}
+
+// What a task is: a repo and a target the repo declares. Raw command text is
+// never a key and cannot be ordered.
 message TaskKey {
   // Normalised remote URL.
   string repo = 1;
@@ -81,14 +185,12 @@ enum TargetKind {
   TARGET_KIND_DOTNET_PROJECT = 3;
   TARGET_KIND_XCODE_SCHEME = 4;
   TARGET_KIND_SCRIPT = 5;
-  // Never learned from.
-  TARGET_KIND_AD_HOC = 6;
 }
 
 // dispatch.order: the scheduler tells one host to perform an action. Sent to
-// that host's mailbox. Secrets travel only here, to the one host.
+// that host's mailbox; its Body expires at not_after.
 message Order {
-  // ULID.
+  // ULID, new per order and never reused (rule P3).
   string order_id = 1;
   // An action the host declared; "task.run" is the one the dispatcher knows.
   string action = 2;
@@ -97,11 +199,15 @@ message Order {
   // Parameters of other declared actions; opaque to the dispatcher.
   map<string, string> params = 4;
   repeated SecretValue secrets = 5;
-  // The host refuses the order after this time.
-  int64 not_after_unix_ms = 6;
-  // The sender's role lease epoch.
-  uint64 lease_epoch = 7;
-  int64 sent_at_unix_ms = 8;
+  // When the scheduler decided; a resend keeps it.
+  int64 issued_at_unix_ms = 6;
+  // The host does not act after this time. Must be set, chosen per action: a
+  // host refuses 0.
+  int64 not_after_unix_ms = 7;
+  // The epoch of the sender's role lease.
+  uint64 lease_epoch = 8;
+  // The epoch of the host's claim.
+  uint64 claim_epoch = 9;
 }
 
 // A secret handed to one host inside an Order.
@@ -113,42 +219,153 @@ message SecretValue {
 // The body of a "task.run" order.
 message TaskRun {
   TaskKey key = 1;
-  // Commit id to run.
-  string ref = 2;
+  // The full commit id in lower-case hex (40 or 64 digits), nothing else. A
+  // host refuses a branch, a tag or a short id: it could name other code later.
+  string commit_id = 2;
   // Never secrets.
   map<string, string> env = 3;
   // The slot class to use.
   string class = 4;
   uint32 timeout_seconds = 5;
+  // The most CPU the task may use, in thousandths of a core. 0: the host's
+  // own limit applies.
+  uint32 cpu_milli = 6;
+  // The most memory the task may use, all its processes together. The host
+  // stops a task that goes over. 0: the host's own limit applies.
+  uint64 memory_bytes = 7;
 }
 
-// dispatch.order.result: the host reports on an order, once per state change.
+// dispatch.order.result: the host reports on an order, at once on every state
+// change, to the role mailbox of the giver, also after the claim has changed.
+//
+// A final result is repeated until the giver confirms it (ResultAck): in the
+// heartbeat while the host follows the giver, otherwise as this message every
+// 5 minutes. It is given up when its ledger entry ends.
 message OrderResult {
   string order_id = 1;
   OrderState state = 2;
-  // Why, for REFUSED, CANCELLED and LOST.
-  string reason = 3;
-  int32 exit_code = 4;
-  uint64 duration_ms = 5;
-  uint64 peak_memory_bytes = 6;
-  uint64 cpu_ms = 7;
+  // Set for REFUSED.
+  RefusalReason refusal = 3;
+  // Text for people, for REFUSED, CANCELLED and LOST.
+  string detail = 4;
+  // The rest is set for FINISHED, as far as the host knows it.
+  int32 exit_code = 5;
+  uint64 duration_ms = 6;
+  uint64 peak_memory_bytes = 7;
+  uint64 cpu_ms = 8;
   // Where the log stays on the host; logs are not uploaded.
-  string log_ref = 8;
-  int64 sent_at_unix_ms = 9;
+  string log_ref = 9;
+  // Set for "task.run", so that a holder that did not place the order can
+  // still learn from it.
+  TaskKey key = 10;
+  int64 sent_at_unix_ms = 11;
 }
 
+// ACCEPTED, then STARTED, then one final state. An accepted order can still
+// end as REFUSED until it starts (rule H5).
 enum OrderState {
   ORDER_STATE_UNSPECIFIED = 0;
   ORDER_STATE_ACCEPTED = 1;
-  ORDER_STATE_REFUSED = 2;
-  ORDER_STATE_STARTED = 3;
+  ORDER_STATE_STARTED = 2;
+  // Final. The host did not act.
+  ORDER_STATE_REFUSED = 3;
+  // Final. It ran to an end; see exit_code.
   ORDER_STATE_FINISHED = 4;
+  // Final. Stopped, or never started, because of a Cancel.
   ORDER_STATE_CANCELLED = 5;
+  // Final. It may have run; the host cannot tell how it ended (e.g. it
+  // restarted meanwhile).
   ORDER_STATE_LOST = 6;
 }
 
-// dispatch.cancel: the scheduler asks a host to stop an order.
+enum RefusalReason {
+  REFUSAL_REASON_UNSPECIFIED = 0;
+  // The deadline has passed.
+  REFUSAL_REASON_EXPIRED = 1;
+  // issued_at is ahead of the host's clock, or before its ledger.
+  REFUSAL_REASON_CLOCK = 2;
+  REFUSAL_REASON_UNKNOWN_ACTION = 3;
+  // Malformed: not_after 0, no full commit id, a task missing.
+  REFUSAL_REASON_INVALID = 4;
+  // The host's own condition for the action does not hold.
+  REFUSAL_REASON_CONDITION = 5;
+  // No free slot, memory or disk.
+  REFUSAL_REASON_BUSY = 6;
+}
+
+// dispatch.result.ack: the scheduler has durably recorded these final results
+// and the host may stop repeating them. Also sent for results the scheduler
+// has already recorded or whose order it does not know. Sent to the host's
+// mailbox.
+message ResultAck {
+  repeated string order_ids = 1;
+  // The epoch of the sender's lease of the giver's role.
+  uint64 lease_epoch = 2;
+}
+
+// dispatch.cancel: the scheduler asks a host to stop an order. Its Body
+// expires at not_after.
+//
+// After the sender check, the host drops and counts a cancel that would fail
+// rule H2. The host's current scheduler may cancel any order, whoever gave it;
+// a former scheduler none. An order that has ended keeps its result, which the
+// host reports again. An unknown order_id is entered as CANCELLED, so that an
+// order arriving after its cancel does not run.
 message Cancel {
   string order_id = 1;
-  string reason = 2;
+  // The role that gave the order. Empty: the sender's own.
+  string giver_role = 2;
+  // Text for people.
+  string reason = 3;
+  int64 issued_at_unix_ms = 4;
+  // Must be set, and not before the not_after of the order it cancels.
+  int64 not_after_unix_ms = 5;
+  uint64 lease_epoch = 6;
+  uint64 claim_epoch = 7;
+}
+
+// dispatch.query: a host asks its scheduler a yes-or-no question before it
+// goes on, e.g. whether a job that is about to start may run. Sent to the role
+// mailbox of the claim's role; its Body expires at not_after.
+//
+// The host waits until not_after by its own clock. Only an Answer with
+// ANSWER_VERDICT_YES that passes the sender check and arrives by then is a yes.
+// No answer, a late one, one from a node that does not hold the role, one to a
+// question no longer open, or a claim that changed while waiting means no. An
+// answer settles its question: the first valid one counts.
+message Query {
+  // ULID, new per question. A resend keeps it.
+  string query_id = 1;
+  // Opaque name of the question.
+  string name = 2;
+  // Opaque to the dispatcher. Never secrets.
+  map<string, string> params = 3;
+  // The order it is about, if any.
+  string order_id = 4;
+  int64 issued_at_unix_ms = 5;
+  // Must be set.
+  int64 not_after_unix_ms = 6;
+  // The epoch of the claim the host follows. A scheduler answers only when it
+  // is that of the claim in its own roster.
+  uint64 claim_epoch = 7;
+}
+
+// dispatch.answer: the scheduler answers a Query. Sent to the asking host's
+// mailbox. A resent query gets the same answer again.
+message Answer {
+  string query_id = 1;
+  AnswerVerdict verdict = 2;
+  // Text for people.
+  string reason = 3;
+  // Opaque to the dispatcher. Never secrets.
+  map<string, string> params = 4;
+  uint64 lease_epoch = 5;
+  uint64 claim_epoch = 6;
+}
+
+enum AnswerVerdict {
+  // Counts as no.
+  ANSWER_VERDICT_UNSPECIFIED = 0;
+  ANSWER_VERDICT_YES = 1;
+  ANSWER_VERDICT_NO = 2;
 }

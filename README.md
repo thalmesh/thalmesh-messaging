@@ -17,7 +17,8 @@ The messages and NATS subjects of thalmesh, with packages for Go, C# and Swift.
   questions, state, leases, inbox, tabs, DMs, room). The core does not
   depend on them.
 - `proto/thalmesh/dispatch/v1/`: the task dispatch kinds (heartbeat, order,
-  order result, cancel). DRAFT until the protocol is signed off.
+  order result, result ack, cancel, query, answer) and the rules hosts and
+  schedulers follow. DRAFT: field numbers may still change.
 - `subjects.yaml`: the subject scheme (tokens, subjects, streams and buckets,
   and the kind table that maps each kind to its payload type). Subject
   builders and kind helpers in all three languages are generated from it.

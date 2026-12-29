@@ -41,8 +41,14 @@ public enum TMKinds {
     public static let dispatchOrder = "dispatch.order"
     /// Kind of ``TMDispatchOrderResult``.
     public static let dispatchOrderResult = "dispatch.order.result"
+    /// Kind of ``TMDispatchResultAck``.
+    public static let dispatchResultAck = "dispatch.result.ack"
     /// Kind of ``TMDispatchCancel``.
     public static let dispatchCancel = "dispatch.cancel"
+    /// Kind of ``TMDispatchQuery``.
+    public static let dispatchQuery = "dispatch.query"
+    /// Kind of ``TMDispatchAnswer``.
+    public static let dispatchAnswer = "dispatch.answer"
 
     /// Every kind this version knows.
     public static let all: [String] = [
@@ -64,7 +70,10 @@ public enum TMKinds {
         dispatchHeartbeat,
         dispatchOrder,
         dispatchOrderResult,
+        dispatchResultAck,
         dispatchCancel,
+        dispatchQuery,
+        dispatchAnswer,
     ]
 
     /// Parses `payload` as the type `kind` names; nil for a kind this version does not know.
@@ -106,8 +115,14 @@ public enum TMKinds {
             return try TMDispatchOrder(serializedBytes: payload)
         case dispatchOrderResult:
             return try TMDispatchOrderResult(serializedBytes: payload)
+        case dispatchResultAck:
+            return try TMDispatchResultAck(serializedBytes: payload)
         case dispatchCancel:
             return try TMDispatchCancel(serializedBytes: payload)
+        case dispatchQuery:
+            return try TMDispatchQuery(serializedBytes: payload)
+        case dispatchAnswer:
+            return try TMDispatchAnswer(serializedBytes: payload)
         default:
             return nil
         }
@@ -152,8 +167,14 @@ public enum TMKinds {
             return dispatchOrder
         case is TMDispatchOrderResult:
             return dispatchOrderResult
+        case is TMDispatchResultAck:
+            return dispatchResultAck
         case is TMDispatchCancel:
             return dispatchCancel
+        case is TMDispatchQuery:
+            return dispatchQuery
+        case is TMDispatchAnswer:
+            return dispatchAnswer
         default:
             return nil
         }

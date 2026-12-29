@@ -383,8 +383,11 @@ public nonisolated struct TMLeaseRecord: Sendable {
   public init() {}
 }
 
-/// Which scheduler a host follows, signed by an admin. A host follows orders
-/// only from the holder of the named role. DRAFT.
+/// Which scheduler a host follows, signed by a valid admin. A host follows
+/// orders only from the holder of the named role, and only while the roster it
+/// evaluated holds this claim (thalmesh.dispatch.v1). The highest epoch among
+/// the records of valid admins wins; two different claims for one host at that
+/// epoch conflict, and the host follows no scheduler until a higher one. DRAFT.
 public nonisolated struct TMSchedulerClaim: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -397,7 +400,7 @@ public nonisolated struct TMSchedulerClaim: Sendable {
   /// Empty: the host follows no scheduler.
   public var schedulerRole: String = String()
 
-  /// Highest wins.
+  /// From 1; 0 is invalid. Every change raises it.
   public var epoch: UInt64 = 0
 
   public var issuedAtUnixMs: Int64 = 0

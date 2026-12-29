@@ -834,15 +834,18 @@ func (x *LeaseRecord) GetRenewedAtUnixMs() int64 {
 	return 0
 }
 
-// Which scheduler a host follows, signed by an admin. A host follows orders
-// only from the holder of the named role. DRAFT.
+// Which scheduler a host follows, signed by a valid admin. A host follows
+// orders only from the holder of the named role, and only while the roster it
+// evaluated holds this claim (thalmesh.dispatch.v1). The highest epoch among
+// the records of valid admins wins; two different claims for one host at that
+// epoch conflict, and the host follows no scheduler until a higher one. DRAFT.
 type SchedulerClaim struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Scope      string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	HostNodeId string                 `protobuf:"bytes,2,opt,name=host_node_id,json=hostNodeId,proto3" json:"host_node_id,omitempty"`
 	// Empty: the host follows no scheduler.
 	SchedulerRole string `protobuf:"bytes,3,opt,name=scheduler_role,json=schedulerRole,proto3" json:"scheduler_role,omitempty"`
-	// Highest wins.
+	// From 1; 0 is invalid. Every change raises it.
 	Epoch          uint64 `protobuf:"varint,4,opt,name=epoch,proto3" json:"epoch,omitempty"`
 	IssuedAtUnixMs int64  `protobuf:"varint,5,opt,name=issued_at_unix_ms,json=issuedAtUnixMs,proto3" json:"issued_at_unix_ms,omitempty"`
 	unknownFields  protoimpl.UnknownFields
