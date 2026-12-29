@@ -35,6 +35,14 @@ public enum TMKinds {
     public static let dmSend = "dm.send"
     /// Kind of ``TMAppRoomSay``.
     public static let roomSay = "room.say"
+    /// Kind of ``TMDispatchHeartbeat``.
+    public static let dispatchHeartbeat = "dispatch.heartbeat"
+    /// Kind of ``TMDispatchOrder``.
+    public static let dispatchOrder = "dispatch.order"
+    /// Kind of ``TMDispatchOrderResult``.
+    public static let dispatchOrderResult = "dispatch.order.result"
+    /// Kind of ``TMDispatchCancel``.
+    public static let dispatchCancel = "dispatch.cancel"
 
     /// Every kind this version knows.
     public static let all: [String] = [
@@ -53,6 +61,10 @@ public enum TMKinds {
         tabSay,
         dmSend,
         roomSay,
+        dispatchHeartbeat,
+        dispatchOrder,
+        dispatchOrderResult,
+        dispatchCancel,
     ]
 
     /// Parses `payload` as the type `kind` names; nil for a kind this version does not know.
@@ -88,6 +100,14 @@ public enum TMKinds {
             return try TMAppDmSend(serializedBytes: payload)
         case roomSay:
             return try TMAppRoomSay(serializedBytes: payload)
+        case dispatchHeartbeat:
+            return try TMDispatchHeartbeat(serializedBytes: payload)
+        case dispatchOrder:
+            return try TMDispatchOrder(serializedBytes: payload)
+        case dispatchOrderResult:
+            return try TMDispatchOrderResult(serializedBytes: payload)
+        case dispatchCancel:
+            return try TMDispatchCancel(serializedBytes: payload)
         default:
             return nil
         }
@@ -126,6 +146,14 @@ public enum TMKinds {
             return dmSend
         case is TMAppRoomSay:
             return roomSay
+        case is TMDispatchHeartbeat:
+            return dispatchHeartbeat
+        case is TMDispatchOrder:
+            return dispatchOrder
+        case is TMDispatchOrderResult:
+            return dispatchOrderResult
+        case is TMDispatchCancel:
+            return dispatchCancel
         default:
             return nil
         }
