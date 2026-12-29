@@ -18,8 +18,8 @@ syntax = "proto3";
 //           names the one role the host follows.
 //   giver   the role whose holder gave an order.
 //   ledger  the host's durable record of orders, keyed by (giver, order_id).
-//           It survives a restart. If a second transport carries orders of
-//           the same giver, both use the same order_id and the same ledger.
+//           It survives a restart. A host whose disk can be rolled back (a VM
+//           snapshot) keeps it elsewhere or starts a new one after a restore.
 //
 // Clocks: scheduler and host may differ by 30 seconds. Machines with a time
 // service are well inside that; it is one heartbeat interval, so a host whose
@@ -28,10 +28,17 @@ syntax = "proto3";
 // machine whose state has changed.
 //
 // Sender check, by the receiver of an Order, Cancel, ResultAck or Answer:
-//   S1. The sending node holds the role: a LeaseRecord the receiver verified
-//       names it, with exactly the message's lease_epoch. The host reads the
-//       lease when the message arrives, and without one nothing passes.
-//   S2. If the host pins its scheduler nodes, the sending node is pinned.
+//   S1. The sending node holds the role now. The receiver reads the role's
+//       lease from every hub it can reach when the message arrives, verifies
+//       the records and takes the one with the highest epoch. That lease must
+//       name the sending node, have exactly the message's lease_epoch, and
+//       have been renewed within the last 10 minutes (the takeover time) by
+//       the receiver's clock. Two holders at the highest epoch, or no lease:
+//       nothing passes. While the highest lease the receiver has seen for a
+//       role is that fresh, it ignores a lower one.
+//   S2. If the host pins its scheduler, the message is signed with a pinned
+//       identity key. The pin is the key id, not the node id: an admin can
+//       enrol a node id again with another key.
 //   S3. For Order, Cancel and Answer: the role is the one the claim names, and
 //       claim_epoch is exactly the claim's epoch. For ResultAck: the role is
 //       the giver of the results it confirms.
@@ -41,44 +48,71 @@ syntax = "proto3";
 //
 // The host, for an Order that passed the sender check:
 //   H1. Known (giver, order_id): run nothing, answer with the state on record.
-//       This holds for refused and cancelled orders too.
-//   H2. Refuse it unless not_after and issued_at are set, issued_at is at most
-//       30 seconds ahead of the host's clock, and issued_at is later than the
-//       creation of the ledger (an older order may have run before the ledger
-//       was lost).
-//   H3. Refuse it when the action is not declared, or when the message is
-//       malformed for it.
-//   H4. Enter it in the ledger, then report. The deadline is the smaller of
-//       not_after and issued_at + the action's max_age_seconds, with no
-//       tolerance added.
-//   H5. At the moment it acts, not only on arrival: refuse when the deadline
-//       has passed, when the host's own condition for the action does not hold
-//       (e.g. locked, idle), or when the host has no room. No order overrides
-//       a condition of the host.
-// Every refusal here is entered in the ledger and final for that order_id.
-// An entry is kept while the order is open. After that it is kept until its
-// final result is confirmed and not_after + 30 seconds has passed, whichever
-// is later; an unconfirmed one is given up 7 days after the order ended.
+//       This holds for every state, refused and cancelled included.
+//   H2. Enter it in the ledger durably before anything else. An entry is kept
+//       7 days after the order ended or after not_after, whichever is later,
+//       confirmed or not. No copy can arrive after that: the core delivers
+//       nothing older than 7 days.
+//   H3. If issued_at is not more than 30 seconds after the creation of the
+//       ledger, an earlier ledger may have held it: it ends as LOST, never as
+//       REFUSED. A host sends its first heartbeat 90 seconds after it created
+//       a ledger, so no new order falls into that time.
+//   H4. Refuse it when not_after or issued_at is 0, issued_at is more than 30
+//       seconds ahead of the host's clock, not_after is more than 7 days after
+//       issued_at, the action is not declared, or the message is malformed for
+//       it.
+//   H5. The deadline is the smaller of not_after and issued_at + the action's
+//       max_age_seconds, with no tolerance added. An order without room waits,
+//       or is refused as BUSY if the host lets no more orders wait. One that
+//       has not started at its deadline ends then as REFUSED, waiting or not.
+//   H6. At the moment it acts, not only on arrival, refuse it when the claim
+//       no longer names the giver at the order's claim_epoch, the sending
+//       node's key is no longer valid, or the host's own condition for the
+//       action does not hold (e.g. locked, idle). No order overrides a
+//       condition of the host.
+//   H7. Write STARTED durably, then act; if the write fails, do not act. After
+//       a restart, an order that is STARTED without a final state is never
+//       acted on again: it ends as FINISHED if the host can prove how it
+//       ended, else as LOST. For an action that takes the host down that is
+//       the normal course.
+//   H8. Every started order has a time limit, the host's own if the order sets
+//       none, so none stays open for ever.
+// Every state that ends an order is final for its order_id. Only REFUSED
+// proves that the host did not act.
 //
 // The scheduler:
 //   P1. Place nothing on a host unless its newest heartbeat was sent at most
-//       90 seconds ago, names the role the scheduler holds, and its
-//       claim_epoch is that of the claim in the scheduler's own roster. So a
-//       new scheduler waits until the host itself follows the new claim.
-//   P2. Place nothing on a host whose clock is off: over the heartbeats of the
-//       last 90 seconds, the smallest difference between its arrival and
-//       sent_at must be within 30 seconds either way.
+//       90 seconds ago, comes from the claim's host_node_id, names the role
+//       the scheduler holds, and its claim_epoch is that of the claim in the
+//       scheduler's own roster. So a new scheduler waits until the host itself
+//       follows the new claim.
+//   P2. Place nothing on a host whose clock is off: over all heartbeats of it
+//       that arrived in the last 90 seconds, ignored ones included, the
+//       smallest difference between arrival and sent_at must be within 30
+//       seconds either way. None arrived: place nothing.
 //   P3. A resend repeats the order unchanged, issued_at and not_after
 //       included; only lease_epoch may differ. More time or other content
 //       needs a new order_id.
-//   P4. An order counts as never run only when a heartbeat with the same
-//       ledger_id, sent more than 30 seconds and less than 7 days after
-//       not_after, lists it neither in open_orders nor in unconfirmed_results,
-//       and more_unconfirmed is false. Until then the outcome is unknown and
-//       the task is not placed again. Once ledger_id has changed, or the 7
-//       days are over, it stays unknown: the order is LOST, not "never run".
+//   P4. An order counts as never run only when all of this holds: the
+//       scheduler has held the role under one lease_epoch, without a break,
+//       since before it first sent the order; by its own clock more than 30
+//       seconds and less than 7 days have passed since not_after; and a
+//       heartbeat that arrived after that, with the same ledger_id and
+//       sent_at more than 30 seconds after not_after, lists the order neither
+//       in open_orders nor in unconfirmed_results, with more_unconfirmed
+//       false. Until then the outcome is unknown and the task is not placed
+//       again. When it can no longer hold (another lease_epoch, another
+//       ledger_id, 7 days over), the order is LOST, not "never run".
 //   P5. Accept a result only from the node the order was sent to. States only
 //       move forward; anything after a final state is ignored but confirmed.
+//       A final state from the host replaces a LOST that the scheduler
+//       concluded itself.
+//
+// Another transport that gives orders to the same host is bound by the same
+// rules. It uses the same order_id, issued_at and not_after and the same
+// ledger, authenticates its sender as strongly, and gives orders only while
+// the claim names its giver or names nobody. Rule P4 needs what the Heartbeat
+// carries, so that transport carries it too.
 package thalmesh.dispatch.v1;
 
 option csharp_namespace = "Thalmesh.Messaging.Dispatch.V1";
@@ -89,9 +123,10 @@ option swift_prefix = "TMDispatch";
 // running and what has ended. Sent to the role mailbox of the claim's role
 // every 30 seconds, and at once on a change.
 //
-// Its Body expires 90 seconds after it was sent, and a scheduler ignores one
-// whose sent_at_unix_ms is older than that or not newer than the last it took
-// from the same node: after an outage only the newest counts.
+// Its Body expires 90 seconds after it was sent. A scheduler ignores one whose
+// sent_at_unix_ms is older than that, more than 30 seconds ahead of its own
+// clock, or not newer than the last it took from the same node. So after an
+// outage only the newest counts, and a clock that ran ahead blocks nothing.
 message Heartbeat {
   string host_version = 1;
   // sha256 of the host's local dispatch config. For display and to notice a
@@ -116,7 +151,7 @@ message Heartbeat {
   // Opaque named facts the host declares (name -> value).
   map<string, string> facts = 11;
   repeated DeclaredAction actions = 12;
-  // Every order accepted and not ended, whoever gave it.
+  // Every order entered and not ended, waiting ones included, whoever gave it.
   repeated OpenOrder open_orders = 13;
   // Final results that this role gave the orders for and has not confirmed,
   // oldest first, at most 64; the next ones follow once these are confirmed.
@@ -146,7 +181,7 @@ message DeclaredAction {
   uint32 max_age_seconds = 2;
 }
 
-// An order the host has accepted and not ended.
+// An order the host has entered and not ended.
 message OpenOrder {
   string order_id = 1;
   // The role that gave it. Differs from the heartbeat's scheduler_role after
@@ -226,6 +261,7 @@ message TaskRun {
   map<string, string> env = 3;
   // The slot class to use.
   string class = 4;
+  // The host stops the task after this time. 0: the host's own limit applies.
   uint32 timeout_seconds = 5;
   // The most CPU the task may use, in thousandths of a core. 0: the host's
   // own limit applies.
@@ -240,13 +276,13 @@ message TaskRun {
 //
 // A final result is repeated until the giver confirms it (ResultAck): in the
 // heartbeat while the host follows the giver, otherwise as this message every
-// 5 minutes. It is given up when its ledger entry ends.
+// 5 minutes. It is given up when its ledger entry ends (rule H2).
 message OrderResult {
   string order_id = 1;
   OrderState state = 2;
   // Set for REFUSED.
   RefusalReason refusal = 3;
-  // Text for people, for REFUSED, CANCELLED and LOST.
+  // Text for people.
   string detail = 4;
   // The rest is set for FINISHED, as far as the host knows it.
   int32 exit_code = 5;
@@ -259,38 +295,42 @@ message OrderResult {
   // still learn from it.
   TaskKey key = 10;
   int64 sent_at_unix_ms = 11;
+  // The host stopped it at a limit of time or memory; exit_code says nothing.
+  bool limit_exceeded = 12;
 }
 
 // ACCEPTED, then STARTED, then one final state. An accepted order can still
-// end as REFUSED until it starts (rule H5).
+// end as REFUSED until it starts (rules H5 and H6).
 enum OrderState {
   ORDER_STATE_UNSPECIFIED = 0;
   ORDER_STATE_ACCEPTED = 1;
   ORDER_STATE_STARTED = 2;
-  // Final. The host did not act.
+  // Final. The host did not act, and will not.
   ORDER_STATE_REFUSED = 3;
   // Final. It ran to an end; see exit_code.
   ORDER_STATE_FINISHED = 4;
-  // Final. Stopped, or never started, because of a Cancel.
+  // Final. Stopped, or not started, because of a Cancel. It does not prove
+  // that the host did not act.
   ORDER_STATE_CANCELLED = 5;
-  // Final. It may have run; the host cannot tell how it ended (e.g. it
-  // restarted meanwhile).
+  // Final. It may have run; the host cannot tell (rules H3 and H7).
   ORDER_STATE_LOST = 6;
 }
 
 enum RefusalReason {
   REFUSAL_REASON_UNSPECIFIED = 0;
-  // The deadline has passed.
+  // Not started by the deadline.
   REFUSAL_REASON_EXPIRED = 1;
-  // issued_at is ahead of the host's clock, or before its ledger.
+  // issued_at is too far ahead of the host's clock.
   REFUSAL_REASON_CLOCK = 2;
   REFUSAL_REASON_UNKNOWN_ACTION = 3;
-  // Malformed: not_after 0, no full commit id, a task missing.
+  // Malformed: not_after or issued_at 0, no full commit id, a task missing.
   REFUSAL_REASON_INVALID = 4;
   // The host's own condition for the action does not hold.
   REFUSAL_REASON_CONDITION = 5;
-  // No free slot, memory or disk.
+  // No room, and the host lets no more orders wait.
   REFUSAL_REASON_BUSY = 6;
+  // The claim changed, or the sender was revoked, before it started.
+  REFUSAL_REASON_CLAIM = 7;
 }
 
 // dispatch.result.ack: the scheduler has durably recorded these final results
@@ -306,11 +346,12 @@ message ResultAck {
 // dispatch.cancel: the scheduler asks a host to stop an order. Its Body
 // expires at not_after.
 //
-// After the sender check, the host drops and counts a cancel that would fail
-// rule H2. The host's current scheduler may cancel any order, whoever gave it;
-// a former scheduler none. An order that has ended keeps its result, which the
-// host reports again. An unknown order_id is entered as CANCELLED, so that an
-// order arriving after its cancel does not run.
+// After the sender check, the host drops and counts a cancel whose not_after
+// or issued_at is 0, whose not_after has passed, or whose issued_at is more
+// than 30 seconds ahead. The host's current scheduler may cancel any order,
+// whoever gave it; a former scheduler none. An order that has ended keeps its
+// result, which the host reports again. An unknown order_id is entered as
+// CANCELLED, so that an order arriving after its cancel does not run.
 message Cancel {
   string order_id = 1;
   // The role that gave the order. Empty: the sender's own.
@@ -318,7 +359,7 @@ message Cancel {
   // Text for people.
   string reason = 3;
   int64 issued_at_unix_ms = 4;
-  // Must be set, and not before the not_after of the order it cancels.
+  // Must be set. It need not match that of the order.
   int64 not_after_unix_ms = 5;
   uint64 lease_epoch = 6;
   uint64 claim_epoch = 7;
@@ -342,12 +383,11 @@ message Query {
   map<string, string> params = 3;
   // The order it is about, if any.
   string order_id = 4;
-  int64 issued_at_unix_ms = 5;
-  // Must be set.
-  int64 not_after_unix_ms = 6;
-  // The epoch of the claim the host follows. A scheduler answers only when it
-  // is that of the claim in its own roster.
-  uint64 claim_epoch = 7;
+  // Must be set. The scheduler does not answer after it.
+  int64 not_after_unix_ms = 5;
+  // The epoch of the claim the host follows. A scheduler answers only the
+  // claim's host_node_id, and only when this is the epoch in its own roster.
+  uint64 claim_epoch = 6;
 }
 
 // dispatch.answer: the scheduler answers a Query. Sent to the asking host's

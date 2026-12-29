@@ -76,24 +76,24 @@ public nonisolated enum TMDispatchTargetKind: SwiftProtobuf.Enum, Swift.CaseIter
 }
 
 /// ACCEPTED, then STARTED, then one final state. An accepted order can still
-/// end as REFUSED until it starts (rule H5).
+/// end as REFUSED until it starts (rules H5 and H6).
 public nonisolated enum TMDispatchOrderState: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0
   case accepted // = 1
   case started // = 2
 
-  /// Final. The host did not act.
+  /// Final. The host did not act, and will not.
   case refused // = 3
 
   /// Final. It ran to an end; see exit_code.
   case finished // = 4
 
-  /// Final. Stopped, or never started, because of a Cancel.
+  /// Final. Stopped, or not started, because of a Cancel. It does not prove
+  /// that the host did not act.
   case cancelled // = 5
 
-  /// Final. It may have run; the host cannot tell how it ended (e.g. it
-  /// restarted meanwhile).
+  /// Final. It may have run; the host cannot tell (rules H3 and H7).
   case lost // = 6
   case UNRECOGNIZED(Int)
 
@@ -144,21 +144,24 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
   public typealias RawValue = Int
   case unspecified // = 0
 
-  /// The deadline has passed.
+  /// Not started by the deadline.
   case expired // = 1
 
-  /// issued_at is ahead of the host's clock, or before its ledger.
+  /// issued_at is too far ahead of the host's clock.
   case clock // = 2
   case unknownAction // = 3
 
-  /// Malformed: not_after 0, no full commit id, a task missing.
+  /// Malformed: not_after or issued_at 0, no full commit id, a task missing.
   case invalid // = 4
 
   /// The host's own condition for the action does not hold.
   case condition // = 5
 
-  /// No free slot, memory or disk.
+  /// No room, and the host lets no more orders wait.
   case busy // = 6
+
+  /// The claim changed, or the sender was revoked, before it started.
+  case claim // = 7
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -174,6 +177,7 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
     case 4: self = .invalid
     case 5: self = .condition
     case 6: self = .busy
+    case 7: self = .claim
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -187,6 +191,7 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
     case .invalid: return 4
     case .condition: return 5
     case .busy: return 6
+    case .claim: return 7
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -200,6 +205,7 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
     .invalid,
     .condition,
     .busy,
+    .claim,
   ]
 
 }
@@ -248,9 +254,10 @@ public nonisolated enum TMDispatchAnswerVerdict: SwiftProtobuf.Enum, Swift.CaseI
 /// running and what has ended. Sent to the role mailbox of the claim's role
 /// every 30 seconds, and at once on a change.
 ///
-/// Its Body expires 90 seconds after it was sent, and a scheduler ignores one
-/// whose sent_at_unix_ms is older than that or not newer than the last it took
-/// from the same node: after an outage only the newest counts.
+/// Its Body expires 90 seconds after it was sent. A scheduler ignores one whose
+/// sent_at_unix_ms is older than that, more than 30 seconds ahead of its own
+/// clock, or not newer than the last it took from the same node. So after an
+/// outage only the newest counts, and a clock that ran ahead blocks nothing.
 public nonisolated struct TMDispatchHeartbeat: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -327,7 +334,7 @@ public nonisolated struct TMDispatchHeartbeat: @unchecked Sendable {
     set {_uniqueStorage()._actions = newValue}
   }
 
-  /// Every order accepted and not ended, whoever gave it.
+  /// Every order entered and not ended, waiting ones included, whoever gave it.
   public var openOrders: [TMDispatchOpenOrder] {
     get {_storage._openOrders}
     set {_uniqueStorage()._openOrders = newValue}
@@ -401,7 +408,7 @@ public nonisolated struct TMDispatchDeclaredAction: Sendable {
   public init() {}
 }
 
-/// An order the host has accepted and not ended.
+/// An order the host has entered and not ended.
 public nonisolated struct TMDispatchOpenOrder: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -595,6 +602,7 @@ public nonisolated struct TMDispatchTaskRun: Sendable {
   /// The slot class to use.
   public var `class`: String = String()
 
+  /// The host stops the task after this time. 0: the host's own limit applies.
   public var timeoutSeconds: UInt32 = 0
 
   /// The most CPU the task may use, in thousandths of a core. 0: the host's
@@ -617,7 +625,7 @@ public nonisolated struct TMDispatchTaskRun: Sendable {
 ///
 /// A final result is repeated until the giver confirms it (ResultAck): in the
 /// heartbeat while the host follows the giver, otherwise as this message every
-/// 5 minutes. It is given up when its ledger entry ends.
+/// 5 minutes. It is given up when its ledger entry ends (rule H2).
 public nonisolated struct TMDispatchOrderResult: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -630,7 +638,7 @@ public nonisolated struct TMDispatchOrderResult: Sendable {
   /// Set for REFUSED.
   public var refusal: TMDispatchRefusalReason = .unspecified
 
-  /// Text for people, for REFUSED, CANCELLED and LOST.
+  /// Text for people.
   public var detail: String = String()
 
   /// The rest is set for FINISHED, as far as the host knows it.
@@ -657,6 +665,9 @@ public nonisolated struct TMDispatchOrderResult: Sendable {
   public mutating func clearKey() {self._key = nil}
 
   public var sentAtUnixMs: Int64 = 0
+
+  /// The host stopped it at a limit of time or memory; exit_code says nothing.
+  public var limitExceeded: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -687,11 +698,12 @@ public nonisolated struct TMDispatchResultAck: Sendable {
 /// dispatch.cancel: the scheduler asks a host to stop an order. Its Body
 /// expires at not_after.
 ///
-/// After the sender check, the host drops and counts a cancel that would fail
-/// rule H2. The host's current scheduler may cancel any order, whoever gave it;
-/// a former scheduler none. An order that has ended keeps its result, which the
-/// host reports again. An unknown order_id is entered as CANCELLED, so that an
-/// order arriving after its cancel does not run.
+/// After the sender check, the host drops and counts a cancel whose not_after
+/// or issued_at is 0, whose not_after has passed, or whose issued_at is more
+/// than 30 seconds ahead. The host's current scheduler may cancel any order,
+/// whoever gave it; a former scheduler none. An order that has ended keeps its
+/// result, which the host reports again. An unknown order_id is entered as
+/// CANCELLED, so that an order arriving after its cancel does not run.
 public nonisolated struct TMDispatchCancel: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -707,7 +719,7 @@ public nonisolated struct TMDispatchCancel: Sendable {
 
   public var issuedAtUnixMs: Int64 = 0
 
-  /// Must be set, and not before the not_after of the order it cancels.
+  /// Must be set. It need not match that of the order.
   public var notAfterUnixMs: Int64 = 0
 
   public var leaseEpoch: UInt64 = 0
@@ -745,13 +757,11 @@ public nonisolated struct TMDispatchQuery: Sendable {
   /// The order it is about, if any.
   public var orderID: String = String()
 
-  public var issuedAtUnixMs: Int64 = 0
-
-  /// Must be set.
+  /// Must be set. The scheduler does not answer after it.
   public var notAfterUnixMs: Int64 = 0
 
-  /// The epoch of the claim the host follows. A scheduler answers only when it
-  /// is that of the claim in its own roster.
+  /// The epoch of the claim the host follows. A scheduler answers only the
+  /// claim's host_node_id, and only when this is the epoch in its own roster.
   public var claimEpoch: UInt64 = 0
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
@@ -798,7 +808,7 @@ nonisolated extension TMDispatchOrderState: SwiftProtobuf._ProtoNameProviding {
 }
 
 nonisolated extension TMDispatchRefusalReason: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0REFUSAL_REASON_UNSPECIFIED\0\u{1}REFUSAL_REASON_EXPIRED\0\u{1}REFUSAL_REASON_CLOCK\0\u{1}REFUSAL_REASON_UNKNOWN_ACTION\0\u{1}REFUSAL_REASON_INVALID\0\u{1}REFUSAL_REASON_CONDITION\0\u{1}REFUSAL_REASON_BUSY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0REFUSAL_REASON_UNSPECIFIED\0\u{1}REFUSAL_REASON_EXPIRED\0\u{1}REFUSAL_REASON_CLOCK\0\u{1}REFUSAL_REASON_UNKNOWN_ACTION\0\u{1}REFUSAL_REASON_INVALID\0\u{1}REFUSAL_REASON_CONDITION\0\u{1}REFUSAL_REASON_BUSY\0\u{1}REFUSAL_REASON_CLAIM\0")
 }
 
 nonisolated extension TMDispatchAnswerVerdict: SwiftProtobuf._ProtoNameProviding {
@@ -1423,7 +1433,7 @@ nonisolated extension TMDispatchTaskRun: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".OrderResult"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}state\0\u{1}refusal\0\u{1}detail\0\u{3}exit_code\0\u{3}duration_ms\0\u{3}peak_memory_bytes\0\u{3}cpu_ms\0\u{3}log_ref\0\u{1}key\0\u{3}sent_at_unix_ms\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}state\0\u{1}refusal\0\u{1}detail\0\u{3}exit_code\0\u{3}duration_ms\0\u{3}peak_memory_bytes\0\u{3}cpu_ms\0\u{3}log_ref\0\u{1}key\0\u{3}sent_at_unix_ms\0\u{3}limit_exceeded\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1442,6 +1452,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
       case 9: try { try decoder.decodeSingularStringField(value: &self.logRef) }()
       case 10: try { try decoder.decodeSingularMessageField(value: &self._key) }()
       case 11: try { try decoder.decodeSingularInt64Field(value: &self.sentAtUnixMs) }()
+      case 12: try { try decoder.decodeSingularBoolField(value: &self.limitExceeded) }()
       default: break
       }
     }
@@ -1485,6 +1496,9 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
     if self.sentAtUnixMs != 0 {
       try visitor.visitSingularInt64Field(value: self.sentAtUnixMs, fieldNumber: 11)
     }
+    if self.limitExceeded != false {
+      try visitor.visitSingularBoolField(value: self.limitExceeded, fieldNumber: 12)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1500,6 +1514,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
     if lhs.logRef != rhs.logRef {return false}
     if lhs._key != rhs._key {return false}
     if lhs.sentAtUnixMs != rhs.sentAtUnixMs {return false}
+    if lhs.limitExceeded != rhs.limitExceeded {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1602,7 +1617,7 @@ nonisolated extension TMDispatchCancel: SwiftProtobuf.Message, SwiftProtobuf._Me
 
 nonisolated extension TMDispatchQuery: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Query"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}query_id\0\u{1}name\0\u{1}params\0\u{3}order_id\0\u{3}issued_at_unix_ms\0\u{3}not_after_unix_ms\0\u{3}claim_epoch\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}query_id\0\u{1}name\0\u{1}params\0\u{3}order_id\0\u{3}not_after_unix_ms\0\u{3}claim_epoch\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1614,9 +1629,8 @@ nonisolated extension TMDispatchQuery: SwiftProtobuf.Message, SwiftProtobuf._Mes
       case 2: try { try decoder.decodeSingularStringField(value: &self.name) }()
       case 3: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &self.params) }()
       case 4: try { try decoder.decodeSingularStringField(value: &self.orderID) }()
-      case 5: try { try decoder.decodeSingularInt64Field(value: &self.issuedAtUnixMs) }()
-      case 6: try { try decoder.decodeSingularInt64Field(value: &self.notAfterUnixMs) }()
-      case 7: try { try decoder.decodeSingularUInt64Field(value: &self.claimEpoch) }()
+      case 5: try { try decoder.decodeSingularInt64Field(value: &self.notAfterUnixMs) }()
+      case 6: try { try decoder.decodeSingularUInt64Field(value: &self.claimEpoch) }()
       default: break
       }
     }
@@ -1635,14 +1649,11 @@ nonisolated extension TMDispatchQuery: SwiftProtobuf.Message, SwiftProtobuf._Mes
     if !self.orderID.isEmpty {
       try visitor.visitSingularStringField(value: self.orderID, fieldNumber: 4)
     }
-    if self.issuedAtUnixMs != 0 {
-      try visitor.visitSingularInt64Field(value: self.issuedAtUnixMs, fieldNumber: 5)
-    }
     if self.notAfterUnixMs != 0 {
-      try visitor.visitSingularInt64Field(value: self.notAfterUnixMs, fieldNumber: 6)
+      try visitor.visitSingularInt64Field(value: self.notAfterUnixMs, fieldNumber: 5)
     }
     if self.claimEpoch != 0 {
-      try visitor.visitSingularUInt64Field(value: self.claimEpoch, fieldNumber: 7)
+      try visitor.visitSingularUInt64Field(value: self.claimEpoch, fieldNumber: 6)
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1652,7 +1663,6 @@ nonisolated extension TMDispatchQuery: SwiftProtobuf.Message, SwiftProtobuf._Mes
     if lhs.name != rhs.name {return false}
     if lhs.params != rhs.params {return false}
     if lhs.orderID != rhs.orderID {return false}
-    if lhs.issuedAtUnixMs != rhs.issuedAtUnixMs {return false}
     if lhs.notAfterUnixMs != rhs.notAfterUnixMs {return false}
     if lhs.claimEpoch != rhs.claimEpoch {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}

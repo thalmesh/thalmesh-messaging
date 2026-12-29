@@ -22,8 +22,8 @@
 //           names the one role the host follows.
 //   giver   the role whose holder gave an order.
 //   ledger  the host's durable record of orders, keyed by (giver, order_id).
-//           It survives a restart. If a second transport carries orders of
-//           the same giver, both use the same order_id and the same ledger.
+//           It survives a restart. A host whose disk can be rolled back (a VM
+//           snapshot) keeps it elsewhere or starts a new one after a restore.
 //
 // Clocks: scheduler and host may differ by 30 seconds. Machines with a time
 // service are well inside that; it is one heartbeat interval, so a host whose
@@ -32,10 +32,17 @@
 // machine whose state has changed.
 //
 // Sender check, by the receiver of an Order, Cancel, ResultAck or Answer:
-//   S1. The sending node holds the role: a LeaseRecord the receiver verified
-//       names it, with exactly the message's lease_epoch. The host reads the
-//       lease when the message arrives, and without one nothing passes.
-//   S2. If the host pins its scheduler nodes, the sending node is pinned.
+//   S1. The sending node holds the role now. The receiver reads the role's
+//       lease from every hub it can reach when the message arrives, verifies
+//       the records and takes the one with the highest epoch. That lease must
+//       name the sending node, have exactly the message's lease_epoch, and
+//       have been renewed within the last 10 minutes (the takeover time) by
+//       the receiver's clock. Two holders at the highest epoch, or no lease:
+//       nothing passes. While the highest lease the receiver has seen for a
+//       role is that fresh, it ignores a lower one.
+//   S2. If the host pins its scheduler, the message is signed with a pinned
+//       identity key. The pin is the key id, not the node id: an admin can
+//       enrol a node id again with another key.
 //   S3. For Order, Cancel and Answer: the role is the one the claim names, and
 //       claim_epoch is exactly the claim's epoch. For ResultAck: the role is
 //       the giver of the results it confirms.
@@ -45,44 +52,71 @@
 //
 // The host, for an Order that passed the sender check:
 //   H1. Known (giver, order_id): run nothing, answer with the state on record.
-//       This holds for refused and cancelled orders too.
-//   H2. Refuse it unless not_after and issued_at are set, issued_at is at most
-//       30 seconds ahead of the host's clock, and issued_at is later than the
-//       creation of the ledger (an older order may have run before the ledger
-//       was lost).
-//   H3. Refuse it when the action is not declared, or when the message is
-//       malformed for it.
-//   H4. Enter it in the ledger, then report. The deadline is the smaller of
-//       not_after and issued_at + the action's max_age_seconds, with no
-//       tolerance added.
-//   H5. At the moment it acts, not only on arrival: refuse when the deadline
-//       has passed, when the host's own condition for the action does not hold
-//       (e.g. locked, idle), or when the host has no room. No order overrides
-//       a condition of the host.
-// Every refusal here is entered in the ledger and final for that order_id.
-// An entry is kept while the order is open. After that it is kept until its
-// final result is confirmed and not_after + 30 seconds has passed, whichever
-// is later; an unconfirmed one is given up 7 days after the order ended.
+//       This holds for every state, refused and cancelled included.
+//   H2. Enter it in the ledger durably before anything else. An entry is kept
+//       7 days after the order ended or after not_after, whichever is later,
+//       confirmed or not. No copy can arrive after that: the core delivers
+//       nothing older than 7 days.
+//   H3. If issued_at is not more than 30 seconds after the creation of the
+//       ledger, an earlier ledger may have held it: it ends as LOST, never as
+//       REFUSED. A host sends its first heartbeat 90 seconds after it created
+//       a ledger, so no new order falls into that time.
+//   H4. Refuse it when not_after or issued_at is 0, issued_at is more than 30
+//       seconds ahead of the host's clock, not_after is more than 7 days after
+//       issued_at, the action is not declared, or the message is malformed for
+//       it.
+//   H5. The deadline is the smaller of not_after and issued_at + the action's
+//       max_age_seconds, with no tolerance added. An order without room waits,
+//       or is refused as BUSY if the host lets no more orders wait. One that
+//       has not started at its deadline ends then as REFUSED, waiting or not.
+//   H6. At the moment it acts, not only on arrival, refuse it when the claim
+//       no longer names the giver at the order's claim_epoch, the sending
+//       node's key is no longer valid, or the host's own condition for the
+//       action does not hold (e.g. locked, idle). No order overrides a
+//       condition of the host.
+//   H7. Write STARTED durably, then act; if the write fails, do not act. After
+//       a restart, an order that is STARTED without a final state is never
+//       acted on again: it ends as FINISHED if the host can prove how it
+//       ended, else as LOST. For an action that takes the host down that is
+//       the normal course.
+//   H8. Every started order has a time limit, the host's own if the order sets
+//       none, so none stays open for ever.
+// Every state that ends an order is final for its order_id. Only REFUSED
+// proves that the host did not act.
 //
 // The scheduler:
 //   P1. Place nothing on a host unless its newest heartbeat was sent at most
-//       90 seconds ago, names the role the scheduler holds, and its
-//       claim_epoch is that of the claim in the scheduler's own roster. So a
-//       new scheduler waits until the host itself follows the new claim.
-//   P2. Place nothing on a host whose clock is off: over the heartbeats of the
-//       last 90 seconds, the smallest difference between its arrival and
-//       sent_at must be within 30 seconds either way.
+//       90 seconds ago, comes from the claim's host_node_id, names the role
+//       the scheduler holds, and its claim_epoch is that of the claim in the
+//       scheduler's own roster. So a new scheduler waits until the host itself
+//       follows the new claim.
+//   P2. Place nothing on a host whose clock is off: over all heartbeats of it
+//       that arrived in the last 90 seconds, ignored ones included, the
+//       smallest difference between arrival and sent_at must be within 30
+//       seconds either way. None arrived: place nothing.
 //   P3. A resend repeats the order unchanged, issued_at and not_after
 //       included; only lease_epoch may differ. More time or other content
 //       needs a new order_id.
-//   P4. An order counts as never run only when a heartbeat with the same
-//       ledger_id, sent more than 30 seconds and less than 7 days after
-//       not_after, lists it neither in open_orders nor in unconfirmed_results,
-//       and more_unconfirmed is false. Until then the outcome is unknown and
-//       the task is not placed again. Once ledger_id has changed, or the 7
-//       days are over, it stays unknown: the order is LOST, not "never run".
+//   P4. An order counts as never run only when all of this holds: the
+//       scheduler has held the role under one lease_epoch, without a break,
+//       since before it first sent the order; by its own clock more than 30
+//       seconds and less than 7 days have passed since not_after; and a
+//       heartbeat that arrived after that, with the same ledger_id and
+//       sent_at more than 30 seconds after not_after, lists the order neither
+//       in open_orders nor in unconfirmed_results, with more_unconfirmed
+//       false. Until then the outcome is unknown and the task is not placed
+//       again. When it can no longer hold (another lease_epoch, another
+//       ledger_id, 7 days over), the order is LOST, not "never run".
 //   P5. Accept a result only from the node the order was sent to. States only
 //       move forward; anything after a final state is ignored but confirmed.
+//       A final state from the host replaces a LOST that the scheduler
+//       concluded itself.
+//
+// Another transport that gives orders to the same host is bound by the same
+// rules. It uses the same order_id, issued_at and not_after and the same
+// ledger, authenticates its sender as strongly, and gives orders only while
+// the claim names its giver or names nobody. Rule P4 needs what the Heartbeat
+// carries, so that transport carries it too.
 
 package thalmeshdispatchv1
 
@@ -160,21 +194,21 @@ func (TargetKind) EnumDescriptor() ([]byte, []int) {
 }
 
 // ACCEPTED, then STARTED, then one final state. An accepted order can still
-// end as REFUSED until it starts (rule H5).
+// end as REFUSED until it starts (rules H5 and H6).
 type OrderState int32
 
 const (
 	OrderState_ORDER_STATE_UNSPECIFIED OrderState = 0
 	OrderState_ORDER_STATE_ACCEPTED    OrderState = 1
 	OrderState_ORDER_STATE_STARTED     OrderState = 2
-	// Final. The host did not act.
+	// Final. The host did not act, and will not.
 	OrderState_ORDER_STATE_REFUSED OrderState = 3
 	// Final. It ran to an end; see exit_code.
 	OrderState_ORDER_STATE_FINISHED OrderState = 4
-	// Final. Stopped, or never started, because of a Cancel.
+	// Final. Stopped, or not started, because of a Cancel. It does not prove
+	// that the host did not act.
 	OrderState_ORDER_STATE_CANCELLED OrderState = 5
-	// Final. It may have run; the host cannot tell how it ended (e.g. it
-	// restarted meanwhile).
+	// Final. It may have run; the host cannot tell (rules H3 and H7).
 	OrderState_ORDER_STATE_LOST OrderState = 6
 )
 
@@ -231,17 +265,19 @@ type RefusalReason int32
 
 const (
 	RefusalReason_REFUSAL_REASON_UNSPECIFIED RefusalReason = 0
-	// The deadline has passed.
+	// Not started by the deadline.
 	RefusalReason_REFUSAL_REASON_EXPIRED RefusalReason = 1
-	// issued_at is ahead of the host's clock, or before its ledger.
+	// issued_at is too far ahead of the host's clock.
 	RefusalReason_REFUSAL_REASON_CLOCK          RefusalReason = 2
 	RefusalReason_REFUSAL_REASON_UNKNOWN_ACTION RefusalReason = 3
-	// Malformed: not_after 0, no full commit id, a task missing.
+	// Malformed: not_after or issued_at 0, no full commit id, a task missing.
 	RefusalReason_REFUSAL_REASON_INVALID RefusalReason = 4
 	// The host's own condition for the action does not hold.
 	RefusalReason_REFUSAL_REASON_CONDITION RefusalReason = 5
-	// No free slot, memory or disk.
+	// No room, and the host lets no more orders wait.
 	RefusalReason_REFUSAL_REASON_BUSY RefusalReason = 6
+	// The claim changed, or the sender was revoked, before it started.
+	RefusalReason_REFUSAL_REASON_CLAIM RefusalReason = 7
 )
 
 // Enum value maps for RefusalReason.
@@ -254,6 +290,7 @@ var (
 		4: "REFUSAL_REASON_INVALID",
 		5: "REFUSAL_REASON_CONDITION",
 		6: "REFUSAL_REASON_BUSY",
+		7: "REFUSAL_REASON_CLAIM",
 	}
 	RefusalReason_value = map[string]int32{
 		"REFUSAL_REASON_UNSPECIFIED":    0,
@@ -263,6 +300,7 @@ var (
 		"REFUSAL_REASON_INVALID":        4,
 		"REFUSAL_REASON_CONDITION":      5,
 		"REFUSAL_REASON_BUSY":           6,
+		"REFUSAL_REASON_CLAIM":          7,
 	}
 )
 
@@ -347,9 +385,10 @@ func (AnswerVerdict) EnumDescriptor() ([]byte, []int) {
 // running and what has ended. Sent to the role mailbox of the claim's role
 // every 30 seconds, and at once on a change.
 //
-// Its Body expires 90 seconds after it was sent, and a scheduler ignores one
-// whose sent_at_unix_ms is older than that or not newer than the last it took
-// from the same node: after an outage only the newest counts.
+// Its Body expires 90 seconds after it was sent. A scheduler ignores one whose
+// sent_at_unix_ms is older than that, more than 30 seconds ahead of its own
+// clock, or not newer than the last it took from the same node. So after an
+// outage only the newest counts, and a clock that ran ahead blocks nothing.
 type Heartbeat struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	HostVersion string                 `protobuf:"bytes,1,opt,name=host_version,json=hostVersion,proto3" json:"host_version,omitempty"`
@@ -375,7 +414,7 @@ type Heartbeat struct {
 	// Opaque named facts the host declares (name -> value).
 	Facts   map[string]string `protobuf:"bytes,11,rep,name=facts,proto3" json:"facts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Actions []*DeclaredAction `protobuf:"bytes,12,rep,name=actions,proto3" json:"actions,omitempty"`
-	// Every order accepted and not ended, whoever gave it.
+	// Every order entered and not ended, waiting ones included, whoever gave it.
 	OpenOrders []*OpenOrder `protobuf:"bytes,13,rep,name=open_orders,json=openOrders,proto3" json:"open_orders,omitempty"`
 	// Final results that this role gave the orders for and has not confirmed,
 	// oldest first, at most 64; the next ones follow once these are confirmed.
@@ -657,7 +696,7 @@ func (x *DeclaredAction) GetMaxAgeSeconds() uint32 {
 	return 0
 }
 
-// An order the host has accepted and not ended.
+// An order the host has entered and not ended.
 type OpenOrder struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -1047,7 +1086,8 @@ type TaskRun struct {
 	// Never secrets.
 	Env map[string]string `protobuf:"bytes,3,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The slot class to use.
-	Class          string `protobuf:"bytes,4,opt,name=class,proto3" json:"class,omitempty"`
+	Class string `protobuf:"bytes,4,opt,name=class,proto3" json:"class,omitempty"`
+	// The host stops the task after this time. 0: the host's own limit applies.
 	TimeoutSeconds uint32 `protobuf:"varint,5,opt,name=timeout_seconds,json=timeoutSeconds,proto3" json:"timeout_seconds,omitempty"`
 	// The most CPU the task may use, in thousandths of a core. 0: the host's
 	// own limit applies.
@@ -1143,14 +1183,14 @@ func (x *TaskRun) GetMemoryBytes() uint64 {
 //
 // A final result is repeated until the giver confirms it (ResultAck): in the
 // heartbeat while the host follows the giver, otherwise as this message every
-// 5 minutes. It is given up when its ledger entry ends.
+// 5 minutes. It is given up when its ledger entry ends (rule H2).
 type OrderResult struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	State   OrderState             `protobuf:"varint,2,opt,name=state,proto3,enum=thalmesh.dispatch.v1.OrderState" json:"state,omitempty"`
 	// Set for REFUSED.
 	Refusal RefusalReason `protobuf:"varint,3,opt,name=refusal,proto3,enum=thalmesh.dispatch.v1.RefusalReason" json:"refusal,omitempty"`
-	// Text for people, for REFUSED, CANCELLED and LOST.
+	// Text for people.
 	Detail string `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
 	// The rest is set for FINISHED, as far as the host knows it.
 	ExitCode        int32  `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
@@ -1161,8 +1201,10 @@ type OrderResult struct {
 	LogRef string `protobuf:"bytes,9,opt,name=log_ref,json=logRef,proto3" json:"log_ref,omitempty"`
 	// Set for "task.run", so that a holder that did not place the order can
 	// still learn from it.
-	Key           *TaskKey `protobuf:"bytes,10,opt,name=key,proto3" json:"key,omitempty"`
-	SentAtUnixMs  int64    `protobuf:"varint,11,opt,name=sent_at_unix_ms,json=sentAtUnixMs,proto3" json:"sent_at_unix_ms,omitempty"`
+	Key          *TaskKey `protobuf:"bytes,10,opt,name=key,proto3" json:"key,omitempty"`
+	SentAtUnixMs int64    `protobuf:"varint,11,opt,name=sent_at_unix_ms,json=sentAtUnixMs,proto3" json:"sent_at_unix_ms,omitempty"`
+	// The host stopped it at a limit of time or memory; exit_code says nothing.
+	LimitExceeded bool `protobuf:"varint,12,opt,name=limit_exceeded,json=limitExceeded,proto3" json:"limit_exceeded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1274,6 +1316,13 @@ func (x *OrderResult) GetSentAtUnixMs() int64 {
 	return 0
 }
 
+func (x *OrderResult) GetLimitExceeded() bool {
+	if x != nil {
+		return x.LimitExceeded
+	}
+	return false
+}
+
 // dispatch.result.ack: the scheduler has durably recorded these final results
 // and the host may stop repeating them. Also sent for results the scheduler
 // has already recorded or whose order it does not know. Sent to the host's
@@ -1334,11 +1383,12 @@ func (x *ResultAck) GetLeaseEpoch() uint64 {
 // dispatch.cancel: the scheduler asks a host to stop an order. Its Body
 // expires at not_after.
 //
-// After the sender check, the host drops and counts a cancel that would fail
-// rule H2. The host's current scheduler may cancel any order, whoever gave it;
-// a former scheduler none. An order that has ended keeps its result, which the
-// host reports again. An unknown order_id is entered as CANCELLED, so that an
-// order arriving after its cancel does not run.
+// After the sender check, the host drops and counts a cancel whose not_after
+// or issued_at is 0, whose not_after has passed, or whose issued_at is more
+// than 30 seconds ahead. The host's current scheduler may cancel any order,
+// whoever gave it; a former scheduler none. An order that has ended keeps its
+// result, which the host reports again. An unknown order_id is entered as
+// CANCELLED, so that an order arriving after its cancel does not run.
 type Cancel struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -1347,7 +1397,7 @@ type Cancel struct {
 	// Text for people.
 	Reason         string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	IssuedAtUnixMs int64  `protobuf:"varint,4,opt,name=issued_at_unix_ms,json=issuedAtUnixMs,proto3" json:"issued_at_unix_ms,omitempty"`
-	// Must be set, and not before the not_after of the order it cancels.
+	// Must be set. It need not match that of the order.
 	NotAfterUnixMs int64  `protobuf:"varint,5,opt,name=not_after_unix_ms,json=notAfterUnixMs,proto3" json:"not_after_unix_ms,omitempty"`
 	LeaseEpoch     uint64 `protobuf:"varint,6,opt,name=lease_epoch,json=leaseEpoch,proto3" json:"lease_epoch,omitempty"`
 	ClaimEpoch     uint64 `protobuf:"varint,7,opt,name=claim_epoch,json=claimEpoch,proto3" json:"claim_epoch,omitempty"`
@@ -1452,13 +1502,12 @@ type Query struct {
 	// Opaque to the dispatcher. Never secrets.
 	Params map[string]string `protobuf:"bytes,3,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The order it is about, if any.
-	OrderId        string `protobuf:"bytes,4,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	IssuedAtUnixMs int64  `protobuf:"varint,5,opt,name=issued_at_unix_ms,json=issuedAtUnixMs,proto3" json:"issued_at_unix_ms,omitempty"`
-	// Must be set.
-	NotAfterUnixMs int64 `protobuf:"varint,6,opt,name=not_after_unix_ms,json=notAfterUnixMs,proto3" json:"not_after_unix_ms,omitempty"`
-	// The epoch of the claim the host follows. A scheduler answers only when it
-	// is that of the claim in its own roster.
-	ClaimEpoch    uint64 `protobuf:"varint,7,opt,name=claim_epoch,json=claimEpoch,proto3" json:"claim_epoch,omitempty"`
+	OrderId string `protobuf:"bytes,4,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	// Must be set. The scheduler does not answer after it.
+	NotAfterUnixMs int64 `protobuf:"varint,5,opt,name=not_after_unix_ms,json=notAfterUnixMs,proto3" json:"not_after_unix_ms,omitempty"`
+	// The epoch of the claim the host follows. A scheduler answers only the
+	// claim's host_node_id, and only when this is the epoch in its own roster.
+	ClaimEpoch    uint64 `protobuf:"varint,6,opt,name=claim_epoch,json=claimEpoch,proto3" json:"claim_epoch,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1519,13 +1568,6 @@ func (x *Query) GetOrderId() string {
 		return x.OrderId
 	}
 	return ""
-}
-
-func (x *Query) GetIssuedAtUnixMs() int64 {
-	if x != nil {
-		return x.IssuedAtUnixMs
-	}
-	return 0
 }
 
 func (x *Query) GetNotAfterUnixMs() int64 {
@@ -1711,7 +1753,7 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\fmemory_bytes\x18\a \x01(\x04R\vmemoryBytes\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa9\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd0\x03\n" +
 	"\vOrderResult\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x126\n" +
 	"\x05state\x18\x02 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\x12=\n" +
@@ -1725,7 +1767,8 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\alog_ref\x18\t \x01(\tR\x06logRef\x12/\n" +
 	"\x03key\x18\n" +
 	" \x01(\v2\x1d.thalmesh.dispatch.v1.TaskKeyR\x03key\x12%\n" +
-	"\x0fsent_at_unix_ms\x18\v \x01(\x03R\fsentAtUnixMs\"I\n" +
+	"\x0fsent_at_unix_ms\x18\v \x01(\x03R\fsentAtUnixMs\x12%\n" +
+	"\x0elimit_exceeded\x18\f \x01(\bR\rlimitExceeded\"I\n" +
 	"\tResultAck\x12\x1b\n" +
 	"\torder_ids\x18\x01 \x03(\tR\borderIds\x12\x1f\n" +
 	"\vlease_epoch\x18\x02 \x01(\x04R\n" +
@@ -1740,15 +1783,14 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\vlease_epoch\x18\x06 \x01(\x04R\n" +
 	"leaseEpoch\x12\x1f\n" +
 	"\vclaim_epoch\x18\a \x01(\x04R\n" +
-	"claimEpoch\"\xc4\x02\n" +
+	"claimEpoch\"\x99\x02\n" +
 	"\x05Query\x12\x19\n" +
 	"\bquery_id\x18\x01 \x01(\tR\aqueryId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12?\n" +
 	"\x06params\x18\x03 \x03(\v2'.thalmesh.dispatch.v1.Query.ParamsEntryR\x06params\x12\x19\n" +
 	"\border_id\x18\x04 \x01(\tR\aorderId\x12)\n" +
-	"\x11issued_at_unix_ms\x18\x05 \x01(\x03R\x0eissuedAtUnixMs\x12)\n" +
-	"\x11not_after_unix_ms\x18\x06 \x01(\x03R\x0enotAfterUnixMs\x12\x1f\n" +
-	"\vclaim_epoch\x18\a \x01(\x04R\n" +
+	"\x11not_after_unix_ms\x18\x05 \x01(\x03R\x0enotAfterUnixMs\x12\x1f\n" +
+	"\vclaim_epoch\x18\x06 \x01(\x04R\n" +
 	"claimEpoch\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1781,7 +1823,7 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x13ORDER_STATE_REFUSED\x10\x03\x12\x18\n" +
 	"\x14ORDER_STATE_FINISHED\x10\x04\x12\x19\n" +
 	"\x15ORDER_STATE_CANCELLED\x10\x05\x12\x14\n" +
-	"\x10ORDER_STATE_LOST\x10\x06*\xdb\x01\n" +
+	"\x10ORDER_STATE_LOST\x10\x06*\xf5\x01\n" +
 	"\rRefusalReason\x12\x1e\n" +
 	"\x1aREFUSAL_REASON_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16REFUSAL_REASON_EXPIRED\x10\x01\x12\x18\n" +
@@ -1789,7 +1831,8 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x1dREFUSAL_REASON_UNKNOWN_ACTION\x10\x03\x12\x1a\n" +
 	"\x16REFUSAL_REASON_INVALID\x10\x04\x12\x1c\n" +
 	"\x18REFUSAL_REASON_CONDITION\x10\x05\x12\x17\n" +
-	"\x13REFUSAL_REASON_BUSY\x10\x06*^\n" +
+	"\x13REFUSAL_REASON_BUSY\x10\x06\x12\x18\n" +
+	"\x14REFUSAL_REASON_CLAIM\x10\a*^\n" +
 	"\rAnswerVerdict\x12\x1e\n" +
 	"\x1aANSWER_VERDICT_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12ANSWER_VERDICT_YES\x10\x01\x12\x15\n" +
