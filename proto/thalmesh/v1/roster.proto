@@ -50,6 +50,8 @@ enum RecordType {
   RECORD_TYPE_EPOCH_KEY = 4;
   RECORD_TYPE_REVOCATION = 5;
   RECORD_TYPE_LEASE = 6;
+  // DRAFT.
+  RECORD_TYPE_SCHEDULER_CLAIM = 7;
 }
 
 // The scope itself, signed by the scope root. The highest version wins.
@@ -156,6 +158,18 @@ message LeaseRecord {
   string holder_node = 3;
   uint64 epoch = 4;
   int64 renewed_at_unix_ms = 5;
+}
+
+// Which scheduler a host follows, signed by an admin. A host follows orders
+// only from the holder of the named role. DRAFT.
+message SchedulerClaim {
+  string scope = 1;
+  string host_node_id = 2;
+  // Empty: the host follows no scheduler.
+  string scheduler_role = 3;
+  // Highest wins.
+  uint64 epoch = 4;
+  int64 issued_at_unix_ms = 5;
 }
 
 // The hub service API. ROSTER and LEASE live in a hub-only account that no

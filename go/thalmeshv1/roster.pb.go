@@ -31,6 +31,8 @@ const (
 	RecordType_RECORD_TYPE_EPOCH_KEY   RecordType = 4
 	RecordType_RECORD_TYPE_REVOCATION  RecordType = 5
 	RecordType_RECORD_TYPE_LEASE       RecordType = 6
+	// DRAFT.
+	RecordType_RECORD_TYPE_SCHEDULER_CLAIM RecordType = 7
 )
 
 // Enum value maps for RecordType.
@@ -43,15 +45,17 @@ var (
 		4: "RECORD_TYPE_EPOCH_KEY",
 		5: "RECORD_TYPE_REVOCATION",
 		6: "RECORD_TYPE_LEASE",
+		7: "RECORD_TYPE_SCHEDULER_CLAIM",
 	}
 	RecordType_value = map[string]int32{
-		"RECORD_TYPE_UNSPECIFIED": 0,
-		"RECORD_TYPE_SCOPE":       1,
-		"RECORD_TYPE_ADMIN":       2,
-		"RECORD_TYPE_NODE":        3,
-		"RECORD_TYPE_EPOCH_KEY":   4,
-		"RECORD_TYPE_REVOCATION":  5,
-		"RECORD_TYPE_LEASE":       6,
+		"RECORD_TYPE_UNSPECIFIED":     0,
+		"RECORD_TYPE_SCOPE":           1,
+		"RECORD_TYPE_ADMIN":           2,
+		"RECORD_TYPE_NODE":            3,
+		"RECORD_TYPE_EPOCH_KEY":       4,
+		"RECORD_TYPE_REVOCATION":      5,
+		"RECORD_TYPE_LEASE":           6,
+		"RECORD_TYPE_SCHEDULER_CLAIM": 7,
 	}
 )
 
@@ -830,6 +834,86 @@ func (x *LeaseRecord) GetRenewedAtUnixMs() int64 {
 	return 0
 }
 
+// Which scheduler a host follows, signed by an admin. A host follows orders
+// only from the holder of the named role. DRAFT.
+type SchedulerClaim struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Scope      string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
+	HostNodeId string                 `protobuf:"bytes,2,opt,name=host_node_id,json=hostNodeId,proto3" json:"host_node_id,omitempty"`
+	// Empty: the host follows no scheduler.
+	SchedulerRole string `protobuf:"bytes,3,opt,name=scheduler_role,json=schedulerRole,proto3" json:"scheduler_role,omitempty"`
+	// Highest wins.
+	Epoch          uint64 `protobuf:"varint,4,opt,name=epoch,proto3" json:"epoch,omitempty"`
+	IssuedAtUnixMs int64  `protobuf:"varint,5,opt,name=issued_at_unix_ms,json=issuedAtUnixMs,proto3" json:"issued_at_unix_ms,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SchedulerClaim) Reset() {
+	*x = SchedulerClaim{}
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SchedulerClaim) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SchedulerClaim) ProtoMessage() {}
+
+func (x *SchedulerClaim) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SchedulerClaim.ProtoReflect.Descriptor instead.
+func (*SchedulerClaim) Descriptor() ([]byte, []int) {
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SchedulerClaim) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *SchedulerClaim) GetHostNodeId() string {
+	if x != nil {
+		return x.HostNodeId
+	}
+	return ""
+}
+
+func (x *SchedulerClaim) GetSchedulerRole() string {
+	if x != nil {
+		return x.SchedulerRole
+	}
+	return ""
+}
+
+func (x *SchedulerClaim) GetEpoch() uint64 {
+	if x != nil {
+		return x.Epoch
+	}
+	return 0
+}
+
+func (x *SchedulerClaim) GetIssuedAtUnixMs() int64 {
+	if x != nil {
+		return x.IssuedAtUnixMs
+	}
+	return 0
+}
+
 // The answer to a roster.put or lease.put. The hub stores a record only
 // after verifying it fully (chain to the pinned root, signer allowed for the
 // record type and node, nothing revoked); readers still verify it again.
@@ -845,7 +929,7 @@ type PutResult struct {
 
 func (x *PutResult) Reset() {
 	*x = PutResult{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[7]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -857,7 +941,7 @@ func (x *PutResult) String() string {
 func (*PutResult) ProtoMessage() {}
 
 func (x *PutResult) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[7]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,7 +954,7 @@ func (x *PutResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutResult.ProtoReflect.Descriptor instead.
 func (*PutResult) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{7}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PutResult) GetOk() bool {
@@ -898,7 +982,7 @@ type RosterGet struct {
 
 func (x *RosterGet) Reset() {
 	*x = RosterGet{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[8]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -910,7 +994,7 @@ func (x *RosterGet) String() string {
 func (*RosterGet) ProtoMessage() {}
 
 func (x *RosterGet) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[8]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -923,7 +1007,7 @@ func (x *RosterGet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RosterGet.ProtoReflect.Descriptor instead.
 func (*RosterGet) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{8}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RosterGet) GetAfterRevision() uint64 {
@@ -947,7 +1031,7 @@ type RosterChunk struct {
 
 func (x *RosterChunk) Reset() {
 	*x = RosterChunk{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[9]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -959,7 +1043,7 @@ func (x *RosterChunk) String() string {
 func (*RosterChunk) ProtoMessage() {}
 
 func (x *RosterChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[9]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -972,7 +1056,7 @@ func (x *RosterChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RosterChunk.ProtoReflect.Descriptor instead.
 func (*RosterChunk) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{9}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RosterChunk) GetRecords() []*SignedRecord {
@@ -1006,7 +1090,7 @@ type LeaseGet struct {
 
 func (x *LeaseGet) Reset() {
 	*x = LeaseGet{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[10]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1018,7 +1102,7 @@ func (x *LeaseGet) String() string {
 func (*LeaseGet) ProtoMessage() {}
 
 func (x *LeaseGet) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[10]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1031,7 +1115,7 @@ func (x *LeaseGet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaseGet.ProtoReflect.Descriptor instead.
 func (*LeaseGet) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{10}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *LeaseGet) GetRole() string {
@@ -1071,7 +1155,7 @@ type JoinRequest struct {
 
 func (x *JoinRequest) Reset() {
 	*x = JoinRequest{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[11]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1083,7 +1167,7 @@ func (x *JoinRequest) String() string {
 func (*JoinRequest) ProtoMessage() {}
 
 func (x *JoinRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[11]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1096,7 +1180,7 @@ func (x *JoinRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinRequest.ProtoReflect.Descriptor instead.
 func (*JoinRequest) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{11}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *JoinRequest) GetScope() string {
@@ -1166,7 +1250,7 @@ type JoinChallenge struct {
 
 func (x *JoinChallenge) Reset() {
 	*x = JoinChallenge{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[12]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1178,7 +1262,7 @@ func (x *JoinChallenge) String() string {
 func (*JoinChallenge) ProtoMessage() {}
 
 func (x *JoinChallenge) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[12]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1191,7 +1275,7 @@ func (x *JoinChallenge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinChallenge.ProtoReflect.Descriptor instead.
 func (*JoinChallenge) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{12}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *JoinChallenge) GetApproverNonce() []byte {
@@ -1233,7 +1317,7 @@ type SignedJoinBundle struct {
 
 func (x *SignedJoinBundle) Reset() {
 	*x = SignedJoinBundle{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[13]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1245,7 +1329,7 @@ func (x *SignedJoinBundle) String() string {
 func (*SignedJoinBundle) ProtoMessage() {}
 
 func (x *SignedJoinBundle) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[13]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1258,7 +1342,7 @@ func (x *SignedJoinBundle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignedJoinBundle.ProtoReflect.Descriptor instead.
 func (*SignedJoinBundle) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{13}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SignedJoinBundle) GetBundle() []byte {
@@ -1307,7 +1391,7 @@ type JoinBundle struct {
 
 func (x *JoinBundle) Reset() {
 	*x = JoinBundle{}
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[14]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1319,7 +1403,7 @@ func (x *JoinBundle) String() string {
 func (*JoinBundle) ProtoMessage() {}
 
 func (x *JoinBundle) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_v1_roster_proto_msgTypes[14]
+	mi := &file_thalmesh_v1_roster_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1332,7 +1416,7 @@ func (x *JoinBundle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinBundle.ProtoReflect.Descriptor instead.
 func (*JoinBundle) Descriptor() ([]byte, []int) {
-	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{14}
+	return file_thalmesh_v1_roster_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *JoinBundle) GetScopeRecord() *SignedRecord {
@@ -1450,7 +1534,14 @@ const file_thalmesh_v1_roster_proto_rawDesc = "" +
 	"\vholder_node\x18\x03 \x01(\tR\n" +
 	"holderNode\x12\x14\n" +
 	"\x05epoch\x18\x04 \x01(\x04R\x05epoch\x12+\n" +
-	"\x12renewed_at_unix_ms\x18\x05 \x01(\x03R\x0frenewedAtUnixMs\"3\n" +
+	"\x12renewed_at_unix_ms\x18\x05 \x01(\x03R\x0frenewedAtUnixMs\"\xb0\x01\n" +
+	"\x0eSchedulerClaim\x12\x14\n" +
+	"\x05scope\x18\x01 \x01(\tR\x05scope\x12 \n" +
+	"\fhost_node_id\x18\x02 \x01(\tR\n" +
+	"hostNodeId\x12%\n" +
+	"\x0escheduler_role\x18\x03 \x01(\tR\rschedulerRole\x12\x14\n" +
+	"\x05epoch\x18\x04 \x01(\x04R\x05epoch\x12)\n" +
+	"\x11issued_at_unix_ms\x18\x05 \x01(\x03R\x0eissuedAtUnixMs\"3\n" +
 	"\tPutResult\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"2\n" +
@@ -1490,7 +1581,7 @@ const file_thalmesh_v1_roster_proto_rawDesc = "" +
 	"\vhub_records\x18\a \x03(\v2\x19.thalmesh.v1.SignedRecordR\n" +
 	"hubRecords\x12\x1c\n" +
 	"\n" +
-	"hub_ca_pem\x18\b \x01(\fR\bhubCaPem*\xbb\x01\n" +
+	"hub_ca_pem\x18\b \x01(\fR\bhubCaPem*\xdc\x01\n" +
 	"\n" +
 	"RecordType\x12\x1b\n" +
 	"\x17RECORD_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -1499,7 +1590,8 @@ const file_thalmesh_v1_roster_proto_rawDesc = "" +
 	"\x10RECORD_TYPE_NODE\x10\x03\x12\x19\n" +
 	"\x15RECORD_TYPE_EPOCH_KEY\x10\x04\x12\x1a\n" +
 	"\x16RECORD_TYPE_REVOCATION\x10\x05\x12\x15\n" +
-	"\x11RECORD_TYPE_LEASE\x10\x06*k\n" +
+	"\x11RECORD_TYPE_LEASE\x10\x06\x12\x1f\n" +
+	"\x1bRECORD_TYPE_SCHEDULER_CLAIM\x10\a*k\n" +
 	"\n" +
 	"DeviceKind\x12\x1b\n" +
 	"\x17DEVICE_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -1525,7 +1617,7 @@ func file_thalmesh_v1_roster_proto_rawDescGZIP() []byte {
 }
 
 var file_thalmesh_v1_roster_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_thalmesh_v1_roster_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_thalmesh_v1_roster_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_thalmesh_v1_roster_proto_goTypes = []any{
 	(RecordType)(0),          // 0: thalmesh.v1.RecordType
 	(DeviceKind)(0),          // 1: thalmesh.v1.DeviceKind
@@ -1537,24 +1629,25 @@ var file_thalmesh_v1_roster_proto_goTypes = []any{
 	(*EpochKeyRecord)(nil),   // 7: thalmesh.v1.EpochKeyRecord
 	(*RevocationRecord)(nil), // 8: thalmesh.v1.RevocationRecord
 	(*LeaseRecord)(nil),      // 9: thalmesh.v1.LeaseRecord
-	(*PutResult)(nil),        // 10: thalmesh.v1.PutResult
-	(*RosterGet)(nil),        // 11: thalmesh.v1.RosterGet
-	(*RosterChunk)(nil),      // 12: thalmesh.v1.RosterChunk
-	(*LeaseGet)(nil),         // 13: thalmesh.v1.LeaseGet
-	(*JoinRequest)(nil),      // 14: thalmesh.v1.JoinRequest
-	(*JoinChallenge)(nil),    // 15: thalmesh.v1.JoinChallenge
-	(*SignedJoinBundle)(nil), // 16: thalmesh.v1.SignedJoinBundle
-	(*JoinBundle)(nil),       // 17: thalmesh.v1.JoinBundle
-	(*Signature)(nil),        // 18: thalmesh.v1.Signature
+	(*SchedulerClaim)(nil),   // 10: thalmesh.v1.SchedulerClaim
+	(*PutResult)(nil),        // 11: thalmesh.v1.PutResult
+	(*RosterGet)(nil),        // 12: thalmesh.v1.RosterGet
+	(*RosterChunk)(nil),      // 13: thalmesh.v1.RosterChunk
+	(*LeaseGet)(nil),         // 14: thalmesh.v1.LeaseGet
+	(*JoinRequest)(nil),      // 15: thalmesh.v1.JoinRequest
+	(*JoinChallenge)(nil),    // 16: thalmesh.v1.JoinChallenge
+	(*SignedJoinBundle)(nil), // 17: thalmesh.v1.SignedJoinBundle
+	(*JoinBundle)(nil),       // 18: thalmesh.v1.JoinBundle
+	(*Signature)(nil),        // 19: thalmesh.v1.Signature
 }
 var file_thalmesh_v1_roster_proto_depIdxs = []int32{
 	0,  // 0: thalmesh.v1.SignedRecord.type:type_name -> thalmesh.v1.RecordType
-	18, // 1: thalmesh.v1.SignedRecord.signature:type_name -> thalmesh.v1.Signature
+	19, // 1: thalmesh.v1.SignedRecord.signature:type_name -> thalmesh.v1.Signature
 	1,  // 2: thalmesh.v1.NodeRecord.kind:type_name -> thalmesh.v1.DeviceKind
 	2,  // 3: thalmesh.v1.RevocationRecord.reason:type_name -> thalmesh.v1.RevocationReason
 	3,  // 4: thalmesh.v1.RosterChunk.records:type_name -> thalmesh.v1.SignedRecord
 	1,  // 5: thalmesh.v1.JoinRequest.kind:type_name -> thalmesh.v1.DeviceKind
-	18, // 6: thalmesh.v1.SignedJoinBundle.signature:type_name -> thalmesh.v1.Signature
+	19, // 6: thalmesh.v1.SignedJoinBundle.signature:type_name -> thalmesh.v1.Signature
 	3,  // 7: thalmesh.v1.JoinBundle.scope_record:type_name -> thalmesh.v1.SignedRecord
 	3,  // 8: thalmesh.v1.JoinBundle.node_record:type_name -> thalmesh.v1.SignedRecord
 	3,  // 9: thalmesh.v1.JoinBundle.admin_records:type_name -> thalmesh.v1.SignedRecord
@@ -1578,7 +1671,7 @@ func file_thalmesh_v1_roster_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_thalmesh_v1_roster_proto_rawDesc), len(file_thalmesh_v1_roster_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   15,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
