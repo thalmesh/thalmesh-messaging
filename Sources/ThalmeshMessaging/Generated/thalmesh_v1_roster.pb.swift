@@ -34,6 +34,9 @@ public nonisolated enum TMRecordType: SwiftProtobuf.Enum, Swift.CaseIterable {
   case epochKey // = 4
   case revocation // = 5
   case lease // = 6
+
+  /// DRAFT.
+  case schedulerClaim // = 7
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -49,6 +52,7 @@ public nonisolated enum TMRecordType: SwiftProtobuf.Enum, Swift.CaseIterable {
     case 4: self = .epochKey
     case 5: self = .revocation
     case 6: self = .lease
+    case 7: self = .schedulerClaim
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -62,6 +66,7 @@ public nonisolated enum TMRecordType: SwiftProtobuf.Enum, Swift.CaseIterable {
     case .epochKey: return 4
     case .revocation: return 5
     case .lease: return 6
+    case .schedulerClaim: return 7
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -75,6 +80,7 @@ public nonisolated enum TMRecordType: SwiftProtobuf.Enum, Swift.CaseIterable {
     .epochKey,
     .revocation,
     .lease,
+    .schedulerClaim,
   ]
 
 }
@@ -377,6 +383,33 @@ public nonisolated struct TMLeaseRecord: Sendable {
   public init() {}
 }
 
+/// Which scheduler a host follows, signed by a valid admin. A host follows
+/// orders only from the holder of the named role, and only while the roster it
+/// evaluated holds this claim (thalmesh.dispatch.v1). The highest epoch among
+/// the records of valid admins wins; two different claims for one host at that
+/// epoch conflict, and the host follows no scheduler until a higher one. DRAFT.
+public nonisolated struct TMSchedulerClaim: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var scope: String = String()
+
+  public var hostNodeID: String = String()
+
+  /// Empty: the host follows no scheduler.
+  public var schedulerRole: String = String()
+
+  /// From 1; 0 is invalid. Every change raises it.
+  public var epoch: UInt64 = 0
+
+  public var issuedAtUnixMs: Int64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 /// The answer to a roster.put or lease.put. The hub stores a record only
 /// after verifying it fully (chain to the pinned root, signer allowed for the
 /// record type and node, nothing revoked); readers still verify it again.
@@ -593,7 +626,7 @@ public nonisolated struct TMJoinBundle: Sendable {
 fileprivate nonisolated let _protobuf_package = "thalmesh.v1"
 
 nonisolated extension TMRecordType: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RECORD_TYPE_UNSPECIFIED\0\u{1}RECORD_TYPE_SCOPE\0\u{1}RECORD_TYPE_ADMIN\0\u{1}RECORD_TYPE_NODE\0\u{1}RECORD_TYPE_EPOCH_KEY\0\u{1}RECORD_TYPE_REVOCATION\0\u{1}RECORD_TYPE_LEASE\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RECORD_TYPE_UNSPECIFIED\0\u{1}RECORD_TYPE_SCOPE\0\u{1}RECORD_TYPE_ADMIN\0\u{1}RECORD_TYPE_NODE\0\u{1}RECORD_TYPE_EPOCH_KEY\0\u{1}RECORD_TYPE_REVOCATION\0\u{1}RECORD_TYPE_LEASE\0\u{1}RECORD_TYPE_SCHEDULER_CLAIM\0")
 }
 
 nonisolated extension TMDeviceKind: SwiftProtobuf._ProtoNameProviding {
@@ -993,6 +1026,56 @@ nonisolated extension TMLeaseRecord: SwiftProtobuf.Message, SwiftProtobuf._Messa
     if lhs.holderNode != rhs.holderNode {return false}
     if lhs.epoch != rhs.epoch {return false}
     if lhs.renewedAtUnixMs != rhs.renewedAtUnixMs {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMSchedulerClaim: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SchedulerClaim"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}scope\0\u{3}host_node_id\0\u{3}scheduler_role\0\u{1}epoch\0\u{3}issued_at_unix_ms\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.scope) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.hostNodeID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.schedulerRole) }()
+      case 4: try { try decoder.decodeSingularUInt64Field(value: &self.epoch) }()
+      case 5: try { try decoder.decodeSingularInt64Field(value: &self.issuedAtUnixMs) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.scope.isEmpty {
+      try visitor.visitSingularStringField(value: self.scope, fieldNumber: 1)
+    }
+    if !self.hostNodeID.isEmpty {
+      try visitor.visitSingularStringField(value: self.hostNodeID, fieldNumber: 2)
+    }
+    if !self.schedulerRole.isEmpty {
+      try visitor.visitSingularStringField(value: self.schedulerRole, fieldNumber: 3)
+    }
+    if self.epoch != 0 {
+      try visitor.visitSingularUInt64Field(value: self.epoch, fieldNumber: 4)
+    }
+    if self.issuedAtUnixMs != 0 {
+      try visitor.visitSingularInt64Field(value: self.issuedAtUnixMs, fieldNumber: 5)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMSchedulerClaim, rhs: TMSchedulerClaim) -> Bool {
+    if lhs.scope != rhs.scope {return false}
+    if lhs.hostNodeID != rhs.hostNodeID {return false}
+    if lhs.schedulerRole != rhs.schedulerRole {return false}
+    if lhs.epoch != rhs.epoch {return false}
+    if lhs.issuedAtUnixMs != rhs.issuedAtUnixMs {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

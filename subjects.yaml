@@ -171,7 +171,8 @@ storage:
     retention: as long as the seen window; each ordered lane's seq floor and recorded skips
 # Message kinds: the token in Body.kind and in the last tokens of local
 # subjects, and the full name of the message type Body.payload holds. Core
-# kinds come from thalmesh.v1, application kinds from thalmesh.app.v1.
+# kinds come from thalmesh.v1, application kinds from thalmesh.app.v1,
+# dispatch kinds from thalmesh.dispatch.v1.
 kinds:
   - { kind: ack, message: thalmesh.v1.DeliveryAck }
   - { kind: assistant.ask, message: thalmesh.app.v1.AssistantAsk }
@@ -188,3 +189,10 @@ kinds:
   - { kind: tab.say, message: thalmesh.app.v1.TabSay }
   - { kind: dm.send, message: thalmesh.app.v1.DmSend }
   - { kind: room.say, message: thalmesh.app.v1.RoomSay }
+  - { kind: dispatch.heartbeat, message: thalmesh.dispatch.v1.Heartbeat }
+  - { kind: dispatch.order, message: thalmesh.dispatch.v1.Order }
+  - { kind: dispatch.order.result, message: thalmesh.dispatch.v1.OrderResult }
+  - { kind: dispatch.result.ack, message: thalmesh.dispatch.v1.ResultAck }
+  - { kind: dispatch.cancel, message: thalmesh.dispatch.v1.Cancel }
+  - { kind: dispatch.query, message: thalmesh.dispatch.v1.Query }
+  - { kind: dispatch.answer, message: thalmesh.dispatch.v1.Answer }

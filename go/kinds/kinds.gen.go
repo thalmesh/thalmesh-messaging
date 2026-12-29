@@ -8,6 +8,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	thalmeshappv1 "github.com/thalmesh/thalmesh-messaging/go/thalmeshappv1"
+	thalmeshdispatchv1 "github.com/thalmesh/thalmesh-messaging/go/thalmeshdispatchv1"
 	thalmeshv1 "github.com/thalmesh/thalmesh-messaging/go/thalmeshv1"
 )
 
@@ -43,6 +44,20 @@ const (
 	DmSend = "dm.send"
 	// RoomSay carries RoomSay.
 	RoomSay = "room.say"
+	// DispatchHeartbeat carries Heartbeat.
+	DispatchHeartbeat = "dispatch.heartbeat"
+	// DispatchOrder carries Order.
+	DispatchOrder = "dispatch.order"
+	// DispatchOrderResult carries OrderResult.
+	DispatchOrderResult = "dispatch.order.result"
+	// DispatchResultAck carries ResultAck.
+	DispatchResultAck = "dispatch.result.ack"
+	// DispatchCancel carries Cancel.
+	DispatchCancel = "dispatch.cancel"
+	// DispatchQuery carries Query.
+	DispatchQuery = "dispatch.query"
+	// DispatchAnswer carries Answer.
+	DispatchAnswer = "dispatch.answer"
 )
 
 // All lists every kind this version knows.
@@ -62,6 +77,13 @@ var All = []string{
 	TabSay,
 	DmSend,
 	RoomSay,
+	DispatchHeartbeat,
+	DispatchOrder,
+	DispatchOrderResult,
+	DispatchResultAck,
+	DispatchCancel,
+	DispatchQuery,
+	DispatchAnswer,
 }
 
 // New returns an empty payload message for kind, or ErrUnknownKind.
@@ -97,6 +119,20 @@ func New(kind string) (proto.Message, error) {
 		return &thalmeshappv1.DmSend{}, nil
 	case RoomSay:
 		return &thalmeshappv1.RoomSay{}, nil
+	case DispatchHeartbeat:
+		return &thalmeshdispatchv1.Heartbeat{}, nil
+	case DispatchOrder:
+		return &thalmeshdispatchv1.Order{}, nil
+	case DispatchOrderResult:
+		return &thalmeshdispatchv1.OrderResult{}, nil
+	case DispatchResultAck:
+		return &thalmeshdispatchv1.ResultAck{}, nil
+	case DispatchCancel:
+		return &thalmeshdispatchv1.Cancel{}, nil
+	case DispatchQuery:
+		return &thalmeshdispatchv1.Query{}, nil
+	case DispatchAnswer:
+		return &thalmeshdispatchv1.Answer{}, nil
 	}
 	return nil, ErrUnknownKind
 }
@@ -134,6 +170,20 @@ func Of(m proto.Message) (kind string, ok bool) {
 		return DmSend, true
 	case *thalmeshappv1.RoomSay:
 		return RoomSay, true
+	case *thalmeshdispatchv1.Heartbeat:
+		return DispatchHeartbeat, true
+	case *thalmeshdispatchv1.Order:
+		return DispatchOrder, true
+	case *thalmeshdispatchv1.OrderResult:
+		return DispatchOrderResult, true
+	case *thalmeshdispatchv1.ResultAck:
+		return DispatchResultAck, true
+	case *thalmeshdispatchv1.Cancel:
+		return DispatchCancel, true
+	case *thalmeshdispatchv1.Query:
+		return DispatchQuery, true
+	case *thalmeshdispatchv1.Answer:
+		return DispatchAnswer, true
 	}
 	return "", false
 }

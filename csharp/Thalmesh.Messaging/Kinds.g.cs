@@ -57,6 +57,27 @@ public static class Kinds
     /// <summary>Kind of <see cref="global::Thalmesh.Messaging.App.V1.RoomSay"/>.</summary>
     public const string RoomSay = "room.say";
 
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.Heartbeat"/>.</summary>
+    public const string DispatchHeartbeat = "dispatch.heartbeat";
+
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.Order"/>.</summary>
+    public const string DispatchOrder = "dispatch.order";
+
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.OrderResult"/>.</summary>
+    public const string DispatchOrderResult = "dispatch.order.result";
+
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.ResultAck"/>.</summary>
+    public const string DispatchResultAck = "dispatch.result.ack";
+
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.Cancel"/>.</summary>
+    public const string DispatchCancel = "dispatch.cancel";
+
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.Query"/>.</summary>
+    public const string DispatchQuery = "dispatch.query";
+
+    /// <summary>Kind of <see cref="global::Thalmesh.Messaging.Dispatch.V1.Answer"/>.</summary>
+    public const string DispatchAnswer = "dispatch.answer";
+
     /// <summary>Every kind this version knows.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
@@ -75,6 +96,13 @@ public static class Kinds
         TabSay,
         DmSend,
         RoomSay,
+        DispatchHeartbeat,
+        DispatchOrder,
+        DispatchOrderResult,
+        DispatchResultAck,
+        DispatchCancel,
+        DispatchQuery,
+        DispatchAnswer,
     ];
 
     /// <summary>Parses <paramref name="payload"/> as the type <paramref name="kind"/> names; null for a kind this version does not know.</summary>
@@ -95,6 +123,13 @@ public static class Kinds
         TabSay => global::Thalmesh.Messaging.App.V1.TabSay.Parser.ParseFrom(payload),
         DmSend => global::Thalmesh.Messaging.App.V1.DmSend.Parser.ParseFrom(payload),
         RoomSay => global::Thalmesh.Messaging.App.V1.RoomSay.Parser.ParseFrom(payload),
+        DispatchHeartbeat => global::Thalmesh.Messaging.Dispatch.V1.Heartbeat.Parser.ParseFrom(payload),
+        DispatchOrder => global::Thalmesh.Messaging.Dispatch.V1.Order.Parser.ParseFrom(payload),
+        DispatchOrderResult => global::Thalmesh.Messaging.Dispatch.V1.OrderResult.Parser.ParseFrom(payload),
+        DispatchResultAck => global::Thalmesh.Messaging.Dispatch.V1.ResultAck.Parser.ParseFrom(payload),
+        DispatchCancel => global::Thalmesh.Messaging.Dispatch.V1.Cancel.Parser.ParseFrom(payload),
+        DispatchQuery => global::Thalmesh.Messaging.Dispatch.V1.Query.Parser.ParseFrom(payload),
+        DispatchAnswer => global::Thalmesh.Messaging.Dispatch.V1.Answer.Parser.ParseFrom(payload),
         _ => null,
     };
 
@@ -116,6 +151,13 @@ public static class Kinds
         global::Thalmesh.Messaging.App.V1.TabSay => TabSay,
         global::Thalmesh.Messaging.App.V1.DmSend => DmSend,
         global::Thalmesh.Messaging.App.V1.RoomSay => RoomSay,
+        global::Thalmesh.Messaging.Dispatch.V1.Heartbeat => DispatchHeartbeat,
+        global::Thalmesh.Messaging.Dispatch.V1.Order => DispatchOrder,
+        global::Thalmesh.Messaging.Dispatch.V1.OrderResult => DispatchOrderResult,
+        global::Thalmesh.Messaging.Dispatch.V1.ResultAck => DispatchResultAck,
+        global::Thalmesh.Messaging.Dispatch.V1.Cancel => DispatchCancel,
+        global::Thalmesh.Messaging.Dispatch.V1.Query => DispatchQuery,
+        global::Thalmesh.Messaging.Dispatch.V1.Answer => DispatchAnswer,
         _ => null,
     };
 }
