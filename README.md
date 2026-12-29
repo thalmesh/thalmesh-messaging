@@ -16,6 +16,8 @@ The messages and NATS subjects of thalmesh, with packages for Go, C# and Swift.
 - `proto/thalmesh/app/v1/`: the application kinds (assistant, reports,
   questions, state, leases, inbox, tabs, DMs, room). The core does not
   depend on them.
+- `proto/thalmesh/dispatch/v1/`: the task dispatch kinds (heartbeat, order,
+  order result, cancel). DRAFT until the protocol is signed off.
 - `subjects.yaml`: the subject scheme (tokens, subjects, streams and buckets,
   and the kind table that maps each kind to its payload type). Subject
   builders and kind helpers in all three languages are generated from it.
@@ -28,8 +30,8 @@ The messages and NATS subjects of thalmesh, with packages for Go, C# and Swift.
 
 | Language | Package | Generated types | Subjects and kinds | Receiver rules |
 |---|---|---|---|---|
-| Go | `github.com/thalmesh/thalmesh-messaging` | `go/thalmeshv1`, `go/thalmeshappv1` | `go/subjects`, `go/kinds` | `go/rules` |
-| C# | NuGet `Thalmesh.Messaging` (net10.0, AOT-compatible) | `Thalmesh.Messaging.V1`, `Thalmesh.Messaging.App.V1` | `Thalmesh.Messaging.Subjects`, `Kinds` | `Thalmesh.Messaging.Rules` |
+| Go | `github.com/thalmesh/thalmesh-messaging` | `go/thalmeshv1`, `go/thalmeshappv1`, `go/thalmeshdispatchv1` | `go/subjects`, `go/kinds` | `go/rules` |
+| C# | NuGet `Thalmesh.Messaging` (net10.0, AOT-compatible) | `Thalmesh.Messaging.V1`, `Thalmesh.Messaging.App.V1`, `Thalmesh.Messaging.Dispatch.V1` | `Thalmesh.Messaging.Subjects`, `Kinds` | `Thalmesh.Messaging.Rules` |
 | Swift | SwiftPM `ThalmeshMessaging` (Package.swift at the root) | `TMEnvelope`, `TMBody`, `TMAppAssistantAsk`, … | `TMSubjects`, `TMKinds` | `TMReceiverRules`, `TMLaneTracker` |
 
 The receiver rules that are plain computation (expiry, the dedup key, the

@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+// Task dispatch kinds. DRAFT: not stable until the protocol is signed off;
+// field numbers may still change.
+//
+// A dispatcher (the holder of a role lease, e.g. role "dispatcher") places
+// build and test tasks on hosts. Hosts send heartbeats to the scheduler's
+// role mailbox, the scheduler sends orders to a host's mailbox, and the host
+// reports results. Everything travels as Body.payload under the kind named
+// in subjects.yaml, like the application kinds; the core (thalmesh.v1) does
+// not depend on it.
+//
+// Facts and actions are opaque names that each host declares. The dispatcher
+// never interprets them, except the action "task.run". A task is keyed by
+// repo and declared target, never by raw command text. Secrets travel only
+// inside an Order to one host. Each host follows exactly one scheduler,
+// named by an admin-signed SchedulerClaim roster record.
+package thalmesh.dispatch.v1;
+
+option csharp_namespace = "Thalmesh.Messaging.Dispatch.V1";
+option go_package = "github.com/thalmesh/thalmesh-messaging/go/thalmeshdispatchv1;thalmeshdispatchv1";
+option swift_prefix = "TMDispatch";
+
+// dispatch.heartbeat: a host tells its scheduler what it can run and what is
+// running. Sent to the scheduler's role mailbox.
+message Heartbeat {
+  string host_version = 1;
+  // sha256 of the host's declared actions and limits; a change tells the
+  // scheduler to re-read them.
+  bytes config_fingerprint = 2;
+  repeated SlotCapacity capacity = 3;
+  uint64 memory_free_bytes = 4;
+  // Free CPU in thousandths of a core.
+  uint32 cpu_free_milli = 5;
+  // Opaque named facts the host declares (name -> value).
+  map<string, string> facts = 6;
+  // Opaque action names the host declares it can perform.
+  repeated string actions = 7;
+  repeated RunningTask running = 8;
+  // The role named by the host's SchedulerClaim; the receiver checks it is
+  // the role it holds.
+  string scheduler_role = 9;
+  int64 sent_at_unix_ms = 10;
+}
+
+// Slots of one class on a host.
+message SlotCapacity {
+  // Host-declared class, e.g. "linux-x64".
+  string class = 1;
+  uint32 slots = 2;
+  uint32 free = 3;
+}
+
+// A task the host is running now.
+message RunningTask {
+  string order_id = 1;
+  TaskKey key = 2;
+  int64 started_at_unix_ms = 3;
+}
+
+// What a task is: a repo and a target the repo declares.
+message TaskKey {
+  // Normalised remote URL.
+  string repo = 1;
+  Target target = 2;
+}
+
+// A declared target of a repo.
+message Target {
+  TargetKind kind = 1;
+  // Make target, script name or scheme.
+  string name = 2;
+  // Project or script path, repo-relative.
+  string path = 3;
+}
+
+enum TargetKind {
+  TARGET_KIND_UNSPECIFIED = 0;
+  TARGET_KIND_MAKE = 1;
+  TARGET_KIND_PACKAGE_SCRIPT = 2;
+  TARGET_KIND_DOTNET_PROJECT = 3;
+  TARGET_KIND_XCODE_SCHEME = 4;
+  TARGET_KIND_SCRIPT = 5;
+  // Never learned from.
+  TARGET_KIND_AD_HOC = 6;
+}
+
+// dispatch.order: the scheduler tells one host to perform an action. Sent to
+// that host's mailbox. Secrets travel only here, to the one host.
+message Order {
+  // ULID.
+  string order_id = 1;
+  // An action the host declared; "task.run" is the one the dispatcher knows.
+  string action = 2;
+  // Set when action is "task.run".
+  TaskRun task = 3;
+  // Parameters of other declared actions; opaque to the dispatcher.
+  map<string, string> params = 4;
+  repeated SecretValue secrets = 5;
+  // The host refuses the order after this time.
+  int64 not_after_unix_ms = 6;
+  // The sender's role lease epoch.
+  uint64 lease_epoch = 7;
+  int64 sent_at_unix_ms = 8;
+}
+
+// A secret handed to one host inside an Order.
+message SecretValue {
+  string name = 1;
+  bytes value = 2;
+}
+
+// The body of a "task.run" order.
+message TaskRun {
+  TaskKey key = 1;
+  // Commit id to run.
+  string ref = 2;
+  // Never secrets.
+  map<string, string> env = 3;
+  // The slot class to use.
+  string class = 4;
+  uint32 timeout_seconds = 5;
+}
+
+// dispatch.order.result: the host reports on an order, once per state change.
+message OrderResult {
+  string order_id = 1;
+  OrderState state = 2;
+  // Why, for REFUSED, CANCELLED and LOST.
+  string reason = 3;
+  int32 exit_code = 4;
+  uint64 duration_ms = 5;
+  uint64 peak_memory_bytes = 6;
+  uint64 cpu_ms = 7;
+  // Where the log stays on the host; logs are not uploaded.
+  string log_ref = 8;
+  int64 sent_at_unix_ms = 9;
+}
+
+enum OrderState {
+  ORDER_STATE_UNSPECIFIED = 0;
+  ORDER_STATE_ACCEPTED = 1;
+  ORDER_STATE_REFUSED = 2;
+  ORDER_STATE_STARTED = 3;
+  ORDER_STATE_FINISHED = 4;
+  ORDER_STATE_CANCELLED = 5;
+  ORDER_STATE_LOST = 6;
+}
+
+// dispatch.cancel: the scheduler asks a host to stop an order.
+message Cancel {
+  string order_id = 1;
+  string reason = 2;
+}
