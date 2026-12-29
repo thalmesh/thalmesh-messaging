@@ -43,6 +43,8 @@ final class SubjectsTests: XCTestCase {
         case "local_ctl_envelope_get": return TMSubjects.localCtlEnvelopeGet
         case "local_ctl_roster_get": return TMSubjects.localCtlRosterGet
         case "local_ctl_status": return TMSubjects.localCtlStatus
+        case "local_ctl_lease_get": return TMSubjects.localCtlLeaseGet
+        case "local_ctl_role_hold": return try TMSubjects.localCtlRoleHold(scope: a["scope"]!, role: a["role"]!)
         case "local_evt_delivery": return try TMSubjects.localEvtDelivery(scope: a["scope"]!)
         case "hub_roster_put": return try TMSubjects.hubRosterPut(scope: a["scope"]!)
         case "hub_roster_get": return try TMSubjects.hubRosterGet(scope: a["scope"]!)

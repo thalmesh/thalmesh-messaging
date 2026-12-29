@@ -176,6 +176,132 @@ public nonisolated enum TMLocalRosterNodeKind: SwiftProtobuf.Enum, Swift.CaseIte
 
 }
 
+/// Only HELD means that somebody holds the role now.
+public nonisolated enum TMLocalRoleLeaseState: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// Counts as not held.
+  case unspecified // = 0
+
+  /// holder_node holds the role: a verified lease, renewed within the last 10
+  /// minutes by this node's clock.
+  case held // = 1
+
+  /// A hub answered, and there is no lease that verifies.
+  case none // = 2
+
+  /// The lease with the highest epoch was renewed 10 minutes ago or longer.
+  /// That stays so when a lease with a lower epoch is fresher.
+  case expired // = 3
+
+  /// Two nodes hold leases at the highest epoch. Neither counts.
+  case contested // = 4
+
+  /// No hub answered, or the scope or role is not known here.
+  case unknown // = 5
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .held
+    case 2: self = .none
+    case 3: self = .expired
+    case 4: self = .contested
+    case 5: self = .unknown
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .held: return 1
+    case .none: return 2
+    case .expired: return 3
+    case .contested: return 4
+    case .unknown: return 5
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [TMLocalRoleLeaseState] = [
+    .unspecified,
+    .held,
+    .none,
+    .expired,
+    .contested,
+    .unknown,
+  ]
+
+}
+
+public nonisolated enum TMLocalRoleHoldOutcome: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// Counts like NO_ANSWER.
+  case unspecified // = 0
+
+  /// The client holds the role: a hub stored the lease and gave it back. Valid
+  /// until 10 minutes after renewed_at_unix_ms, unless a later answer says
+  /// NOT_HELD or NOT_ALLOWED.
+  case held // = 1
+
+  /// Another node holds the role, or the epoch to renew is over. The client
+  /// stops acting in the role at once.
+  case notHeld // = 2
+
+  /// This node's NodeRecord does not allow the role. The client stops at once.
+  case notAllowed // = 3
+
+  /// No hub answered, or the store could not be confirmed. Only this outcome,
+  /// or no reply at all, leaves the last renewal valid for the rest of its 10
+  /// minutes. Asked with epoch 0 it means that the client holds nothing.
+  case noAnswer // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .held
+    case 2: self = .notHeld
+    case 3: self = .notAllowed
+    case 4: self = .noAnswer
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .held: return 1
+    case .notHeld: return 2
+    case .notAllowed: return 3
+    case .noAnswer: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [TMLocalRoleHoldOutcome] = [
+    .unspecified,
+    .held,
+    .notHeld,
+    .notAllowed,
+    .noAnswer,
+  ]
+
+}
+
 /// Reply to a send request on local.v1.out.{scope}.{kind}. The request is a
 /// thalmesh.v1.Body with envelope_id and seq left empty; an optional header
 /// Thalmesh-Idempotency-Key makes a repeated request return the first
@@ -194,7 +320,8 @@ public nonisolated struct TMLocalSendResult: Sendable {
   public var state: TMLocalSendState = .unspecified
 
   /// Why it was rejected, e.g. "unknown kind", "scope policy", "no epoch key
-  /// for destination", "revoked", "bad destination", "too large".
+  /// for destination", "destination not in the verified roster", "no holder for
+  /// role", "bad destination", "too large".
   public var reason: String = String()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
@@ -270,6 +397,38 @@ public nonisolated struct TMLocalRosterView: Sendable {
   /// Hub node ids in the scope's preference order.
   public var hubs: [String] = []
 
+  /// The scheduler claims of the evaluated roster, at most one per host. A host
+  /// without a claim is not listed. Read them only when claims_known is true.
+  public var claims: [TMLocalHostClaim] = []
+
+  /// The agent evaluates claims and has this scope's roster. False (an older
+  /// agent, an unknown scope): nobody can say whom a host follows, which is not
+  /// the same as a host without a claim.
+  public var claimsKnown: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Which scheduler role a host follows, as the evaluated roster has it (the
+/// SchedulerClaim record in thalmesh.v1).
+public nonisolated struct TMLocalHostClaim: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var hostNode: String = String()
+
+  /// Empty: the host follows no scheduler, by the claim or by a conflict.
+  public var schedulerRole: String = String()
+
+  public var epoch: UInt64 = 0
+
+  /// Valid admins signed different claims for this host at this epoch, the
+  /// highest one. The host follows no scheduler until a higher epoch.
+  public var conflict: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -292,6 +451,112 @@ public nonisolated struct TMLocalRosterNode: Sendable {
 
   /// The node has a valid current epoch key, so mail can be sealed to it.
   public var hasEpochKey_p: Bool = false
+
+  /// Key id of the node's identity key, 16 bytes. A delivered message carries
+  /// the key id that signed it in the header Thalmesh-Signer-Key-Id (see
+  /// local_in in subjects.yaml). A node id can be enrolled again with another
+  /// key, so compare key ids, not node ids, where the signer matters. An older
+  /// agent sends neither, and mail it filed can still arrive without the header
+  /// after an update: a missing or empty value on either side matches nothing.
+  public var identityKeyID: Data = Data()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Request on local.v1.ctl.lease.get; the reply is a RoleLease. No reply (an
+/// agent that does not know the call, or is down) counts as UNKNOWN.
+public nonisolated struct TMLocalRoleLeaseQuery: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var scope: String = String()
+
+  public var role: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Who holds a role, as this node's agent sees it. For this request the agent
+/// asks every hub it can reach, verifies the records and takes the lease with
+/// the highest epoch, whatever its age. While the highest lease it has ever seen
+/// for the role was renewed within the last 10 minutes, it answers with that one
+/// even when the hubs now return a lower one or none.
+public nonisolated struct TMLocalRoleLease: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var scope: String = String()
+
+  public var role: String = String()
+
+  public var state: TMLocalRoleLeaseState = .unspecified
+
+  /// The rest is set for HELD and EXPIRED. For CONTESTED only epoch is set.
+  public var holderNode: String = String()
+
+  public var epoch: UInt64 = 0
+
+  /// The holder's own time of its last renewal, unix milliseconds.
+  public var renewedAtUnixMs: Int64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Request on local.v1.ctl.role.hold.{scope}.{role}: take the role for this
+/// node, or renew it. The reply is a RoleHoldResult.
+///
+/// The agent signs and submits a lease only in answer to this request, never by
+/// itself. So a client keeps a role by asking about once a minute, and one that
+/// stops asking loses it 10 minutes after its last renewal.
+///
+/// The lease names only the node, so the epoch tells the programs of a node
+/// apart. Taking a role always raises the epoch, also when this node holds it
+/// already. A second program, or the same one after a restart that lost its
+/// state, thereby ends the first one's lease: receivers accept only the newest
+/// epoch, and the first one's next renewal answers NOT_HELD.
+///
+/// Which local client may ask for which role is decided by the node server's
+/// permissions alone, so an agent serves this subject only when they grant
+/// exactly the subjects configured for each client. The reply subject proves
+/// nothing.
+public nonisolated struct TMLocalRoleHold: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// 0: take the role. Otherwise renew the lease this client holds at this
+  /// epoch; the agent renews nothing else, and no lease older than 10 minutes.
+  /// So one epoch always means one holder without a break.
+  public var epoch: UInt64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// The reply to RoleHold.
+public nonisolated struct TMLocalRoleHoldResult: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var outcome: TMLocalRoleHoldOutcome = .unspecified
+
+  /// The epoch of the lease and the time of this renewal; set for HELD.
+  public var epoch: UInt64 = 0
+
+  public var renewedAtUnixMs: Int64 = 0
+
+  /// Text for logs.
+  public var reason: String = String()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -380,6 +645,14 @@ nonisolated extension TMLocalEnvelopePhase: SwiftProtobuf._ProtoNameProviding {
 
 nonisolated extension TMLocalRosterNodeKind: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ROSTER_NODE_KIND_UNSPECIFIED\0\u{1}ROSTER_NODE_KIND_NODE\0\u{1}ROSTER_NODE_KIND_APP\0")
+}
+
+nonisolated extension TMLocalRoleLeaseState: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ROLE_LEASE_STATE_UNSPECIFIED\0\u{1}ROLE_LEASE_STATE_HELD\0\u{1}ROLE_LEASE_STATE_NONE\0\u{1}ROLE_LEASE_STATE_EXPIRED\0\u{1}ROLE_LEASE_STATE_CONTESTED\0\u{1}ROLE_LEASE_STATE_UNKNOWN\0")
+}
+
+nonisolated extension TMLocalRoleHoldOutcome: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ROLE_HOLD_OUTCOME_UNSPECIFIED\0\u{1}ROLE_HOLD_OUTCOME_HELD\0\u{1}ROLE_HOLD_OUTCOME_NOT_HELD\0\u{1}ROLE_HOLD_OUTCOME_NOT_ALLOWED\0\u{1}ROLE_HOLD_OUTCOME_NO_ANSWER\0")
 }
 
 nonisolated extension TMLocalSendResult: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
@@ -549,7 +822,7 @@ nonisolated extension TMLocalRosterQuery: SwiftProtobuf.Message, SwiftProtobuf._
 
 nonisolated extension TMLocalRosterView: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".RosterView"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}scope\0\u{1}nodes\0\u{1}hubs\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}scope\0\u{1}nodes\0\u{1}hubs\0\u{1}claims\0\u{3}claims_known\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -560,6 +833,8 @@ nonisolated extension TMLocalRosterView: SwiftProtobuf.Message, SwiftProtobuf._M
       case 1: try { try decoder.decodeSingularStringField(value: &self.scope) }()
       case 2: try { try decoder.decodeRepeatedMessageField(value: &self.nodes) }()
       case 3: try { try decoder.decodeRepeatedStringField(value: &self.hubs) }()
+      case 4: try { try decoder.decodeRepeatedMessageField(value: &self.claims) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self.claimsKnown) }()
       default: break
       }
     }
@@ -575,6 +850,12 @@ nonisolated extension TMLocalRosterView: SwiftProtobuf.Message, SwiftProtobuf._M
     if !self.hubs.isEmpty {
       try visitor.visitRepeatedStringField(value: self.hubs, fieldNumber: 3)
     }
+    if !self.claims.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.claims, fieldNumber: 4)
+    }
+    if self.claimsKnown != false {
+      try visitor.visitSingularBoolField(value: self.claimsKnown, fieldNumber: 5)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -582,6 +863,53 @@ nonisolated extension TMLocalRosterView: SwiftProtobuf.Message, SwiftProtobuf._M
     if lhs.scope != rhs.scope {return false}
     if lhs.nodes != rhs.nodes {return false}
     if lhs.hubs != rhs.hubs {return false}
+    if lhs.claims != rhs.claims {return false}
+    if lhs.claimsKnown != rhs.claimsKnown {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMLocalHostClaim: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".HostClaim"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}host_node\0\u{3}scheduler_role\0\u{1}epoch\0\u{1}conflict\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.hostNode) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.schedulerRole) }()
+      case 3: try { try decoder.decodeSingularUInt64Field(value: &self.epoch) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self.conflict) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.hostNode.isEmpty {
+      try visitor.visitSingularStringField(value: self.hostNode, fieldNumber: 1)
+    }
+    if !self.schedulerRole.isEmpty {
+      try visitor.visitSingularStringField(value: self.schedulerRole, fieldNumber: 2)
+    }
+    if self.epoch != 0 {
+      try visitor.visitSingularUInt64Field(value: self.epoch, fieldNumber: 3)
+    }
+    if self.conflict != false {
+      try visitor.visitSingularBoolField(value: self.conflict, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMLocalHostClaim, rhs: TMLocalHostClaim) -> Bool {
+    if lhs.hostNode != rhs.hostNode {return false}
+    if lhs.schedulerRole != rhs.schedulerRole {return false}
+    if lhs.epoch != rhs.epoch {return false}
+    if lhs.conflict != rhs.conflict {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -589,7 +917,7 @@ nonisolated extension TMLocalRosterView: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension TMLocalRosterNode: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".RosterNode"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}node\0\u{1}mailbox\0\u{1}kind\0\u{1}roles\0\u{3}has_epoch_key\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}node\0\u{1}mailbox\0\u{1}kind\0\u{1}roles\0\u{3}has_epoch_key\0\u{3}identity_key_id\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -602,6 +930,7 @@ nonisolated extension TMLocalRosterNode: SwiftProtobuf.Message, SwiftProtobuf._M
       case 3: try { try decoder.decodeSingularEnumField(value: &self.kind) }()
       case 4: try { try decoder.decodeRepeatedStringField(value: &self.roles) }()
       case 5: try { try decoder.decodeSingularBoolField(value: &self.hasEpochKey_p) }()
+      case 6: try { try decoder.decodeSingularBytesField(value: &self.identityKeyID) }()
       default: break
       }
     }
@@ -623,6 +952,9 @@ nonisolated extension TMLocalRosterNode: SwiftProtobuf.Message, SwiftProtobuf._M
     if self.hasEpochKey_p != false {
       try visitor.visitSingularBoolField(value: self.hasEpochKey_p, fieldNumber: 5)
     }
+    if !self.identityKeyID.isEmpty {
+      try visitor.visitSingularBytesField(value: self.identityKeyID, fieldNumber: 6)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -632,6 +964,172 @@ nonisolated extension TMLocalRosterNode: SwiftProtobuf.Message, SwiftProtobuf._M
     if lhs.kind != rhs.kind {return false}
     if lhs.roles != rhs.roles {return false}
     if lhs.hasEpochKey_p != rhs.hasEpochKey_p {return false}
+    if lhs.identityKeyID != rhs.identityKeyID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMLocalRoleLeaseQuery: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RoleLeaseQuery"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}scope\0\u{1}role\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.scope) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.role) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.scope.isEmpty {
+      try visitor.visitSingularStringField(value: self.scope, fieldNumber: 1)
+    }
+    if !self.role.isEmpty {
+      try visitor.visitSingularStringField(value: self.role, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMLocalRoleLeaseQuery, rhs: TMLocalRoleLeaseQuery) -> Bool {
+    if lhs.scope != rhs.scope {return false}
+    if lhs.role != rhs.role {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMLocalRoleLease: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RoleLease"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}scope\0\u{1}role\0\u{1}state\0\u{3}holder_node\0\u{1}epoch\0\u{3}renewed_at_unix_ms\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.scope) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.role) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self.state) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.holderNode) }()
+      case 5: try { try decoder.decodeSingularUInt64Field(value: &self.epoch) }()
+      case 6: try { try decoder.decodeSingularInt64Field(value: &self.renewedAtUnixMs) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.scope.isEmpty {
+      try visitor.visitSingularStringField(value: self.scope, fieldNumber: 1)
+    }
+    if !self.role.isEmpty {
+      try visitor.visitSingularStringField(value: self.role, fieldNumber: 2)
+    }
+    if self.state != .unspecified {
+      try visitor.visitSingularEnumField(value: self.state, fieldNumber: 3)
+    }
+    if !self.holderNode.isEmpty {
+      try visitor.visitSingularStringField(value: self.holderNode, fieldNumber: 4)
+    }
+    if self.epoch != 0 {
+      try visitor.visitSingularUInt64Field(value: self.epoch, fieldNumber: 5)
+    }
+    if self.renewedAtUnixMs != 0 {
+      try visitor.visitSingularInt64Field(value: self.renewedAtUnixMs, fieldNumber: 6)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMLocalRoleLease, rhs: TMLocalRoleLease) -> Bool {
+    if lhs.scope != rhs.scope {return false}
+    if lhs.role != rhs.role {return false}
+    if lhs.state != rhs.state {return false}
+    if lhs.holderNode != rhs.holderNode {return false}
+    if lhs.epoch != rhs.epoch {return false}
+    if lhs.renewedAtUnixMs != rhs.renewedAtUnixMs {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMLocalRoleHold: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RoleHold"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}epoch\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularUInt64Field(value: &self.epoch) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.epoch != 0 {
+      try visitor.visitSingularUInt64Field(value: self.epoch, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMLocalRoleHold, rhs: TMLocalRoleHold) -> Bool {
+    if lhs.epoch != rhs.epoch {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMLocalRoleHoldResult: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RoleHoldResult"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}epoch\0\u{3}renewed_at_unix_ms\0\u{1}reason\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
+      case 2: try { try decoder.decodeSingularUInt64Field(value: &self.epoch) }()
+      case 3: try { try decoder.decodeSingularInt64Field(value: &self.renewedAtUnixMs) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.reason) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.outcome != .unspecified {
+      try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 1)
+    }
+    if self.epoch != 0 {
+      try visitor.visitSingularUInt64Field(value: self.epoch, fieldNumber: 2)
+    }
+    if self.renewedAtUnixMs != 0 {
+      try visitor.visitSingularInt64Field(value: self.renewedAtUnixMs, fieldNumber: 3)
+    }
+    if !self.reason.isEmpty {
+      try visitor.visitSingularStringField(value: self.reason, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMLocalRoleHoldResult, rhs: TMLocalRoleHoldResult) -> Bool {
+    if lhs.outcome != rhs.outcome {return false}
+    if lhs.epoch != rhs.epoch {return false}
+    if lhs.renewedAtUnixMs != rhs.renewedAtUnixMs {return false}
+    if lhs.reason != rhs.reason {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -56,6 +56,10 @@ func build(fn string, a map[string]string) ([]string, error) {
 		return one(subjects.LocalCtlRosterGet, nil)
 	case "local_ctl_status":
 		return one(subjects.LocalCtlStatus, nil)
+	case "local_ctl_lease_get":
+		return one(subjects.LocalCtlLeaseGet, nil)
+	case "local_ctl_role_hold":
+		return one(subjects.LocalCtlRoleHold(a["scope"], a["role"]))
 	case "local_evt_delivery":
 		return one(subjects.LocalEvtDelivery(a["scope"]))
 	case "node_mailbox":

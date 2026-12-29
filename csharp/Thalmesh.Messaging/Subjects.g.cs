@@ -86,7 +86,7 @@ public static partial class Subjects
         return $"local.v1.out.{scope}.>";
     }
 
-    /// <summary>Builds <c>local.v1.in.{scope}.{kind}</c>. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.</summary>
+    /// <summary>Builds <c>local.v1.in.{scope}.{kind}</c>. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN. The header Thalmesh-Signer-Key-Id holds the key id of the identity key that signed it, as 32 lower-case hex digits; only the agent can set it. Without the header the signer is unknown, which never matches a key id.</summary>
     public static string LocalIn(string scope, string kind)
     {
         Require(IsValidScope(scope), "scope", scope);
@@ -94,7 +94,7 @@ public static partial class Subjects
         return $"local.v1.in.{scope}.{kind}";
     }
 
-    /// <summary>Builds <c>local.v1.in.{scope}.></c>. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.</summary>
+    /// <summary>Builds <c>local.v1.in.{scope}.></c>. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN. The header Thalmesh-Signer-Key-Id holds the key id of the identity key that signed it, as 32 lower-case hex digits; only the agent can set it. Without the header the signer is unknown, which never matches a key id.</summary>
     public static string LocalInAll(string scope)
     {
         Require(IsValidScope(scope), "scope", scope);
@@ -112,6 +112,17 @@ public static partial class Subjects
 
     /// <summary>The subject <c>local.v1.ctl.lease.sign</c>. The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.</summary>
     public const string LocalCtlLeaseSign = "local.v1.ctl.lease.sign";
+
+    /// <summary>The subject <c>local.v1.ctl.lease.get</c>. Who holds a role now, read from every hub the agent can reach and verified by the agent.</summary>
+    public const string LocalCtlLeaseGet = "local.v1.ctl.lease.get";
+
+    /// <summary>Builds <c>local.v1.ctl.role.hold.{scope}.{role}</c>. Takes or renews a role for this node. Scope and role are in the subject, so the node server's permissions decide which local client may hold which role; they grant these subjects one by one, never local.v1.ctl.> as a whole. No reply counts as NO_ANSWER.</summary>
+    public static string LocalCtlRoleHold(string scope, string role)
+    {
+        Require(IsValidScope(scope), "scope", scope);
+        Require(IsValidRole(role), "role", role);
+        return $"local.v1.ctl.role.hold.{scope}.{role}";
+    }
 
     /// <summary>Builds <c>local.v1.evt.delivery.{scope}</c>. Each change of a sent envelope's phase (published, acked, expired, dropped).</summary>
     public static string LocalEvtDelivery(string scope)

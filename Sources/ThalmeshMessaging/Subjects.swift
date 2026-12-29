@@ -64,14 +64,14 @@ public enum TMSubjects {
         return "local.v1.out.\(scope).>"
     }
 
-    /// Builds `local.v1.in.{scope}.{kind}`. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.
+    /// Builds `local.v1.in.{scope}.{kind}`. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN. The header Thalmesh-Signer-Key-Id holds the key id of the identity key that signed it, as 32 lower-case hex digits; only the agent can set it. Without the header the signer is unknown, which never matches a key id.
     public static func localIn(scope: String, kind: String) throws -> String {
         try require(isValidScope(scope), "scope", scope)
         try require(isValidKind(kind), "kind", kind)
         return "local.v1.in.\(scope).\(kind)"
     }
 
-    /// Builds `local.v1.in.{scope}.>`. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.
+    /// Builds `local.v1.in.{scope}.>`. The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN. The header Thalmesh-Signer-Key-Id holds the key id of the identity key that signed it, as 32 lower-case hex digits; only the agent can set it. Without the header the signer is unknown, which never matches a key id.
     public static func localInAll(scope: String) throws -> String {
         try require(isValidScope(scope), "scope", scope)
         return "local.v1.in.\(scope).>"
@@ -88,6 +88,16 @@ public enum TMSubjects {
 
     /// The subject `local.v1.ctl.lease.sign`. The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
     public static let localCtlLeaseSign = "local.v1.ctl.lease.sign"
+
+    /// The subject `local.v1.ctl.lease.get`. Who holds a role now, read from every hub the agent can reach and verified by the agent.
+    public static let localCtlLeaseGet = "local.v1.ctl.lease.get"
+
+    /// Builds `local.v1.ctl.role.hold.{scope}.{role}`. Takes or renews a role for this node. Scope and role are in the subject, so the node server's permissions decide which local client may hold which role; they grant these subjects one by one, never local.v1.ctl.> as a whole. No reply counts as NO_ANSWER.
+    public static func localCtlRoleHold(scope: String, role: String) throws -> String {
+        try require(isValidScope(scope), "scope", scope)
+        try require(isValidRole(role), "role", role)
+        return "local.v1.ctl.role.hold.\(scope).\(role)"
+    }
 
     /// Builds `local.v1.evt.delivery.{scope}`. Each change of a sent envelope's phase (published, acked, expired, dropped).
     public static func localEvtDelivery(scope: String) throws -> String {
