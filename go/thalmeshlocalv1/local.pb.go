@@ -196,6 +196,138 @@ func (RosterNodeKind) EnumDescriptor() ([]byte, []int) {
 	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{2}
 }
 
+// Only HELD means that somebody holds the role now.
+type RoleLeaseState int32
+
+const (
+	// Counts as not held.
+	RoleLeaseState_ROLE_LEASE_STATE_UNSPECIFIED RoleLeaseState = 0
+	// holder_node holds the role: a verified lease, renewed within the last 10
+	// minutes by this node's clock.
+	RoleLeaseState_ROLE_LEASE_STATE_HELD RoleLeaseState = 1
+	// A hub answered, and there is no lease that verifies.
+	RoleLeaseState_ROLE_LEASE_STATE_NONE RoleLeaseState = 2
+	// The lease with the highest epoch was renewed 10 minutes ago or longer.
+	// That stays so when a lease with a lower epoch is fresher.
+	RoleLeaseState_ROLE_LEASE_STATE_EXPIRED RoleLeaseState = 3
+	// Two nodes hold leases at the highest epoch. Neither counts.
+	RoleLeaseState_ROLE_LEASE_STATE_CONTESTED RoleLeaseState = 4
+	// No hub answered, or the scope or role is not known here.
+	RoleLeaseState_ROLE_LEASE_STATE_UNKNOWN RoleLeaseState = 5
+)
+
+// Enum value maps for RoleLeaseState.
+var (
+	RoleLeaseState_name = map[int32]string{
+		0: "ROLE_LEASE_STATE_UNSPECIFIED",
+		1: "ROLE_LEASE_STATE_HELD",
+		2: "ROLE_LEASE_STATE_NONE",
+		3: "ROLE_LEASE_STATE_EXPIRED",
+		4: "ROLE_LEASE_STATE_CONTESTED",
+		5: "ROLE_LEASE_STATE_UNKNOWN",
+	}
+	RoleLeaseState_value = map[string]int32{
+		"ROLE_LEASE_STATE_UNSPECIFIED": 0,
+		"ROLE_LEASE_STATE_HELD":        1,
+		"ROLE_LEASE_STATE_NONE":        2,
+		"ROLE_LEASE_STATE_EXPIRED":     3,
+		"ROLE_LEASE_STATE_CONTESTED":   4,
+		"ROLE_LEASE_STATE_UNKNOWN":     5,
+	}
+)
+
+func (x RoleLeaseState) Enum() *RoleLeaseState {
+	p := new(RoleLeaseState)
+	*p = x
+	return p
+}
+
+func (x RoleLeaseState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RoleLeaseState) Descriptor() protoreflect.EnumDescriptor {
+	return file_thalmesh_local_v1_local_proto_enumTypes[3].Descriptor()
+}
+
+func (RoleLeaseState) Type() protoreflect.EnumType {
+	return &file_thalmesh_local_v1_local_proto_enumTypes[3]
+}
+
+func (x RoleLeaseState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RoleLeaseState.Descriptor instead.
+func (RoleLeaseState) EnumDescriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{3}
+}
+
+type RoleHoldOutcome int32
+
+const (
+	// Counts like NO_ANSWER.
+	RoleHoldOutcome_ROLE_HOLD_OUTCOME_UNSPECIFIED RoleHoldOutcome = 0
+	// The client holds the role: a hub stored the lease and gave it back. Valid
+	// until 10 minutes after renewed_at_unix_ms, unless a later answer says
+	// NOT_HELD or NOT_ALLOWED.
+	RoleHoldOutcome_ROLE_HOLD_OUTCOME_HELD RoleHoldOutcome = 1
+	// Another node holds the role, or the epoch to renew is over. The client
+	// stops acting in the role at once.
+	RoleHoldOutcome_ROLE_HOLD_OUTCOME_NOT_HELD RoleHoldOutcome = 2
+	// This node's NodeRecord does not allow the role. The client stops at once.
+	RoleHoldOutcome_ROLE_HOLD_OUTCOME_NOT_ALLOWED RoleHoldOutcome = 3
+	// No hub answered, or the store could not be confirmed. Only this outcome,
+	// or no reply at all, leaves the last renewal valid for the rest of its 10
+	// minutes. Asked with epoch 0 it means that the client holds nothing.
+	RoleHoldOutcome_ROLE_HOLD_OUTCOME_NO_ANSWER RoleHoldOutcome = 4
+)
+
+// Enum value maps for RoleHoldOutcome.
+var (
+	RoleHoldOutcome_name = map[int32]string{
+		0: "ROLE_HOLD_OUTCOME_UNSPECIFIED",
+		1: "ROLE_HOLD_OUTCOME_HELD",
+		2: "ROLE_HOLD_OUTCOME_NOT_HELD",
+		3: "ROLE_HOLD_OUTCOME_NOT_ALLOWED",
+		4: "ROLE_HOLD_OUTCOME_NO_ANSWER",
+	}
+	RoleHoldOutcome_value = map[string]int32{
+		"ROLE_HOLD_OUTCOME_UNSPECIFIED": 0,
+		"ROLE_HOLD_OUTCOME_HELD":        1,
+		"ROLE_HOLD_OUTCOME_NOT_HELD":    2,
+		"ROLE_HOLD_OUTCOME_NOT_ALLOWED": 3,
+		"ROLE_HOLD_OUTCOME_NO_ANSWER":   4,
+	}
+)
+
+func (x RoleHoldOutcome) Enum() *RoleHoldOutcome {
+	p := new(RoleHoldOutcome)
+	*p = x
+	return p
+}
+
+func (x RoleHoldOutcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RoleHoldOutcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_thalmesh_local_v1_local_proto_enumTypes[4].Descriptor()
+}
+
+func (RoleHoldOutcome) Type() protoreflect.EnumType {
+	return &file_thalmesh_local_v1_local_proto_enumTypes[4]
+}
+
+func (x RoleHoldOutcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RoleHoldOutcome.Descriptor instead.
+func (RoleHoldOutcome) EnumDescriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{4}
+}
+
 // Reply to a send request on local.v1.out.{scope}.{kind}. The request is a
 // thalmesh.v1.Body with envelope_id and seq left empty; an optional header
 // Thalmesh-Idempotency-Key makes a repeated request return the first
@@ -208,7 +340,8 @@ type SendResult struct {
 	Seq   uint64    `protobuf:"varint,2,opt,name=seq,proto3" json:"seq,omitempty"`
 	State SendState `protobuf:"varint,3,opt,name=state,proto3,enum=thalmesh.local.v1.SendState" json:"state,omitempty"`
 	// Why it was rejected, e.g. "unknown kind", "scope policy", "no epoch key
-	// for destination", "revoked", "bad destination", "too large".
+	// for destination", "destination not in the verified roster", "no holder for
+	// role", "bad destination", "too large".
 	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -465,7 +598,14 @@ type RosterView struct {
 	Scope string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	Nodes []*RosterNode          `protobuf:"bytes,2,rep,name=nodes,proto3" json:"nodes,omitempty"`
 	// Hub node ids in the scope's preference order.
-	Hubs          []string `protobuf:"bytes,3,rep,name=hubs,proto3" json:"hubs,omitempty"`
+	Hubs []string `protobuf:"bytes,3,rep,name=hubs,proto3" json:"hubs,omitempty"`
+	// The scheduler claims of the evaluated roster, at most one per host. A host
+	// without a claim is not listed. Read them only when claims_known is true.
+	Claims []*HostClaim `protobuf:"bytes,4,rep,name=claims,proto3" json:"claims,omitempty"`
+	// The agent evaluates claims and has this scope's roster. False (an older
+	// agent, an unknown scope): nobody can say whom a host follows, which is not
+	// the same as a host without a claim.
+	ClaimsKnown   bool `protobuf:"varint,5,opt,name=claims_known,json=claimsKnown,proto3" json:"claims_known,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -521,6 +661,93 @@ func (x *RosterView) GetHubs() []string {
 	return nil
 }
 
+func (x *RosterView) GetClaims() []*HostClaim {
+	if x != nil {
+		return x.Claims
+	}
+	return nil
+}
+
+func (x *RosterView) GetClaimsKnown() bool {
+	if x != nil {
+		return x.ClaimsKnown
+	}
+	return false
+}
+
+// Which scheduler role a host follows, as the evaluated roster has it (the
+// SchedulerClaim record in thalmesh.v1).
+type HostClaim struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	HostNode string                 `protobuf:"bytes,1,opt,name=host_node,json=hostNode,proto3" json:"host_node,omitempty"`
+	// Empty: the host follows no scheduler, by the claim or by a conflict.
+	SchedulerRole string `protobuf:"bytes,2,opt,name=scheduler_role,json=schedulerRole,proto3" json:"scheduler_role,omitempty"`
+	Epoch         uint64 `protobuf:"varint,3,opt,name=epoch,proto3" json:"epoch,omitempty"`
+	// Valid admins signed different claims for this host at this epoch, the
+	// highest one. The host follows no scheduler until a higher epoch.
+	Conflict      bool `protobuf:"varint,4,opt,name=conflict,proto3" json:"conflict,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HostClaim) Reset() {
+	*x = HostClaim{}
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HostClaim) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HostClaim) ProtoMessage() {}
+
+func (x *HostClaim) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HostClaim.ProtoReflect.Descriptor instead.
+func (*HostClaim) Descriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *HostClaim) GetHostNode() string {
+	if x != nil {
+		return x.HostNode
+	}
+	return ""
+}
+
+func (x *HostClaim) GetSchedulerRole() string {
+	if x != nil {
+		return x.SchedulerRole
+	}
+	return ""
+}
+
+func (x *HostClaim) GetEpoch() uint64 {
+	if x != nil {
+		return x.Epoch
+	}
+	return 0
+}
+
+func (x *HostClaim) GetConflict() bool {
+	if x != nil {
+		return x.Conflict
+	}
+	return false
+}
+
 // One valid, unrevoked node of the roster.
 type RosterNode struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
@@ -530,14 +757,21 @@ type RosterNode struct {
 	// Roles this node may hold.
 	Roles []string `protobuf:"bytes,4,rep,name=roles,proto3" json:"roles,omitempty"`
 	// The node has a valid current epoch key, so mail can be sealed to it.
-	HasEpochKey   bool `protobuf:"varint,5,opt,name=has_epoch_key,json=hasEpochKey,proto3" json:"has_epoch_key,omitempty"`
+	HasEpochKey bool `protobuf:"varint,5,opt,name=has_epoch_key,json=hasEpochKey,proto3" json:"has_epoch_key,omitempty"`
+	// Key id of the node's identity key, 16 bytes. A delivered message carries
+	// the key id that signed it in the header Thalmesh-Signer-Key-Id (see
+	// local_in in subjects.yaml). A node id can be enrolled again with another
+	// key, so compare key ids, not node ids, where the signer matters. An older
+	// agent sends neither, and mail it filed can still arrive without the header
+	// after an update: a missing or empty value on either side matches nothing.
+	IdentityKeyId []byte `protobuf:"bytes,6,opt,name=identity_key_id,json=identityKeyId,proto3" json:"identity_key_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RosterNode) Reset() {
 	*x = RosterNode{}
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[5]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +783,7 @@ func (x *RosterNode) String() string {
 func (*RosterNode) ProtoMessage() {}
 
 func (x *RosterNode) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[5]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -562,7 +796,7 @@ func (x *RosterNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RosterNode.ProtoReflect.Descriptor instead.
 func (*RosterNode) Descriptor() ([]byte, []int) {
-	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{5}
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RosterNode) GetNode() string {
@@ -600,6 +834,293 @@ func (x *RosterNode) GetHasEpochKey() bool {
 	return false
 }
 
+func (x *RosterNode) GetIdentityKeyId() []byte {
+	if x != nil {
+		return x.IdentityKeyId
+	}
+	return nil
+}
+
+// Request on local.v1.ctl.lease.get; the reply is a RoleLease. No reply (an
+// agent that does not know the call, or is down) counts as UNKNOWN.
+type RoleLeaseQuery struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Scope         string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
+	Role          string                 `protobuf:"bytes,2,opt,name=role,proto3" json:"role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RoleLeaseQuery) Reset() {
+	*x = RoleLeaseQuery{}
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RoleLeaseQuery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RoleLeaseQuery) ProtoMessage() {}
+
+func (x *RoleLeaseQuery) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RoleLeaseQuery.ProtoReflect.Descriptor instead.
+func (*RoleLeaseQuery) Descriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RoleLeaseQuery) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *RoleLeaseQuery) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+// Who holds a role, as this node's agent sees it. For this request the agent
+// asks every hub it can reach, verifies the records and takes the lease with
+// the highest epoch, whatever its age. While the highest lease it has ever seen
+// for the role was renewed within the last 10 minutes, it answers with that one
+// even when the hubs now return a lower one or none.
+type RoleLease struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Scope string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
+	Role  string                 `protobuf:"bytes,2,opt,name=role,proto3" json:"role,omitempty"`
+	State RoleLeaseState         `protobuf:"varint,3,opt,name=state,proto3,enum=thalmesh.local.v1.RoleLeaseState" json:"state,omitempty"`
+	// The rest is set for HELD and EXPIRED. For CONTESTED only epoch is set.
+	HolderNode string `protobuf:"bytes,4,opt,name=holder_node,json=holderNode,proto3" json:"holder_node,omitempty"`
+	Epoch      uint64 `protobuf:"varint,5,opt,name=epoch,proto3" json:"epoch,omitempty"`
+	// The holder's own time of its last renewal, unix milliseconds.
+	RenewedAtUnixMs int64 `protobuf:"varint,6,opt,name=renewed_at_unix_ms,json=renewedAtUnixMs,proto3" json:"renewed_at_unix_ms,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *RoleLease) Reset() {
+	*x = RoleLease{}
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RoleLease) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RoleLease) ProtoMessage() {}
+
+func (x *RoleLease) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RoleLease.ProtoReflect.Descriptor instead.
+func (*RoleLease) Descriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *RoleLease) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *RoleLease) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *RoleLease) GetState() RoleLeaseState {
+	if x != nil {
+		return x.State
+	}
+	return RoleLeaseState_ROLE_LEASE_STATE_UNSPECIFIED
+}
+
+func (x *RoleLease) GetHolderNode() string {
+	if x != nil {
+		return x.HolderNode
+	}
+	return ""
+}
+
+func (x *RoleLease) GetEpoch() uint64 {
+	if x != nil {
+		return x.Epoch
+	}
+	return 0
+}
+
+func (x *RoleLease) GetRenewedAtUnixMs() int64 {
+	if x != nil {
+		return x.RenewedAtUnixMs
+	}
+	return 0
+}
+
+// Request on local.v1.ctl.role.hold.{scope}.{role}: take the role for this
+// node, or renew it. The reply is a RoleHoldResult.
+//
+// The agent signs and submits a lease only in answer to this request, never by
+// itself. So a client keeps a role by asking about once a minute, and one that
+// stops asking loses it 10 minutes after its last renewal.
+//
+// The lease names only the node, so the epoch tells the programs of a node
+// apart. Taking a role always raises the epoch, also when this node holds it
+// already. A second program, or the same one after a restart that lost its
+// state, thereby ends the first one's lease: receivers accept only the newest
+// epoch, and the first one's next renewal answers NOT_HELD.
+//
+// Which local client may ask for which role is decided by the node server's
+// permissions alone, so an agent serves this subject only when they grant
+// exactly the subjects configured for each client. The reply subject proves
+// nothing.
+type RoleHold struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 0: take the role. Otherwise renew the lease this client holds at this
+	// epoch; the agent renews nothing else, and no lease older than 10 minutes.
+	// So one epoch always means one holder without a break.
+	Epoch         uint64 `protobuf:"varint,1,opt,name=epoch,proto3" json:"epoch,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RoleHold) Reset() {
+	*x = RoleHold{}
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RoleHold) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RoleHold) ProtoMessage() {}
+
+func (x *RoleHold) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RoleHold.ProtoReflect.Descriptor instead.
+func (*RoleHold) Descriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *RoleHold) GetEpoch() uint64 {
+	if x != nil {
+		return x.Epoch
+	}
+	return 0
+}
+
+// The reply to RoleHold.
+type RoleHoldResult struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Outcome RoleHoldOutcome        `protobuf:"varint,1,opt,name=outcome,proto3,enum=thalmesh.local.v1.RoleHoldOutcome" json:"outcome,omitempty"`
+	// The epoch of the lease and the time of this renewal; set for HELD.
+	Epoch           uint64 `protobuf:"varint,2,opt,name=epoch,proto3" json:"epoch,omitempty"`
+	RenewedAtUnixMs int64  `protobuf:"varint,3,opt,name=renewed_at_unix_ms,json=renewedAtUnixMs,proto3" json:"renewed_at_unix_ms,omitempty"`
+	// Text for logs.
+	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RoleHoldResult) Reset() {
+	*x = RoleHoldResult{}
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RoleHoldResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RoleHoldResult) ProtoMessage() {}
+
+func (x *RoleHoldResult) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RoleHoldResult.ProtoReflect.Descriptor instead.
+func (*RoleHoldResult) Descriptor() ([]byte, []int) {
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *RoleHoldResult) GetOutcome() RoleHoldOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return RoleHoldOutcome_ROLE_HOLD_OUTCOME_UNSPECIFIED
+}
+
+func (x *RoleHoldResult) GetEpoch() uint64 {
+	if x != nil {
+		return x.Epoch
+	}
+	return 0
+}
+
+func (x *RoleHoldResult) GetRenewedAtUnixMs() int64 {
+	if x != nil {
+		return x.RenewedAtUnixMs
+	}
+	return 0
+}
+
+func (x *RoleHoldResult) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 // Request on local.v1.ctl.status (empty).
 type StatusQuery struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -609,7 +1130,7 @@ type StatusQuery struct {
 
 func (x *StatusQuery) Reset() {
 	*x = StatusQuery{}
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[6]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -621,7 +1142,7 @@ func (x *StatusQuery) String() string {
 func (*StatusQuery) ProtoMessage() {}
 
 func (x *StatusQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[6]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -634,7 +1155,7 @@ func (x *StatusQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatusQuery.ProtoReflect.Descriptor instead.
 func (*StatusQuery) Descriptor() ([]byte, []int) {
-	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{6}
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{11}
 }
 
 // The reply on local.v1.ctl.status.
@@ -649,7 +1170,7 @@ type AgentStatus struct {
 
 func (x *AgentStatus) Reset() {
 	*x = AgentStatus{}
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[7]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -661,7 +1182,7 @@ func (x *AgentStatus) String() string {
 func (*AgentStatus) ProtoMessage() {}
 
 func (x *AgentStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[7]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -674,7 +1195,7 @@ func (x *AgentStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentStatus.ProtoReflect.Descriptor instead.
 func (*AgentStatus) Descriptor() ([]byte, []int) {
-	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{7}
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AgentStatus) GetAtUnixMs() int64 {
@@ -720,7 +1241,7 @@ type ScopeStatus struct {
 
 func (x *ScopeStatus) Reset() {
 	*x = ScopeStatus{}
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[8]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -732,7 +1253,7 @@ func (x *ScopeStatus) String() string {
 func (*ScopeStatus) ProtoMessage() {}
 
 func (x *ScopeStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_local_v1_local_proto_msgTypes[8]
+	mi := &file_thalmesh_local_v1_local_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -745,7 +1266,7 @@ func (x *ScopeStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScopeStatus.ProtoReflect.Descriptor instead.
 func (*ScopeStatus) Descriptor() ([]byte, []int) {
-	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{8}
+	return file_thalmesh_local_v1_local_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ScopeStatus) GetScope() string {
@@ -844,19 +1365,45 @@ const file_thalmesh_local_v1_local_proto_rawDesc = "" +
 	"\battempts\x18\x05 \x01(\rR\battempts\x12\x16\n" +
 	"\x06reason\x18\x06 \x01(\tR\x06reason\"#\n" +
 	"\vRosterQuery\x12\x14\n" +
-	"\x05scope\x18\x01 \x01(\tR\x05scope\"k\n" +
+	"\x05scope\x18\x01 \x01(\tR\x05scope\"\xc4\x01\n" +
 	"\n" +
 	"RosterView\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x123\n" +
 	"\x05nodes\x18\x02 \x03(\v2\x1d.thalmesh.local.v1.RosterNodeR\x05nodes\x12\x12\n" +
-	"\x04hubs\x18\x03 \x03(\tR\x04hubs\"\xab\x01\n" +
+	"\x04hubs\x18\x03 \x03(\tR\x04hubs\x124\n" +
+	"\x06claims\x18\x04 \x03(\v2\x1c.thalmesh.local.v1.HostClaimR\x06claims\x12!\n" +
+	"\fclaims_known\x18\x05 \x01(\bR\vclaimsKnown\"\x81\x01\n" +
+	"\tHostClaim\x12\x1b\n" +
+	"\thost_node\x18\x01 \x01(\tR\bhostNode\x12%\n" +
+	"\x0escheduler_role\x18\x02 \x01(\tR\rschedulerRole\x12\x14\n" +
+	"\x05epoch\x18\x03 \x01(\x04R\x05epoch\x12\x1a\n" +
+	"\bconflict\x18\x04 \x01(\bR\bconflict\"\xd3\x01\n" +
 	"\n" +
 	"RosterNode\x12\x12\n" +
 	"\x04node\x18\x01 \x01(\tR\x04node\x12\x18\n" +
 	"\amailbox\x18\x02 \x01(\tR\amailbox\x125\n" +
 	"\x04kind\x18\x03 \x01(\x0e2!.thalmesh.local.v1.RosterNodeKindR\x04kind\x12\x14\n" +
 	"\x05roles\x18\x04 \x03(\tR\x05roles\x12\"\n" +
-	"\rhas_epoch_key\x18\x05 \x01(\bR\vhasEpochKey\"\r\n" +
+	"\rhas_epoch_key\x18\x05 \x01(\bR\vhasEpochKey\x12&\n" +
+	"\x0fidentity_key_id\x18\x06 \x01(\fR\ridentityKeyId\":\n" +
+	"\x0eRoleLeaseQuery\x12\x14\n" +
+	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x12\n" +
+	"\x04role\x18\x02 \x01(\tR\x04role\"\xd2\x01\n" +
+	"\tRoleLease\x12\x14\n" +
+	"\x05scope\x18\x01 \x01(\tR\x05scope\x12\x12\n" +
+	"\x04role\x18\x02 \x01(\tR\x04role\x127\n" +
+	"\x05state\x18\x03 \x01(\x0e2!.thalmesh.local.v1.RoleLeaseStateR\x05state\x12\x1f\n" +
+	"\vholder_node\x18\x04 \x01(\tR\n" +
+	"holderNode\x12\x14\n" +
+	"\x05epoch\x18\x05 \x01(\x04R\x05epoch\x12+\n" +
+	"\x12renewed_at_unix_ms\x18\x06 \x01(\x03R\x0frenewedAtUnixMs\" \n" +
+	"\bRoleHold\x12\x14\n" +
+	"\x05epoch\x18\x01 \x01(\x04R\x05epoch\"\xa9\x01\n" +
+	"\x0eRoleHoldResult\x12<\n" +
+	"\aoutcome\x18\x01 \x01(\x0e2\".thalmesh.local.v1.RoleHoldOutcomeR\aoutcome\x12\x14\n" +
+	"\x05epoch\x18\x02 \x01(\x04R\x05epoch\x12+\n" +
+	"\x12renewed_at_unix_ms\x18\x03 \x01(\x03R\x0frenewedAtUnixMs\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"\r\n" +
 	"\vStatusQuery\"c\n" +
 	"\vAgentStatus\x12\x1c\n" +
 	"\n" +
@@ -890,7 +1437,20 @@ const file_thalmesh_local_v1_local_proto_rawDesc = "" +
 	"\x0eRosterNodeKind\x12 \n" +
 	"\x1cROSTER_NODE_KIND_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ROSTER_NODE_KIND_NODE\x10\x01\x12\x18\n" +
-	"\x14ROSTER_NODE_KIND_APP\x10\x02BsZIgithub.com/thalmesh/thalmesh-messaging/go/thalmeshlocalv1;thalmeshlocalv1\xaa\x02\x1bThalmesh.Messaging.Local.V1\xba\x02\aTMLocalb\x06proto3"
+	"\x14ROSTER_NODE_KIND_APP\x10\x02*\xc4\x01\n" +
+	"\x0eRoleLeaseState\x12 \n" +
+	"\x1cROLE_LEASE_STATE_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15ROLE_LEASE_STATE_HELD\x10\x01\x12\x19\n" +
+	"\x15ROLE_LEASE_STATE_NONE\x10\x02\x12\x1c\n" +
+	"\x18ROLE_LEASE_STATE_EXPIRED\x10\x03\x12\x1e\n" +
+	"\x1aROLE_LEASE_STATE_CONTESTED\x10\x04\x12\x1c\n" +
+	"\x18ROLE_LEASE_STATE_UNKNOWN\x10\x05*\xb4\x01\n" +
+	"\x0fRoleHoldOutcome\x12!\n" +
+	"\x1dROLE_HOLD_OUTCOME_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16ROLE_HOLD_OUTCOME_HELD\x10\x01\x12\x1e\n" +
+	"\x1aROLE_HOLD_OUTCOME_NOT_HELD\x10\x02\x12!\n" +
+	"\x1dROLE_HOLD_OUTCOME_NOT_ALLOWED\x10\x03\x12\x1f\n" +
+	"\x1bROLE_HOLD_OUTCOME_NO_ANSWER\x10\x04BsZIgithub.com/thalmesh/thalmesh-messaging/go/thalmeshlocalv1;thalmeshlocalv1\xaa\x02\x1bThalmesh.Messaging.Local.V1\xba\x02\aTMLocalb\x06proto3"
 
 var (
 	file_thalmesh_local_v1_local_proto_rawDescOnce sync.Once
@@ -904,33 +1464,43 @@ func file_thalmesh_local_v1_local_proto_rawDescGZIP() []byte {
 	return file_thalmesh_local_v1_local_proto_rawDescData
 }
 
-var file_thalmesh_local_v1_local_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_thalmesh_local_v1_local_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_thalmesh_local_v1_local_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_thalmesh_local_v1_local_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_thalmesh_local_v1_local_proto_goTypes = []any{
-	(SendState)(0),        // 0: thalmesh.local.v1.SendState
-	(EnvelopePhase)(0),    // 1: thalmesh.local.v1.EnvelopePhase
-	(RosterNodeKind)(0),   // 2: thalmesh.local.v1.RosterNodeKind
-	(*SendResult)(nil),    // 3: thalmesh.local.v1.SendResult
-	(*EnvelopeQuery)(nil), // 4: thalmesh.local.v1.EnvelopeQuery
-	(*EnvelopeState)(nil), // 5: thalmesh.local.v1.EnvelopeState
-	(*RosterQuery)(nil),   // 6: thalmesh.local.v1.RosterQuery
-	(*RosterView)(nil),    // 7: thalmesh.local.v1.RosterView
-	(*RosterNode)(nil),    // 8: thalmesh.local.v1.RosterNode
-	(*StatusQuery)(nil),   // 9: thalmesh.local.v1.StatusQuery
-	(*AgentStatus)(nil),   // 10: thalmesh.local.v1.AgentStatus
-	(*ScopeStatus)(nil),   // 11: thalmesh.local.v1.ScopeStatus
+	(SendState)(0),         // 0: thalmesh.local.v1.SendState
+	(EnvelopePhase)(0),     // 1: thalmesh.local.v1.EnvelopePhase
+	(RosterNodeKind)(0),    // 2: thalmesh.local.v1.RosterNodeKind
+	(RoleLeaseState)(0),    // 3: thalmesh.local.v1.RoleLeaseState
+	(RoleHoldOutcome)(0),   // 4: thalmesh.local.v1.RoleHoldOutcome
+	(*SendResult)(nil),     // 5: thalmesh.local.v1.SendResult
+	(*EnvelopeQuery)(nil),  // 6: thalmesh.local.v1.EnvelopeQuery
+	(*EnvelopeState)(nil),  // 7: thalmesh.local.v1.EnvelopeState
+	(*RosterQuery)(nil),    // 8: thalmesh.local.v1.RosterQuery
+	(*RosterView)(nil),     // 9: thalmesh.local.v1.RosterView
+	(*HostClaim)(nil),      // 10: thalmesh.local.v1.HostClaim
+	(*RosterNode)(nil),     // 11: thalmesh.local.v1.RosterNode
+	(*RoleLeaseQuery)(nil), // 12: thalmesh.local.v1.RoleLeaseQuery
+	(*RoleLease)(nil),      // 13: thalmesh.local.v1.RoleLease
+	(*RoleHold)(nil),       // 14: thalmesh.local.v1.RoleHold
+	(*RoleHoldResult)(nil), // 15: thalmesh.local.v1.RoleHoldResult
+	(*StatusQuery)(nil),    // 16: thalmesh.local.v1.StatusQuery
+	(*AgentStatus)(nil),    // 17: thalmesh.local.v1.AgentStatus
+	(*ScopeStatus)(nil),    // 18: thalmesh.local.v1.ScopeStatus
 }
 var file_thalmesh_local_v1_local_proto_depIdxs = []int32{
 	0,  // 0: thalmesh.local.v1.SendResult.state:type_name -> thalmesh.local.v1.SendState
 	1,  // 1: thalmesh.local.v1.EnvelopeState.phase:type_name -> thalmesh.local.v1.EnvelopePhase
-	8,  // 2: thalmesh.local.v1.RosterView.nodes:type_name -> thalmesh.local.v1.RosterNode
-	2,  // 3: thalmesh.local.v1.RosterNode.kind:type_name -> thalmesh.local.v1.RosterNodeKind
-	11, // 4: thalmesh.local.v1.AgentStatus.scopes:type_name -> thalmesh.local.v1.ScopeStatus
-	5,  // [5:5] is the sub-list for method output_type
-	5,  // [5:5] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	11, // 2: thalmesh.local.v1.RosterView.nodes:type_name -> thalmesh.local.v1.RosterNode
+	10, // 3: thalmesh.local.v1.RosterView.claims:type_name -> thalmesh.local.v1.HostClaim
+	2,  // 4: thalmesh.local.v1.RosterNode.kind:type_name -> thalmesh.local.v1.RosterNodeKind
+	3,  // 5: thalmesh.local.v1.RoleLease.state:type_name -> thalmesh.local.v1.RoleLeaseState
+	4,  // 6: thalmesh.local.v1.RoleHoldResult.outcome:type_name -> thalmesh.local.v1.RoleHoldOutcome
+	18, // 7: thalmesh.local.v1.AgentStatus.scopes:type_name -> thalmesh.local.v1.ScopeStatus
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_thalmesh_local_v1_local_proto_init() }
@@ -943,8 +1513,8 @@ func file_thalmesh_local_v1_local_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_thalmesh_local_v1_local_proto_rawDesc), len(file_thalmesh_local_v1_local_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   9,
+			NumEnums:      5,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

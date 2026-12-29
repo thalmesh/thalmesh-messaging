@@ -21,7 +21,8 @@ message SendResult {
   uint64 seq = 2;
   SendState state = 3;
   // Why it was rejected, e.g. "unknown kind", "scope policy", "no epoch key
-  // for destination", "revoked", "bad destination", "too large".
+  // for destination", "destination not in the verified roster", "no holder for
+  // role", "bad destination", "too large".
   string reason = 4;
 }
 
@@ -81,6 +82,25 @@ message RosterView {
   repeated RosterNode nodes = 2;
   // Hub node ids in the scope's preference order.
   repeated string hubs = 3;
+  // The scheduler claims of the evaluated roster, at most one per host. A host
+  // without a claim is not listed. Read them only when claims_known is true.
+  repeated HostClaim claims = 4;
+  // The agent evaluates claims and has this scope's roster. False (an older
+  // agent, an unknown scope): nobody can say whom a host follows, which is not
+  // the same as a host without a claim.
+  bool claims_known = 5;
+}
+
+// Which scheduler role a host follows, as the evaluated roster has it (the
+// SchedulerClaim record in thalmesh.v1).
+message HostClaim {
+  string host_node = 1;
+  // Empty: the host follows no scheduler, by the claim or by a conflict.
+  string scheduler_role = 2;
+  uint64 epoch = 3;
+  // Valid admins signed different claims for this host at this epoch, the
+  // highest one. The host follows no scheduler until a higher epoch.
+  bool conflict = 4;
 }
 
 // One valid, unrevoked node of the roster.
@@ -92,6 +112,13 @@ message RosterNode {
   repeated string roles = 4;
   // The node has a valid current epoch key, so mail can be sealed to it.
   bool has_epoch_key = 5;
+  // Key id of the node's identity key, 16 bytes. A delivered message carries
+  // the key id that signed it in the header Thalmesh-Signer-Key-Id (see
+  // local_in in subjects.yaml). A node id can be enrolled again with another
+  // key, so compare key ids, not node ids, where the signer matters. An older
+  // agent sends neither, and mail it filed can still arrive without the header
+  // after an update: a missing or empty value on either side matches nothing.
+  bytes identity_key_id = 6;
 }
 
 enum RosterNodeKind {
@@ -100,6 +127,99 @@ enum RosterNodeKind {
   ROSTER_NODE_KIND_NODE = 1;
   // A phone or the desktop app.
   ROSTER_NODE_KIND_APP = 2;
+}
+
+// Request on local.v1.ctl.lease.get; the reply is a RoleLease. No reply (an
+// agent that does not know the call, or is down) counts as UNKNOWN.
+message RoleLeaseQuery {
+  string scope = 1;
+  string role = 2;
+}
+
+// Who holds a role, as this node's agent sees it. For this request the agent
+// asks every hub it can reach, verifies the records and takes the lease with
+// the highest epoch, whatever its age. While the highest lease it has ever seen
+// for the role was renewed within the last 10 minutes, it answers with that one
+// even when the hubs now return a lower one or none.
+message RoleLease {
+  string scope = 1;
+  string role = 2;
+  RoleLeaseState state = 3;
+  // The rest is set for HELD and EXPIRED. For CONTESTED only epoch is set.
+  string holder_node = 4;
+  uint64 epoch = 5;
+  // The holder's own time of its last renewal, unix milliseconds.
+  int64 renewed_at_unix_ms = 6;
+}
+
+// Only HELD means that somebody holds the role now.
+enum RoleLeaseState {
+  // Counts as not held.
+  ROLE_LEASE_STATE_UNSPECIFIED = 0;
+  // holder_node holds the role: a verified lease, renewed within the last 10
+  // minutes by this node's clock.
+  ROLE_LEASE_STATE_HELD = 1;
+  // A hub answered, and there is no lease that verifies.
+  ROLE_LEASE_STATE_NONE = 2;
+  // The lease with the highest epoch was renewed 10 minutes ago or longer.
+  // That stays so when a lease with a lower epoch is fresher.
+  ROLE_LEASE_STATE_EXPIRED = 3;
+  // Two nodes hold leases at the highest epoch. Neither counts.
+  ROLE_LEASE_STATE_CONTESTED = 4;
+  // No hub answered, or the scope or role is not known here.
+  ROLE_LEASE_STATE_UNKNOWN = 5;
+}
+
+// Request on local.v1.ctl.role.hold.{scope}.{role}: take the role for this
+// node, or renew it. The reply is a RoleHoldResult.
+//
+// The agent signs and submits a lease only in answer to this request, never by
+// itself. So a client keeps a role by asking about once a minute, and one that
+// stops asking loses it 10 minutes after its last renewal.
+//
+// The lease names only the node, so the epoch tells the programs of a node
+// apart. Taking a role always raises the epoch, also when this node holds it
+// already. A second program, or the same one after a restart that lost its
+// state, thereby ends the first one's lease: receivers accept only the newest
+// epoch, and the first one's next renewal answers NOT_HELD.
+//
+// Which local client may ask for which role is decided by the node server's
+// permissions alone, so an agent serves this subject only when they grant
+// exactly the subjects configured for each client. The reply subject proves
+// nothing.
+message RoleHold {
+  // 0: take the role. Otherwise renew the lease this client holds at this
+  // epoch; the agent renews nothing else, and no lease older than 10 minutes.
+  // So one epoch always means one holder without a break.
+  uint64 epoch = 1;
+}
+
+// The reply to RoleHold.
+message RoleHoldResult {
+  RoleHoldOutcome outcome = 1;
+  // The epoch of the lease and the time of this renewal; set for HELD.
+  uint64 epoch = 2;
+  int64 renewed_at_unix_ms = 3;
+  // Text for logs.
+  string reason = 4;
+}
+
+enum RoleHoldOutcome {
+  // Counts like NO_ANSWER.
+  ROLE_HOLD_OUTCOME_UNSPECIFIED = 0;
+  // The client holds the role: a hub stored the lease and gave it back. Valid
+  // until 10 minutes after renewed_at_unix_ms, unless a later answer says
+  // NOT_HELD or NOT_ALLOWED.
+  ROLE_HOLD_OUTCOME_HELD = 1;
+  // Another node holds the role, or the epoch to renew is over. The client
+  // stops acting in the role at once.
+  ROLE_HOLD_OUTCOME_NOT_HELD = 2;
+  // This node's NodeRecord does not allow the role. The client stops at once.
+  ROLE_HOLD_OUTCOME_NOT_ALLOWED = 3;
+  // No hub answered, or the store could not be confirmed. Only this outcome,
+  // or no reply at all, leaves the last renewal valid for the rest of its 10
+  // minutes. Asked with epoch 0 it means that the client holds nothing.
+  ROLE_HOLD_OUTCOME_NO_ANSWER = 4;
 }
 
 // Request on local.v1.ctl.status (empty).

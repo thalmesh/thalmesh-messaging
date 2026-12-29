@@ -35,45 +35,75 @@ namespace Thalmesh.Messaging.Local.V1 {
             "ZXNoLmxvY2FsLnYxLkVudmVsb3BlUGhhc2VSBXBoYXNlEhwKCmF0X3VuaXhf",
             "bXMYBCABKANSCGF0VW5peE1zEhoKCGF0dGVtcHRzGAUgASgNUghhdHRlbXB0",
             "cxIWCgZyZWFzb24YBiABKAlSBnJlYXNvbiIjCgtSb3N0ZXJRdWVyeRIUCgVz",
-            "Y29wZRgBIAEoCVIFc2NvcGUiawoKUm9zdGVyVmlldxIUCgVzY29wZRgBIAEo",
-            "CVIFc2NvcGUSMwoFbm9kZXMYAiADKAsyHS50aGFsbWVzaC5sb2NhbC52MS5S",
-            "b3N0ZXJOb2RlUgVub2RlcxISCgRodWJzGAMgAygJUgRodWJzIqsBCgpSb3N0",
-            "ZXJOb2RlEhIKBG5vZGUYASABKAlSBG5vZGUSGAoHbWFpbGJveBgCIAEoCVIH",
-            "bWFpbGJveBI1CgRraW5kGAMgASgOMiEudGhhbG1lc2gubG9jYWwudjEuUm9z",
-            "dGVyTm9kZUtpbmRSBGtpbmQSFAoFcm9sZXMYBCADKAlSBXJvbGVzEiIKDWhh",
-            "c19lcG9jaF9rZXkYBSABKAhSC2hhc0Vwb2NoS2V5Ig0KC1N0YXR1c1F1ZXJ5",
-            "ImMKC0FnZW50U3RhdHVzEhwKCmF0X3VuaXhfbXMYASABKANSCGF0VW5peE1z",
-            "EjYKBnNjb3BlcxgCIAMoCzIeLnRoYWxtZXNoLmxvY2FsLnYxLlNjb3BlU3Rh",
-            "dHVzUgZzY29wZXMi7QIKC1Njb3BlU3RhdHVzEhQKBXNjb3BlGAEgASgJUgVz",
-            "Y29wZRIjCg1jb25uZWN0ZWRfaHViGAIgASgJUgxjb25uZWN0ZWRIdWISFwoH",
-            "bGVhZl91cBgDIAEoCFIGbGVhZlVwEiEKDG91dGJveF9kZXB0aBgEIAEoDVIL",
-            "b3V0Ym94RGVwdGgSKgoRb2xkZXN0X3BlbmRpbmdfbXMYBSABKANSD29sZGVz",
-            "dFBlbmRpbmdNcxIjCg1vdXRib3hfcGFya2VkGAYgASgNUgxvdXRib3hQYXJr",
-            "ZWQSHwoLaW5ib3hfY291bnQYByABKA1SCmluYm94Q291bnQSJwoQZXBvY2hf",
-            "a2V5X2FnZV9tcxgIIAEoA1INZXBvY2hLZXlBZ2VNcxInCg9vdXRib3hfcmV0",
-            "cnlpbmcYCSABKA1SDm91dGJveFJldHJ5aW5nEiMKDXB1bGxfZmFpbHVyZXMY",
-            "CiABKARSDHB1bGxGYWlsdXJlcypXCglTZW5kU3RhdGUSGgoWU0VORF9TVEFU",
-            "RV9VTlNQRUNJRklFRBAAEhUKEVNFTkRfU1RBVEVfUVVFVUVEEAESFwoTU0VO",
-            "RF9TVEFURV9SRUpFQ1RFRBACKtYBCg1FbnZlbG9wZVBoYXNlEh4KGkVOVkVM",
-            "T1BFX1BIQVNFX1VOU1BFQ0lGSUVEEAASGQoVRU5WRUxPUEVfUEhBU0VfUVVF",
-            "VUVEEAESHAoYRU5WRUxPUEVfUEhBU0VfUFVCTElTSEVEEAISGAoURU5WRUxP",
-            "UEVfUEhBU0VfQUNLRUQQAxIaChZFTlZFTE9QRV9QSEFTRV9FWFBJUkVEEAQS",
-            "GgoWRU5WRUxPUEVfUEhBU0VfRFJPUFBFRBAFEhoKFkVOVkVMT1BFX1BIQVNF",
-            "X1VOS05PV04QBipnCg5Sb3N0ZXJOb2RlS2luZBIgChxST1NURVJfTk9ERV9L",
-            "SU5EX1VOU1BFQ0lGSUVEEAASGQoVUk9TVEVSX05PREVfS0lORF9OT0RFEAES",
-            "GAoUUk9TVEVSX05PREVfS0lORF9BUFAQAkJzWklnaXRodWIuY29tL3RoYWxt",
-            "ZXNoL3RoYWxtZXNoLW1lc3NhZ2luZy9nby90aGFsbWVzaGxvY2FsdjE7dGhh",
-            "bG1lc2hsb2NhbHYxqgIbVGhhbG1lc2guTWVzc2FnaW5nLkxvY2FsLlYxugIH",
-            "VE1Mb2NhbGIGcHJvdG8z"));
+            "Y29wZRgBIAEoCVIFc2NvcGUixAEKClJvc3RlclZpZXcSFAoFc2NvcGUYASAB",
+            "KAlSBXNjb3BlEjMKBW5vZGVzGAIgAygLMh0udGhhbG1lc2gubG9jYWwudjEu",
+            "Um9zdGVyTm9kZVIFbm9kZXMSEgoEaHVicxgDIAMoCVIEaHVicxI0CgZjbGFp",
+            "bXMYBCADKAsyHC50aGFsbWVzaC5sb2NhbC52MS5Ib3N0Q2xhaW1SBmNsYWlt",
+            "cxIhCgxjbGFpbXNfa25vd24YBSABKAhSC2NsYWltc0tub3duIoEBCglIb3N0",
+            "Q2xhaW0SGwoJaG9zdF9ub2RlGAEgASgJUghob3N0Tm9kZRIlCg5zY2hlZHVs",
+            "ZXJfcm9sZRgCIAEoCVINc2NoZWR1bGVyUm9sZRIUCgVlcG9jaBgDIAEoBFIF",
+            "ZXBvY2gSGgoIY29uZmxpY3QYBCABKAhSCGNvbmZsaWN0ItMBCgpSb3N0ZXJO",
+            "b2RlEhIKBG5vZGUYASABKAlSBG5vZGUSGAoHbWFpbGJveBgCIAEoCVIHbWFp",
+            "bGJveBI1CgRraW5kGAMgASgOMiEudGhhbG1lc2gubG9jYWwudjEuUm9zdGVy",
+            "Tm9kZUtpbmRSBGtpbmQSFAoFcm9sZXMYBCADKAlSBXJvbGVzEiIKDWhhc19l",
+            "cG9jaF9rZXkYBSABKAhSC2hhc0Vwb2NoS2V5EiYKD2lkZW50aXR5X2tleV9p",
+            "ZBgGIAEoDFINaWRlbnRpdHlLZXlJZCI6Cg5Sb2xlTGVhc2VRdWVyeRIUCgVz",
+            "Y29wZRgBIAEoCVIFc2NvcGUSEgoEcm9sZRgCIAEoCVIEcm9sZSLSAQoJUm9s",
+            "ZUxlYXNlEhQKBXNjb3BlGAEgASgJUgVzY29wZRISCgRyb2xlGAIgASgJUgRy",
+            "b2xlEjcKBXN0YXRlGAMgASgOMiEudGhhbG1lc2gubG9jYWwudjEuUm9sZUxl",
+            "YXNlU3RhdGVSBXN0YXRlEh8KC2hvbGRlcl9ub2RlGAQgASgJUgpob2xkZXJO",
+            "b2RlEhQKBWVwb2NoGAUgASgEUgVlcG9jaBIrChJyZW5ld2VkX2F0X3VuaXhf",
+            "bXMYBiABKANSD3JlbmV3ZWRBdFVuaXhNcyIgCghSb2xlSG9sZBIUCgVlcG9j",
+            "aBgBIAEoBFIFZXBvY2giqQEKDlJvbGVIb2xkUmVzdWx0EjwKB291dGNvbWUY",
+            "ASABKA4yIi50aGFsbWVzaC5sb2NhbC52MS5Sb2xlSG9sZE91dGNvbWVSB291",
+            "dGNvbWUSFAoFZXBvY2gYAiABKARSBWVwb2NoEisKEnJlbmV3ZWRfYXRfdW5p",
+            "eF9tcxgDIAEoA1IPcmVuZXdlZEF0VW5peE1zEhYKBnJlYXNvbhgEIAEoCVIG",
+            "cmVhc29uIg0KC1N0YXR1c1F1ZXJ5ImMKC0FnZW50U3RhdHVzEhwKCmF0X3Vu",
+            "aXhfbXMYASABKANSCGF0VW5peE1zEjYKBnNjb3BlcxgCIAMoCzIeLnRoYWxt",
+            "ZXNoLmxvY2FsLnYxLlNjb3BlU3RhdHVzUgZzY29wZXMi7QIKC1Njb3BlU3Rh",
+            "dHVzEhQKBXNjb3BlGAEgASgJUgVzY29wZRIjCg1jb25uZWN0ZWRfaHViGAIg",
+            "ASgJUgxjb25uZWN0ZWRIdWISFwoHbGVhZl91cBgDIAEoCFIGbGVhZlVwEiEK",
+            "DG91dGJveF9kZXB0aBgEIAEoDVILb3V0Ym94RGVwdGgSKgoRb2xkZXN0X3Bl",
+            "bmRpbmdfbXMYBSABKANSD29sZGVzdFBlbmRpbmdNcxIjCg1vdXRib3hfcGFy",
+            "a2VkGAYgASgNUgxvdXRib3hQYXJrZWQSHwoLaW5ib3hfY291bnQYByABKA1S",
+            "CmluYm94Q291bnQSJwoQZXBvY2hfa2V5X2FnZV9tcxgIIAEoA1INZXBvY2hL",
+            "ZXlBZ2VNcxInCg9vdXRib3hfcmV0cnlpbmcYCSABKA1SDm91dGJveFJldHJ5",
+            "aW5nEiMKDXB1bGxfZmFpbHVyZXMYCiABKARSDHB1bGxGYWlsdXJlcypXCglT",
+            "ZW5kU3RhdGUSGgoWU0VORF9TVEFURV9VTlNQRUNJRklFRBAAEhUKEVNFTkRf",
+            "U1RBVEVfUVVFVUVEEAESFwoTU0VORF9TVEFURV9SRUpFQ1RFRBACKtYBCg1F",
+            "bnZlbG9wZVBoYXNlEh4KGkVOVkVMT1BFX1BIQVNFX1VOU1BFQ0lGSUVEEAAS",
+            "GQoVRU5WRUxPUEVfUEhBU0VfUVVFVUVEEAESHAoYRU5WRUxPUEVfUEhBU0Vf",
+            "UFVCTElTSEVEEAISGAoURU5WRUxPUEVfUEhBU0VfQUNLRUQQAxIaChZFTlZF",
+            "TE9QRV9QSEFTRV9FWFBJUkVEEAQSGgoWRU5WRUxPUEVfUEhBU0VfRFJPUFBF",
+            "RBAFEhoKFkVOVkVMT1BFX1BIQVNFX1VOS05PV04QBipnCg5Sb3N0ZXJOb2Rl",
+            "S2luZBIgChxST1NURVJfTk9ERV9LSU5EX1VOU1BFQ0lGSUVEEAASGQoVUk9T",
+            "VEVSX05PREVfS0lORF9OT0RFEAESGAoUUk9TVEVSX05PREVfS0lORF9BUFAQ",
+            "AirEAQoOUm9sZUxlYXNlU3RhdGUSIAocUk9MRV9MRUFTRV9TVEFURV9VTlNQ",
+            "RUNJRklFRBAAEhkKFVJPTEVfTEVBU0VfU1RBVEVfSEVMRBABEhkKFVJPTEVf",
+            "TEVBU0VfU1RBVEVfTk9ORRACEhwKGFJPTEVfTEVBU0VfU1RBVEVfRVhQSVJF",
+            "RBADEh4KGlJPTEVfTEVBU0VfU1RBVEVfQ09OVEVTVEVEEAQSHAoYUk9MRV9M",
+            "RUFTRV9TVEFURV9VTktOT1dOEAUqtAEKD1JvbGVIb2xkT3V0Y29tZRIhCh1S",
+            "T0xFX0hPTERfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhoKFlJPTEVfSE9MRF9P",
+            "VVRDT01FX0hFTEQQARIeChpST0xFX0hPTERfT1VUQ09NRV9OT1RfSEVMRBAC",
+            "EiEKHVJPTEVfSE9MRF9PVVRDT01FX05PVF9BTExPV0VEEAMSHwobUk9MRV9I",
+            "T0xEX09VVENPTUVfTk9fQU5TV0VSEARCc1pJZ2l0aHViLmNvbS90aGFsbWVz",
+            "aC90aGFsbWVzaC1tZXNzYWdpbmcvZ28vdGhhbG1lc2hsb2NhbHYxO3RoYWxt",
+            "ZXNobG9jYWx2MaoCG1RoYWxtZXNoLk1lc3NhZ2luZy5Mb2NhbC5WMboCB1RN",
+            "TG9jYWxiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Thalmesh.Messaging.Local.V1.SendState), typeof(global::Thalmesh.Messaging.Local.V1.EnvelopePhase), typeof(global::Thalmesh.Messaging.Local.V1.RosterNodeKind), }, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Thalmesh.Messaging.Local.V1.SendState), typeof(global::Thalmesh.Messaging.Local.V1.EnvelopePhase), typeof(global::Thalmesh.Messaging.Local.V1.RosterNodeKind), typeof(global::Thalmesh.Messaging.Local.V1.RoleLeaseState), typeof(global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.SendResult), global::Thalmesh.Messaging.Local.V1.SendResult.Parser, new[]{ "EnvelopeId", "Seq", "State", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.EnvelopeQuery), global::Thalmesh.Messaging.Local.V1.EnvelopeQuery.Parser, new[]{ "Scope", "EnvelopeId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.EnvelopeState), global::Thalmesh.Messaging.Local.V1.EnvelopeState.Parser, new[]{ "EnvelopeId", "Scope", "Phase", "AtUnixMs", "Attempts", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RosterQuery), global::Thalmesh.Messaging.Local.V1.RosterQuery.Parser, new[]{ "Scope" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RosterView), global::Thalmesh.Messaging.Local.V1.RosterView.Parser, new[]{ "Scope", "Nodes", "Hubs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RosterNode), global::Thalmesh.Messaging.Local.V1.RosterNode.Parser, new[]{ "Node", "Mailbox", "Kind", "Roles", "HasEpochKey" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RosterView), global::Thalmesh.Messaging.Local.V1.RosterView.Parser, new[]{ "Scope", "Nodes", "Hubs", "Claims", "ClaimsKnown" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.HostClaim), global::Thalmesh.Messaging.Local.V1.HostClaim.Parser, new[]{ "HostNode", "SchedulerRole", "Epoch", "Conflict" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RosterNode), global::Thalmesh.Messaging.Local.V1.RosterNode.Parser, new[]{ "Node", "Mailbox", "Kind", "Roles", "HasEpochKey", "IdentityKeyId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RoleLeaseQuery), global::Thalmesh.Messaging.Local.V1.RoleLeaseQuery.Parser, new[]{ "Scope", "Role" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RoleLease), global::Thalmesh.Messaging.Local.V1.RoleLease.Parser, new[]{ "Scope", "Role", "State", "HolderNode", "Epoch", "RenewedAtUnixMs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RoleHold), global::Thalmesh.Messaging.Local.V1.RoleHold.Parser, new[]{ "Epoch" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.RoleHoldResult), global::Thalmesh.Messaging.Local.V1.RoleHoldResult.Parser, new[]{ "Outcome", "Epoch", "RenewedAtUnixMs", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.StatusQuery), global::Thalmesh.Messaging.Local.V1.StatusQuery.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.AgentStatus), global::Thalmesh.Messaging.Local.V1.AgentStatus.Parser, new[]{ "AtUnixMs", "Scopes" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Local.V1.ScopeStatus), global::Thalmesh.Messaging.Local.V1.ScopeStatus.Parser, new[]{ "Scope", "ConnectedHub", "LeafUp", "OutboxDepth", "OldestPendingMs", "OutboxParked", "InboxCount", "EpochKeyAgeMs", "OutboxRetrying", "PullFailures" }, null, null, null, null)
@@ -154,6 +184,90 @@ namespace Thalmesh.Messaging.Local.V1 {
      * </summary>
      */
     [pbr::OriginalName("ROSTER_NODE_KIND_APP")] App = 2,
+  }
+
+  /**
+   * <summary>
+   *  Only HELD means that somebody holds the role now.
+   * </summary>
+   */
+  public enum RoleLeaseState {
+    /**
+     * <summary>
+     *  Counts as not held.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_LEASE_STATE_UNSPECIFIED")] Unspecified = 0,
+    /**
+     * <summary>
+     *  holder_node holds the role: a verified lease, renewed within the last 10
+     *  minutes by this node's clock.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_LEASE_STATE_HELD")] Held = 1,
+    /**
+     * <summary>
+     *  A hub answered, and there is no lease that verifies.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_LEASE_STATE_NONE")] None = 2,
+    /**
+     * <summary>
+     *  The lease with the highest epoch was renewed 10 minutes ago or longer.
+     *  That stays so when a lease with a lower epoch is fresher.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_LEASE_STATE_EXPIRED")] Expired = 3,
+    /**
+     * <summary>
+     *  Two nodes hold leases at the highest epoch. Neither counts.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_LEASE_STATE_CONTESTED")] Contested = 4,
+    /**
+     * <summary>
+     *  No hub answered, or the scope or role is not known here.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_LEASE_STATE_UNKNOWN")] Unknown = 5,
+  }
+
+  public enum RoleHoldOutcome {
+    /**
+     * <summary>
+     *  Counts like NO_ANSWER.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_HOLD_OUTCOME_UNSPECIFIED")] Unspecified = 0,
+    /**
+     * <summary>
+     *  The client holds the role: a hub stored the lease and gave it back. Valid
+     *  until 10 minutes after renewed_at_unix_ms, unless a later answer says
+     *  NOT_HELD or NOT_ALLOWED.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_HOLD_OUTCOME_HELD")] Held = 1,
+    /**
+     * <summary>
+     *  Another node holds the role, or the epoch to renew is over. The client
+     *  stops acting in the role at once.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_HOLD_OUTCOME_NOT_HELD")] NotHeld = 2,
+    /**
+     * <summary>
+     *  This node's NodeRecord does not allow the role. The client stops at once.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_HOLD_OUTCOME_NOT_ALLOWED")] NotAllowed = 3,
+    /**
+     * <summary>
+     *  No hub answered, or the store could not be confirmed. Only this outcome,
+     *  or no reply at all, leaves the last renewal valid for the rest of its 10
+     *  minutes. Asked with epoch 0 it means that the client holds nothing.
+     * </summary>
+     */
+    [pbr::OriginalName("ROLE_HOLD_OUTCOME_NO_ANSWER")] NoAnswer = 4,
   }
 
   #endregion
@@ -267,7 +381,8 @@ namespace Thalmesh.Messaging.Local.V1 {
     /**
      * <summary>
      *  Why it was rejected, e.g. "unknown kind", "scope policy", "no epoch key
-     *  for destination", "revoked", "bad destination", "too large".
+     *  for destination", "destination not in the verified roster", "no holder for
+     *  role", "bad destination", "too large".
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1382,6 +1497,8 @@ namespace Thalmesh.Messaging.Local.V1 {
       scope_ = other.scope_;
       nodes_ = other.nodes_.Clone();
       hubs_ = other.hubs_.Clone();
+      claims_ = other.claims_.Clone();
+      claimsKnown_ = other.claimsKnown_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1430,6 +1547,42 @@ namespace Thalmesh.Messaging.Local.V1 {
       get { return hubs_; }
     }
 
+    /// <summary>Field number for the "claims" field.</summary>
+    public const int ClaimsFieldNumber = 4;
+    private static readonly pb::FieldCodec<global::Thalmesh.Messaging.Local.V1.HostClaim> _repeated_claims_codec
+        = pb::FieldCodec.ForMessage(34, global::Thalmesh.Messaging.Local.V1.HostClaim.Parser);
+    private readonly pbc::RepeatedField<global::Thalmesh.Messaging.Local.V1.HostClaim> claims_ = new pbc::RepeatedField<global::Thalmesh.Messaging.Local.V1.HostClaim>();
+    /**
+     * <summary>
+     *  The scheduler claims of the evaluated roster, at most one per host. A host
+     *  without a claim is not listed. Read them only when claims_known is true.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Thalmesh.Messaging.Local.V1.HostClaim> Claims {
+      get { return claims_; }
+    }
+
+    /// <summary>Field number for the "claims_known" field.</summary>
+    public const int ClaimsKnownFieldNumber = 5;
+    private bool claimsKnown_;
+    /**
+     * <summary>
+     *  The agent evaluates claims and has this scope's roster. False (an older
+     *  agent, an unknown scope): nobody can say whom a host follows, which is not
+     *  the same as a host without a claim.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool ClaimsKnown {
+      get { return claimsKnown_; }
+      set {
+        claimsKnown_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1448,6 +1601,8 @@ namespace Thalmesh.Messaging.Local.V1 {
       if (Scope != other.Scope) return false;
       if(!nodes_.Equals(other.nodes_)) return false;
       if(!hubs_.Equals(other.hubs_)) return false;
+      if(!claims_.Equals(other.claims_)) return false;
+      if (ClaimsKnown != other.ClaimsKnown) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1458,6 +1613,8 @@ namespace Thalmesh.Messaging.Local.V1 {
       if (Scope.Length != 0) hash ^= Scope.GetHashCode();
       hash ^= nodes_.GetHashCode();
       hash ^= hubs_.GetHashCode();
+      hash ^= claims_.GetHashCode();
+      if (ClaimsKnown != false) hash ^= ClaimsKnown.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1482,6 +1639,11 @@ namespace Thalmesh.Messaging.Local.V1 {
       }
       nodes_.WriteTo(output, _repeated_nodes_codec);
       hubs_.WriteTo(output, _repeated_hubs_codec);
+      claims_.WriteTo(output, _repeated_claims_codec);
+      if (ClaimsKnown != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(ClaimsKnown);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1498,6 +1660,11 @@ namespace Thalmesh.Messaging.Local.V1 {
       }
       nodes_.WriteTo(ref output, _repeated_nodes_codec);
       hubs_.WriteTo(ref output, _repeated_hubs_codec);
+      claims_.WriteTo(ref output, _repeated_claims_codec);
+      if (ClaimsKnown != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(ClaimsKnown);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1513,6 +1680,10 @@ namespace Thalmesh.Messaging.Local.V1 {
       }
       size += nodes_.CalculateSize(_repeated_nodes_codec);
       size += hubs_.CalculateSize(_repeated_hubs_codec);
+      size += claims_.CalculateSize(_repeated_claims_codec);
+      if (ClaimsKnown != false) {
+        size += 1 + 1;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1530,6 +1701,10 @@ namespace Thalmesh.Messaging.Local.V1 {
       }
       nodes_.Add(other.nodes_);
       hubs_.Add(other.hubs_);
+      claims_.Add(other.claims_);
+      if (other.ClaimsKnown != false) {
+        ClaimsKnown = other.ClaimsKnown;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -1559,6 +1734,14 @@ namespace Thalmesh.Messaging.Local.V1 {
           }
           case 26: {
             hubs_.AddEntriesFrom(input, _repeated_hubs_codec);
+            break;
+          }
+          case 34: {
+            claims_.AddEntriesFrom(input, _repeated_claims_codec);
+            break;
+          }
+          case 40: {
+            ClaimsKnown = input.ReadBool();
             break;
           }
         }
@@ -1592,6 +1775,340 @@ namespace Thalmesh.Messaging.Local.V1 {
             hubs_.AddEntriesFrom(ref input, _repeated_hubs_codec);
             break;
           }
+          case 34: {
+            claims_.AddEntriesFrom(ref input, _repeated_claims_codec);
+            break;
+          }
+          case 40: {
+            ClaimsKnown = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /**
+   * <summary>
+   *  Which scheduler role a host follows, as the evaluated roster has it (the
+   *  SchedulerClaim record in thalmesh.v1).
+   * </summary>
+   */
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class HostClaim : pb::IMessage<HostClaim>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<HostClaim> _parser = new pb::MessageParser<HostClaim>(() => new HostClaim());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<HostClaim> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[5]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HostClaim() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HostClaim(HostClaim other) : this() {
+      hostNode_ = other.hostNode_;
+      schedulerRole_ = other.schedulerRole_;
+      epoch_ = other.epoch_;
+      conflict_ = other.conflict_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public HostClaim Clone() {
+      return new HostClaim(this);
+    }
+
+    /// <summary>Field number for the "host_node" field.</summary>
+    public const int HostNodeFieldNumber = 1;
+    private string hostNode_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string HostNode {
+      get { return hostNode_; }
+      set {
+        hostNode_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "scheduler_role" field.</summary>
+    public const int SchedulerRoleFieldNumber = 2;
+    private string schedulerRole_ = "";
+    /**
+     * <summary>
+     *  Empty: the host follows no scheduler, by the claim or by a conflict.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SchedulerRole {
+      get { return schedulerRole_; }
+      set {
+        schedulerRole_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "epoch" field.</summary>
+    public const int EpochFieldNumber = 3;
+    private ulong epoch_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Epoch {
+      get { return epoch_; }
+      set {
+        epoch_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "conflict" field.</summary>
+    public const int ConflictFieldNumber = 4;
+    private bool conflict_;
+    /**
+     * <summary>
+     *  Valid admins signed different claims for this host at this epoch, the
+     *  highest one. The host follows no scheduler until a higher epoch.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Conflict {
+      get { return conflict_; }
+      set {
+        conflict_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as HostClaim);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(HostClaim other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (HostNode != other.HostNode) return false;
+      if (SchedulerRole != other.SchedulerRole) return false;
+      if (Epoch != other.Epoch) return false;
+      if (Conflict != other.Conflict) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HostNode.Length != 0) hash ^= HostNode.GetHashCode();
+      if (SchedulerRole.Length != 0) hash ^= SchedulerRole.GetHashCode();
+      if (Epoch != 0UL) hash ^= Epoch.GetHashCode();
+      if (Conflict != false) hash ^= Conflict.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HostNode.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(HostNode);
+      }
+      if (SchedulerRole.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(SchedulerRole);
+      }
+      if (Epoch != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(Epoch);
+      }
+      if (Conflict != false) {
+        output.WriteRawTag(32);
+        output.WriteBool(Conflict);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HostNode.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(HostNode);
+      }
+      if (SchedulerRole.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(SchedulerRole);
+      }
+      if (Epoch != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(Epoch);
+      }
+      if (Conflict != false) {
+        output.WriteRawTag(32);
+        output.WriteBool(Conflict);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HostNode.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(HostNode);
+      }
+      if (SchedulerRole.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SchedulerRole);
+      }
+      if (Epoch != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Epoch);
+      }
+      if (Conflict != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(HostClaim other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HostNode.Length != 0) {
+        HostNode = other.HostNode;
+      }
+      if (other.SchedulerRole.Length != 0) {
+        SchedulerRole = other.SchedulerRole;
+      }
+      if (other.Epoch != 0UL) {
+        Epoch = other.Epoch;
+      }
+      if (other.Conflict != false) {
+        Conflict = other.Conflict;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            HostNode = input.ReadString();
+            break;
+          }
+          case 18: {
+            SchedulerRole = input.ReadString();
+            break;
+          }
+          case 24: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+          case 32: {
+            Conflict = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            HostNode = input.ReadString();
+            break;
+          }
+          case 18: {
+            SchedulerRole = input.ReadString();
+            break;
+          }
+          case 24: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+          case 32: {
+            Conflict = input.ReadBool();
+            break;
+          }
         }
       }
     }
@@ -1619,7 +2136,7 @@ namespace Thalmesh.Messaging.Local.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1644,6 +2161,7 @@ namespace Thalmesh.Messaging.Local.V1 {
       kind_ = other.kind_;
       roles_ = other.roles_.Clone();
       hasEpochKey_ = other.hasEpochKey_;
+      identityKeyId_ = other.identityKeyId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1722,6 +2240,28 @@ namespace Thalmesh.Messaging.Local.V1 {
       }
     }
 
+    /// <summary>Field number for the "identity_key_id" field.</summary>
+    public const int IdentityKeyIdFieldNumber = 6;
+    private pb::ByteString identityKeyId_ = pb::ByteString.Empty;
+    /**
+     * <summary>
+     *  Key id of the node's identity key, 16 bytes. A delivered message carries
+     *  the key id that signed it in the header Thalmesh-Signer-Key-Id (see
+     *  local_in in subjects.yaml). A node id can be enrolled again with another
+     *  key, so compare key ids, not node ids, where the signer matters. An older
+     *  agent sends neither, and mail it filed can still arrive without the header
+     *  after an update: a missing or empty value on either side matches nothing.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString IdentityKeyId {
+      get { return identityKeyId_; }
+      set {
+        identityKeyId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1742,6 +2282,7 @@ namespace Thalmesh.Messaging.Local.V1 {
       if (Kind != other.Kind) return false;
       if(!roles_.Equals(other.roles_)) return false;
       if (HasEpochKey != other.HasEpochKey) return false;
+      if (IdentityKeyId != other.IdentityKeyId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1754,6 +2295,7 @@ namespace Thalmesh.Messaging.Local.V1 {
       if (Kind != global::Thalmesh.Messaging.Local.V1.RosterNodeKind.Unspecified) hash ^= Kind.GetHashCode();
       hash ^= roles_.GetHashCode();
       if (HasEpochKey != false) hash ^= HasEpochKey.GetHashCode();
+      if (IdentityKeyId.Length != 0) hash ^= IdentityKeyId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1789,6 +2331,10 @@ namespace Thalmesh.Messaging.Local.V1 {
         output.WriteRawTag(40);
         output.WriteBool(HasEpochKey);
       }
+      if (IdentityKeyId.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteBytes(IdentityKeyId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1816,6 +2362,10 @@ namespace Thalmesh.Messaging.Local.V1 {
         output.WriteRawTag(40);
         output.WriteBool(HasEpochKey);
       }
+      if (IdentityKeyId.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteBytes(IdentityKeyId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1838,6 +2388,9 @@ namespace Thalmesh.Messaging.Local.V1 {
       size += roles_.CalculateSize(_repeated_roles_codec);
       if (HasEpochKey != false) {
         size += 1 + 1;
+      }
+      if (IdentityKeyId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(IdentityKeyId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1863,6 +2416,9 @@ namespace Thalmesh.Messaging.Local.V1 {
       roles_.Add(other.roles_);
       if (other.HasEpochKey != false) {
         HasEpochKey = other.HasEpochKey;
+      }
+      if (other.IdentityKeyId.Length != 0) {
+        IdentityKeyId = other.IdentityKeyId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1901,6 +2457,10 @@ namespace Thalmesh.Messaging.Local.V1 {
           }
           case 40: {
             HasEpochKey = input.ReadBool();
+            break;
+          }
+          case 50: {
+            IdentityKeyId = input.ReadBytes();
             break;
           }
         }
@@ -1942,6 +2502,1203 @@ namespace Thalmesh.Messaging.Local.V1 {
             HasEpochKey = input.ReadBool();
             break;
           }
+          case 50: {
+            IdentityKeyId = input.ReadBytes();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /**
+   * <summary>
+   *  Request on local.v1.ctl.lease.get; the reply is a RoleLease. No reply (an
+   *  agent that does not know the call, or is down) counts as UNKNOWN.
+   * </summary>
+   */
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RoleLeaseQuery : pb::IMessage<RoleLeaseQuery>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RoleLeaseQuery> _parser = new pb::MessageParser<RoleLeaseQuery>(() => new RoleLeaseQuery());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RoleLeaseQuery> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[7]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleLeaseQuery() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleLeaseQuery(RoleLeaseQuery other) : this() {
+      scope_ = other.scope_;
+      role_ = other.role_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleLeaseQuery Clone() {
+      return new RoleLeaseQuery(this);
+    }
+
+    /// <summary>Field number for the "scope" field.</summary>
+    public const int ScopeFieldNumber = 1;
+    private string scope_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Scope {
+      get { return scope_; }
+      set {
+        scope_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "role" field.</summary>
+    public const int RoleFieldNumber = 2;
+    private string role_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Role {
+      get { return role_; }
+      set {
+        role_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RoleLeaseQuery);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RoleLeaseQuery other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Scope != other.Scope) return false;
+      if (Role != other.Role) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Scope.Length != 0) hash ^= Scope.GetHashCode();
+      if (Role.Length != 0) hash ^= Role.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Scope.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Scope);
+      }
+      if (Role.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Role);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Scope.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Scope);
+      }
+      if (Role.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Role);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Scope.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Scope);
+      }
+      if (Role.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Role);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RoleLeaseQuery other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Scope.Length != 0) {
+        Scope = other.Scope;
+      }
+      if (other.Role.Length != 0) {
+        Role = other.Role;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Scope = input.ReadString();
+            break;
+          }
+          case 18: {
+            Role = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Scope = input.ReadString();
+            break;
+          }
+          case 18: {
+            Role = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /**
+   * <summary>
+   *  Who holds a role, as this node's agent sees it. For this request the agent
+   *  asks every hub it can reach, verifies the records and takes the lease with
+   *  the highest epoch, whatever its age. While the highest lease it has ever seen
+   *  for the role was renewed within the last 10 minutes, it answers with that one
+   *  even when the hubs now return a lower one or none.
+   * </summary>
+   */
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RoleLease : pb::IMessage<RoleLease>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RoleLease> _parser = new pb::MessageParser<RoleLease>(() => new RoleLease());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RoleLease> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[8]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleLease() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleLease(RoleLease other) : this() {
+      scope_ = other.scope_;
+      role_ = other.role_;
+      state_ = other.state_;
+      holderNode_ = other.holderNode_;
+      epoch_ = other.epoch_;
+      renewedAtUnixMs_ = other.renewedAtUnixMs_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleLease Clone() {
+      return new RoleLease(this);
+    }
+
+    /// <summary>Field number for the "scope" field.</summary>
+    public const int ScopeFieldNumber = 1;
+    private string scope_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Scope {
+      get { return scope_; }
+      set {
+        scope_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "role" field.</summary>
+    public const int RoleFieldNumber = 2;
+    private string role_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Role {
+      get { return role_; }
+      set {
+        role_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "state" field.</summary>
+    public const int StateFieldNumber = 3;
+    private global::Thalmesh.Messaging.Local.V1.RoleLeaseState state_ = global::Thalmesh.Messaging.Local.V1.RoleLeaseState.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Thalmesh.Messaging.Local.V1.RoleLeaseState State {
+      get { return state_; }
+      set {
+        state_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "holder_node" field.</summary>
+    public const int HolderNodeFieldNumber = 4;
+    private string holderNode_ = "";
+    /**
+     * <summary>
+     *  The rest is set for HELD and EXPIRED. For CONTESTED only epoch is set.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string HolderNode {
+      get { return holderNode_; }
+      set {
+        holderNode_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "epoch" field.</summary>
+    public const int EpochFieldNumber = 5;
+    private ulong epoch_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Epoch {
+      get { return epoch_; }
+      set {
+        epoch_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "renewed_at_unix_ms" field.</summary>
+    public const int RenewedAtUnixMsFieldNumber = 6;
+    private long renewedAtUnixMs_;
+    /**
+     * <summary>
+     *  The holder's own time of its last renewal, unix milliseconds.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long RenewedAtUnixMs {
+      get { return renewedAtUnixMs_; }
+      set {
+        renewedAtUnixMs_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RoleLease);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RoleLease other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Scope != other.Scope) return false;
+      if (Role != other.Role) return false;
+      if (State != other.State) return false;
+      if (HolderNode != other.HolderNode) return false;
+      if (Epoch != other.Epoch) return false;
+      if (RenewedAtUnixMs != other.RenewedAtUnixMs) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Scope.Length != 0) hash ^= Scope.GetHashCode();
+      if (Role.Length != 0) hash ^= Role.GetHashCode();
+      if (State != global::Thalmesh.Messaging.Local.V1.RoleLeaseState.Unspecified) hash ^= State.GetHashCode();
+      if (HolderNode.Length != 0) hash ^= HolderNode.GetHashCode();
+      if (Epoch != 0UL) hash ^= Epoch.GetHashCode();
+      if (RenewedAtUnixMs != 0L) hash ^= RenewedAtUnixMs.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Scope.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Scope);
+      }
+      if (Role.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Role);
+      }
+      if (State != global::Thalmesh.Messaging.Local.V1.RoleLeaseState.Unspecified) {
+        output.WriteRawTag(24);
+        output.WriteEnum((int) State);
+      }
+      if (HolderNode.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(HolderNode);
+      }
+      if (Epoch != 0UL) {
+        output.WriteRawTag(40);
+        output.WriteUInt64(Epoch);
+      }
+      if (RenewedAtUnixMs != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(RenewedAtUnixMs);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Scope.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Scope);
+      }
+      if (Role.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Role);
+      }
+      if (State != global::Thalmesh.Messaging.Local.V1.RoleLeaseState.Unspecified) {
+        output.WriteRawTag(24);
+        output.WriteEnum((int) State);
+      }
+      if (HolderNode.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(HolderNode);
+      }
+      if (Epoch != 0UL) {
+        output.WriteRawTag(40);
+        output.WriteUInt64(Epoch);
+      }
+      if (RenewedAtUnixMs != 0L) {
+        output.WriteRawTag(48);
+        output.WriteInt64(RenewedAtUnixMs);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Scope.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Scope);
+      }
+      if (Role.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Role);
+      }
+      if (State != global::Thalmesh.Messaging.Local.V1.RoleLeaseState.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) State);
+      }
+      if (HolderNode.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(HolderNode);
+      }
+      if (Epoch != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Epoch);
+      }
+      if (RenewedAtUnixMs != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(RenewedAtUnixMs);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RoleLease other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Scope.Length != 0) {
+        Scope = other.Scope;
+      }
+      if (other.Role.Length != 0) {
+        Role = other.Role;
+      }
+      if (other.State != global::Thalmesh.Messaging.Local.V1.RoleLeaseState.Unspecified) {
+        State = other.State;
+      }
+      if (other.HolderNode.Length != 0) {
+        HolderNode = other.HolderNode;
+      }
+      if (other.Epoch != 0UL) {
+        Epoch = other.Epoch;
+      }
+      if (other.RenewedAtUnixMs != 0L) {
+        RenewedAtUnixMs = other.RenewedAtUnixMs;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Scope = input.ReadString();
+            break;
+          }
+          case 18: {
+            Role = input.ReadString();
+            break;
+          }
+          case 24: {
+            State = (global::Thalmesh.Messaging.Local.V1.RoleLeaseState) input.ReadEnum();
+            break;
+          }
+          case 34: {
+            HolderNode = input.ReadString();
+            break;
+          }
+          case 40: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+          case 48: {
+            RenewedAtUnixMs = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Scope = input.ReadString();
+            break;
+          }
+          case 18: {
+            Role = input.ReadString();
+            break;
+          }
+          case 24: {
+            State = (global::Thalmesh.Messaging.Local.V1.RoleLeaseState) input.ReadEnum();
+            break;
+          }
+          case 34: {
+            HolderNode = input.ReadString();
+            break;
+          }
+          case 40: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+          case 48: {
+            RenewedAtUnixMs = input.ReadInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /**
+   * <summary>
+   *  Request on local.v1.ctl.role.hold.{scope}.{role}: take the role for this
+   *  node, or renew it. The reply is a RoleHoldResult.
+   * 
+   *  The agent signs and submits a lease only in answer to this request, never by
+   *  itself. So a client keeps a role by asking about once a minute, and one that
+   *  stops asking loses it 10 minutes after its last renewal.
+   * 
+   *  The lease names only the node, so the epoch tells the programs of a node
+   *  apart. Taking a role always raises the epoch, also when this node holds it
+   *  already. A second program, or the same one after a restart that lost its
+   *  state, thereby ends the first one's lease: receivers accept only the newest
+   *  epoch, and the first one's next renewal answers NOT_HELD.
+   * 
+   *  Which local client may ask for which role is decided by the node server's
+   *  permissions alone, so an agent serves this subject only when they grant
+   *  exactly the subjects configured for each client. The reply subject proves
+   *  nothing.
+   * </summary>
+   */
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RoleHold : pb::IMessage<RoleHold>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RoleHold> _parser = new pb::MessageParser<RoleHold>(() => new RoleHold());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RoleHold> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[9]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleHold() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleHold(RoleHold other) : this() {
+      epoch_ = other.epoch_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleHold Clone() {
+      return new RoleHold(this);
+    }
+
+    /// <summary>Field number for the "epoch" field.</summary>
+    public const int EpochFieldNumber = 1;
+    private ulong epoch_;
+    /**
+     * <summary>
+     *  0: take the role. Otherwise renew the lease this client holds at this
+     *  epoch; the agent renews nothing else, and no lease older than 10 minutes.
+     *  So one epoch always means one holder without a break.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Epoch {
+      get { return epoch_; }
+      set {
+        epoch_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RoleHold);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RoleHold other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Epoch != other.Epoch) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Epoch != 0UL) hash ^= Epoch.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Epoch != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(Epoch);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Epoch != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(Epoch);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Epoch != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Epoch);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RoleHold other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Epoch != 0UL) {
+        Epoch = other.Epoch;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /**
+   * <summary>
+   *  The reply to RoleHold.
+   * </summary>
+   */
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RoleHoldResult : pb::IMessage<RoleHoldResult>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RoleHoldResult> _parser = new pb::MessageParser<RoleHoldResult>(() => new RoleHoldResult());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RoleHoldResult> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[10]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleHoldResult() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleHoldResult(RoleHoldResult other) : this() {
+      outcome_ = other.outcome_;
+      epoch_ = other.epoch_;
+      renewedAtUnixMs_ = other.renewedAtUnixMs_;
+      reason_ = other.reason_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RoleHoldResult Clone() {
+      return new RoleHoldResult(this);
+    }
+
+    /// <summary>Field number for the "outcome" field.</summary>
+    public const int OutcomeFieldNumber = 1;
+    private global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome outcome_ = global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome Outcome {
+      get { return outcome_; }
+      set {
+        outcome_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "epoch" field.</summary>
+    public const int EpochFieldNumber = 2;
+    private ulong epoch_;
+    /**
+     * <summary>
+     *  The epoch of the lease and the time of this renewal; set for HELD.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Epoch {
+      get { return epoch_; }
+      set {
+        epoch_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "renewed_at_unix_ms" field.</summary>
+    public const int RenewedAtUnixMsFieldNumber = 3;
+    private long renewedAtUnixMs_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long RenewedAtUnixMs {
+      get { return renewedAtUnixMs_; }
+      set {
+        renewedAtUnixMs_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "reason" field.</summary>
+    public const int ReasonFieldNumber = 4;
+    private string reason_ = "";
+    /**
+     * <summary>
+     *  Text for logs.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Reason {
+      get { return reason_; }
+      set {
+        reason_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RoleHoldResult);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RoleHoldResult other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Outcome != other.Outcome) return false;
+      if (Epoch != other.Epoch) return false;
+      if (RenewedAtUnixMs != other.RenewedAtUnixMs) return false;
+      if (Reason != other.Reason) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Outcome != global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome.Unspecified) hash ^= Outcome.GetHashCode();
+      if (Epoch != 0UL) hash ^= Epoch.GetHashCode();
+      if (RenewedAtUnixMs != 0L) hash ^= RenewedAtUnixMs.GetHashCode();
+      if (Reason.Length != 0) hash ^= Reason.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Outcome != global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome.Unspecified) {
+        output.WriteRawTag(8);
+        output.WriteEnum((int) Outcome);
+      }
+      if (Epoch != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(Epoch);
+      }
+      if (RenewedAtUnixMs != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(RenewedAtUnixMs);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Reason);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Outcome != global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome.Unspecified) {
+        output.WriteRawTag(8);
+        output.WriteEnum((int) Outcome);
+      }
+      if (Epoch != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(Epoch);
+      }
+      if (RenewedAtUnixMs != 0L) {
+        output.WriteRawTag(24);
+        output.WriteInt64(RenewedAtUnixMs);
+      }
+      if (Reason.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Reason);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Outcome != global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Outcome);
+      }
+      if (Epoch != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Epoch);
+      }
+      if (RenewedAtUnixMs != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(RenewedAtUnixMs);
+      }
+      if (Reason.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Reason);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RoleHoldResult other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Outcome != global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome.Unspecified) {
+        Outcome = other.Outcome;
+      }
+      if (other.Epoch != 0UL) {
+        Epoch = other.Epoch;
+      }
+      if (other.RenewedAtUnixMs != 0L) {
+        RenewedAtUnixMs = other.RenewedAtUnixMs;
+      }
+      if (other.Reason.Length != 0) {
+        Reason = other.Reason;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Outcome = (global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome) input.ReadEnum();
+            break;
+          }
+          case 16: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+          case 24: {
+            RenewedAtUnixMs = input.ReadInt64();
+            break;
+          }
+          case 34: {
+            Reason = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Outcome = (global::Thalmesh.Messaging.Local.V1.RoleHoldOutcome) input.ReadEnum();
+            break;
+          }
+          case 16: {
+            Epoch = input.ReadUInt64();
+            break;
+          }
+          case 24: {
+            RenewedAtUnixMs = input.ReadInt64();
+            break;
+          }
+          case 34: {
+            Reason = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -1969,7 +3726,7 @@ namespace Thalmesh.Messaging.Local.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2135,7 +3892,7 @@ namespace Thalmesh.Messaging.Local.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2369,7 +4126,7 @@ namespace Thalmesh.Messaging.Local.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Thalmesh.Messaging.Local.V1.LocalReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

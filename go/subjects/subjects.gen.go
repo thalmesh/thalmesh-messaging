@@ -86,7 +86,7 @@ func LocalOutAll(scope string) (string, error) {
 }
 
 // LocalIn builds "local.v1.in.{scope}.{kind}".
-// The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.
+// The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN. The header Thalmesh-Signer-Key-Id holds the key id of the identity key that signed it, as 32 lower-case hex digits; only the agent can set it. Without the header the signer is unknown, which never matches a key id.
 func LocalIn(scope, kind string) (string, error) {
 	if err := ValidateScope(scope); err != nil {
 		return "", err
@@ -98,7 +98,7 @@ func LocalIn(scope, kind string) (string, error) {
 }
 
 // LocalInAll builds "local.v1.in.{scope}.>".
-// The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN.
+// The node agent hands an unsealed, verified Body to local handlers, which read it through their own durable consumer of LOCAL_IN. The header Thalmesh-Signer-Key-Id holds the key id of the identity key that signed it, as 32 lower-case hex digits; only the agent can set it. Without the header the signer is unknown, which never matches a key id.
 func LocalInAll(scope string) (string, error) {
 	if err := ValidateScope(scope); err != nil {
 		return "", err
@@ -121,6 +121,22 @@ const LocalCtlStatus = "local.v1.ctl.status"
 // LocalCtlLeaseSign is "local.v1.ctl.lease.sign".
 // The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
 const LocalCtlLeaseSign = "local.v1.ctl.lease.sign"
+
+// LocalCtlLeaseGet is "local.v1.ctl.lease.get".
+// Who holds a role now, read from every hub the agent can reach and verified by the agent.
+const LocalCtlLeaseGet = "local.v1.ctl.lease.get"
+
+// LocalCtlRoleHold builds "local.v1.ctl.role.hold.{scope}.{role}".
+// Takes or renews a role for this node. Scope and role are in the subject, so the node server's permissions decide which local client may hold which role; they grant these subjects one by one, never local.v1.ctl.> as a whole. No reply counts as NO_ANSWER.
+func LocalCtlRoleHold(scope, role string) (string, error) {
+	if err := ValidateScope(scope); err != nil {
+		return "", err
+	}
+	if err := ValidateRole(role); err != nil {
+		return "", err
+	}
+	return "local.v1.ctl.role.hold." + scope + "." + role, nil
+}
 
 // LocalEvtDelivery builds "local.v1.evt.delivery.{scope}".
 // Each change of a sent envelope's phase (published, acked, expired, dropped).

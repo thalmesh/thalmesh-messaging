@@ -51,6 +51,12 @@ public class SubjectsTests
             case "local_ctl_status":
                 Assert.Equal(Subjects.LocalCtlStatus, Want(entry));
                 break;
+            case "local_ctl_lease_get":
+                Assert.Equal(Subjects.LocalCtlLeaseGet, Want(entry));
+                break;
+            case "local_ctl_role_hold":
+                Assert.Equal(Want(entry), Subjects.LocalCtlRoleHold(Arg("scope"), Arg("role")));
+                break;
             case "local_evt_delivery":
                 Assert.Equal(Want(entry), Subjects.LocalEvtDelivery(Arg("scope")));
                 break;
