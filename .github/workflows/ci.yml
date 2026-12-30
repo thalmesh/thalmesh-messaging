@@ -1,0 +1,65 @@
+# Runs scripts/ci.sh on GitHub-hosted runners: Linux for the generated code, buf, Go, C# and native AOT, macOS for the
+# Swift tests. The check to require is "gate".
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run; each push to main runs to the end.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  # The tools (scripts/tools.sh) need Go and Swift, which the image brings; go fetches the version go.mod names.
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # buf breaking compares with origin/main.
+          fetch-depth: 0
+      - name: scripts/ci.sh without Swift
+        env:
+          THALMESH_SKIP: swift
+        run: scripts/ci.sh
+
+  # The arm64 macOS runners often never pick up a job.
+  swift:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The image's default Xcode can be older than the Swift version that swift-protobuf needs.
+      - name: newest release Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -v -i -e beta -e candidate -e _rc | sort -V | tail -n 1)"
+          sudo xcode-select --switch "$xcode"
+          swift --version
+      # Fails when Package.resolved does not fit Package.swift, instead of resolving anew.
+      - name: swift test
+        run: swift test --force-resolved-versions
+
+  gate:
+    needs: [linux, swift]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: every job passed
+        env:
+          LINUX: ${{ needs.linux.result }}
+          SWIFT: ${{ needs.swift.result }}
+        run: |
+          echo "linux: $LINUX, swift: $SWIFT"
+          [ "$LINUX" = success ] && [ "$SWIFT" = success ]

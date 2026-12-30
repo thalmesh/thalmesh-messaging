@@ -55,6 +55,10 @@ scripts/ci.sh      # the full check (see the script header for its needs)
 To refresh the golden files of one language, run its tests with
 `THALMESH_WRITE_GOLDEN=1`. Only do that when a case in `CASES.md` changed.
 
+`.github/workflows/ci.yml` runs on GitHub-hosted runners for every pull request
+and every push to `main`: `scripts/ci.sh` without its Swift step on Linux, and
+`swift test` on macOS.
+
 `scripts/ci.sh` compares the protos with `origin/main` (`buf breaking`) and
 fails if that ref does not resolve. Until the first push, run it with
 `THALMESH_SKIP=breaking`.
