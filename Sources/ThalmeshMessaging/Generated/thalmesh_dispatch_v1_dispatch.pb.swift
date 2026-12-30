@@ -839,7 +839,8 @@ public nonisolated struct TMDispatchResultAck: Sendable {
 /// than 30 seconds ahead. The host's current scheduler may cancel any order,
 /// whoever gave it; a former scheduler none. An order that has ended keeps its
 /// result, which the host reports again. A host that takes orders in this format
-/// writes the cancel of a STARTED order durably before it acks it. An unknown
+/// writes the cancel of a STARTED order durably in its ledger before it acks the
+/// message to its own node (not the DeliveryAck, which the node sends). An unknown
 /// order_id is entered as CANCELLED, so that an order arriving after its cancel
 /// does not run. When the order arrives, that entry takes its job_id and attempt
 /// and holds the job from then on (rule H9).
