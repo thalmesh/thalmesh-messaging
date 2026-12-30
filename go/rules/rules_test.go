@@ -22,11 +22,6 @@ type fixture struct {
 		Sent, Expires, Now int64
 		Expired            bool
 	} `json:"expiry"`
-	SeenKey []struct {
-		Node          string `json:"node"`
-		EnvelopeIDHex string `json:"envelope_id_hex"`
-		Want          string `json:"want"`
-	} `json:"seen_key"`
 	SignatureInput []struct {
 		BodyHex string `json:"body_hex"`
 		WantHex string `json:"want_hex"`
@@ -80,15 +75,8 @@ func TestExpiry(t *testing.T) {
 	}
 }
 
-func TestSeenKeyAndSignatureInput(t *testing.T) {
-	f := load(t)
-	for _, c := range f.SeenKey {
-		id, _ := hex.DecodeString(c.EnvelopeIDHex)
-		if got := rules.SeenKey(c.Node, id); got != c.Want {
-			t.Errorf("SeenKey = %q, want %q", got, c.Want)
-		}
-	}
-	for _, c := range f.SignatureInput {
+func TestSignatureInput(t *testing.T) {
+	for _, c := range load(t).SignatureInput {
 		body, _ := hex.DecodeString(c.BodyHex)
 		if got := hex.EncodeToString(rules.SignatureInput(body)); got != c.WantHex {
 			t.Errorf("SignatureInput(%s) = %s, want %s", c.BodyHex, got, c.WantHex)

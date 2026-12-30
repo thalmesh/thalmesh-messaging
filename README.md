@@ -35,7 +35,7 @@ The messages and NATS subjects of thalmesh, with packages for Go, C# and Swift.
 | C# | NuGet `Thalmesh.Messaging` (net10.0, AOT-compatible) | `Thalmesh.Messaging.V1`, `Thalmesh.Messaging.App.V1`, `Thalmesh.Messaging.Dispatch.V1` | `Thalmesh.Messaging.Subjects`, `Kinds` | `Thalmesh.Messaging.Rules` |
 | Swift | SwiftPM `ThalmeshMessaging` (Package.swift at the root) | `TMEnvelope`, `TMBody`, `TMAppAssistantAsk`, … | `TMSubjects`, `TMKinds` | `TMReceiverRules`, `TMLaneTracker` |
 
-The receiver rules that are plain computation (expiry, the dedup key, the
+The receiver rules that are plain computation (expiry, the
 signature input, the ordered-lane tracker) are implemented in all three
 languages and tested against the shared vectors in `testdata/rules.json`.
 

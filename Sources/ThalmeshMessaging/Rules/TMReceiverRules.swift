@@ -35,11 +35,6 @@ public enum TMReceiverRules {
         return !overflow && now > end
     }
 
-    /// The INBOX dedup key: "<node>/<lowercase hex envelope_id>".
-    public static func seenKey(node: String, envelopeID: Data) -> String {
-        node + "/" + envelopeID.map { String(format: "%02x", $0) }.joined()
-    }
-
     /// What the sender signs and the receiver verifies:
     /// "thalmesh.v1.SignedBody" || 0x00 || body.
     public static func signatureInput(_ body: Data) -> Data {

@@ -15,9 +15,6 @@
     { "sent": 1000, "expires": 604801000, "now": 604921001, "expired": true },
     { "sent": 1000, "expires": 604801001, "now": 604921001, "expired": true }
   ],
-  "seen_key": [
-    { "node": "node-a", "envelope_id_hex": "101112131415161718191a1b1c1d1e1f", "want": "node-a/101112131415161718191a1b1c1d1e1f" }
-  ],
   "signature_input": [
     { "body_hex": "0a0b", "want_hex": "7468616c6d6573682e76312e5369676e6564426f6479000a0b" },
     { "body_hex": "", "want_hex": "7468616c6d6573682e76312e5369676e6564426f647900" }

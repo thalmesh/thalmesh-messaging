@@ -36,16 +36,6 @@ public class RulesTests
     }
 
     [Fact]
-    public void Seen_key_matches_vectors()
-    {
-        foreach (var e in Vectors.RootElement.GetProperty("seen_key").EnumerateArray())
-        {
-            var id = Convert.FromHexString(e.GetProperty("envelope_id_hex").GetString()!);
-            Assert.Equal(e.GetProperty("want").GetString(), ReceiverRules.SeenKey(e.GetProperty("node").GetString()!, id));
-        }
-    }
-
-    [Fact]
     public void Signature_input_matches_vectors()
     {
         foreach (var e in Vectors.RootElement.GetProperty("signature_input").EnumerateArray())

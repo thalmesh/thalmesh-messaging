@@ -40,9 +40,6 @@ public static class ReceiverRules
         return deadline <= long.MaxValue - SkewMs && now > deadline + SkewMs;
     }
 
-    /// <summary>The INBOX dedup key: "node/lowercase hex envelope_id".</summary>
-    public static string SeenKey(string node, ReadOnlySpan<byte> envelopeId) => node + "/" + Convert.ToHexStringLower(envelopeId);
-
     /// <summary>What the sender signs and the receiver verifies: "thalmesh.v1.SignedBody" 0x00 body.</summary>
     public static byte[] SignatureInput(ReadOnlySpan<byte> body)
     {
