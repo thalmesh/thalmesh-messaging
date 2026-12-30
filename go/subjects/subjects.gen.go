@@ -119,7 +119,7 @@ const LocalCtlRosterGet = "local.v1.ctl.roster.get"
 const LocalCtlStatus = "local.v1.ctl.status"
 
 // LocalCtlLeaseSign is "local.v1.ctl.lease.sign".
-// The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
+// The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope, its own node id as holder and the role hub, if its NodeRecord allows that role, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
 const LocalCtlLeaseSign = "local.v1.ctl.lease.sign"
 
 // LocalCtlLeaseGet is "local.v1.ctl.lease.get".
@@ -233,7 +233,7 @@ const BucketRoster = "ROSTER"
 // BucketLease is the kv LEASE (every hub of the scope, hub-only account <scope>-hub; history 8 per key; rollup headers and purges refused; written only by the hub service).
 const BucketLease = "LEASE"
 
-// StreamLocalIn is the stream LOCAL_IN (the node's own server, LOCAL account; limits, file storage, max age 7 days, Nats-Msg-Id "<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window).
+// StreamLocalIn is the stream LOCAL_IN (the node's own server, LOCAL account; limits, file storage, max age 7 days, Nats-Msg-Id "<scope>.<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window).
 const StreamLocalIn = "LOCAL_IN"
 
 // LocalInSubjects lists the subjects the LOCAL_IN stream captures.

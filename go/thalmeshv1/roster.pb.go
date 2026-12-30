@@ -837,8 +837,9 @@ func (x *LeaseRecord) GetRenewedAtUnixMs() int64 {
 // Which scheduler a host follows, signed by a valid admin. A host follows
 // orders only from the holder of the named role, and only while the roster it
 // evaluated holds this claim (thalmesh.dispatch.v1). The highest epoch among
-// the records of valid admins wins; two different claims for one host at that
-// epoch conflict, and the host follows no scheduler until a higher one. DRAFT.
+// the records of valid admins wins. Claims for one host at that epoch that name
+// different roles conflict, and the host follows no scheduler until a higher
+// one; claims that name the same role do not conflict. DRAFT.
 type SchedulerClaim struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Scope      string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`

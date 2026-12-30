@@ -64,7 +64,7 @@ subjects:
     direction: hub service -> its host's node agent (request/reply)
     payload: thalmesh.v1.LeaseRecord -> thalmesh.v1.SignedRecord
     retention: none
-    doc: The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
+    doc: The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope, its own node id as holder and the role hub, if its NodeRecord allows that role, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
   - name: local_ctl_lease_get
     pattern: "local.v1.ctl.lease.get"
     account: LOCAL
@@ -157,7 +157,7 @@ storage:
     type: stream
     where: the node's own server, LOCAL account
     subjects: ["local.v1.in.>"]
-    retention: limits, file storage, max age 7 days, Nats-Msg-Id "<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window
+    retention: limits, file storage, max age 7 days, Nats-Msg-Id "<scope>.<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window
   - name: OUTBOX
     type: kv
     where: the node's own server, AGENT account (the agent is its only user; no exports, imports or leaf); rollup headers off

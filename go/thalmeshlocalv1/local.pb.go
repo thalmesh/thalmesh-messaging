@@ -602,9 +602,12 @@ type RosterView struct {
 	// The scheduler claims of the evaluated roster, at most one per host. A host
 	// without a claim is not listed. Read them only when claims_known is true.
 	Claims []*HostClaim `protobuf:"bytes,4,rep,name=claims,proto3" json:"claims,omitempty"`
-	// The agent evaluates claims and has this scope's roster. False (an older
-	// agent, an unknown scope): nobody can say whom a host follows, which is not
-	// the same as a host without a claim.
+	// The agent evaluates claims and has read this scope's whole roster from a
+	// hub since it started. False: nobody can say whom a host follows, which is
+	// not the same as a host without a claim. So it is with an older agent, an
+	// unknown scope, before the first whole fetch after a start, and while the
+	// agent could not store a valid record. True means known, not current: it
+	// stays true while no hub can be reached.
 	ClaimsKnown   bool `protobuf:"varint,5,opt,name=claims_known,json=claimsKnown,proto3" json:"claims_known,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -683,8 +686,8 @@ type HostClaim struct {
 	// Empty: the host follows no scheduler, by the claim or by a conflict.
 	SchedulerRole string `protobuf:"bytes,2,opt,name=scheduler_role,json=schedulerRole,proto3" json:"scheduler_role,omitempty"`
 	Epoch         uint64 `protobuf:"varint,3,opt,name=epoch,proto3" json:"epoch,omitempty"`
-	// Valid admins signed different claims for this host at this epoch, the
-	// highest one. The host follows no scheduler until a higher epoch.
+	// Claims of valid admins name different roles for this host at this epoch,
+	// the highest one. The host follows no scheduler until a higher epoch.
 	Conflict      bool `protobuf:"varint,4,opt,name=conflict,proto3" json:"conflict,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

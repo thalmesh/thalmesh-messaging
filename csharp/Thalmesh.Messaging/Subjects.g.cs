@@ -110,7 +110,7 @@ public static partial class Subjects
     /// <summary>The subject <c>local.v1.ctl.status</c>. The agent's status per scope.</summary>
     public const string LocalCtlStatus = "local.v1.ctl.status";
 
-    /// <summary>The subject <c>local.v1.ctl.lease.sign</c>. The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.</summary>
+    /// <summary>The subject <c>local.v1.ctl.lease.sign</c>. The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope, its own node id as holder and the role hub, if its NodeRecord allows that role, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.</summary>
     public const string LocalCtlLeaseSign = "local.v1.ctl.lease.sign";
 
     /// <summary>The subject <c>local.v1.ctl.lease.get</c>. Who holds a role now, read from every hub the agent can reach and verified by the agent.</summary>
@@ -198,7 +198,7 @@ public static partial class Subjects
     /// <summary>The kv LEASE (every hub of the scope, hub-only account &lt;scope&gt;-hub; history 8 per key; rollup headers and purges refused; written only by the hub service).</summary>
     public const string BucketLease = "LEASE";
 
-    /// <summary>The stream LOCAL_IN (the node&#39;s own server, LOCAL account; limits, file storage, max age 7 days, Nats-Msg-Id &#34;&lt;sender node&gt;.&lt;hex(envelope_id)&gt;&#34; with a 10-minute duplicate window).</summary>
+    /// <summary>The stream LOCAL_IN (the node&#39;s own server, LOCAL account; limits, file storage, max age 7 days, Nats-Msg-Id &#34;&lt;scope&gt;.&lt;sender node&gt;.&lt;hex(envelope_id)&gt;&#34; with a 10-minute duplicate window).</summary>
     public const string StreamLocalIn = "LOCAL_IN";
 
     /// <summary>The subjects the LOCAL_IN stream captures.</summary>
