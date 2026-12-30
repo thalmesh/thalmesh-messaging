@@ -78,16 +78,24 @@
 //       no longer names the giver at the order's claim_epoch, the sending
 //       node's key is no longer valid, or the host's own condition for the
 //       action does not hold (e.g. locked, idle). No order overrides a
-//       condition of the host. While nobody can say who holds the role, a
-//       waiting order does not start: it goes on waiting, until its deadline at
-//       the latest (rule H5).
+//       condition of the host.
+//       A host that takes orders in this format also asks again who holds the
+//       giver role: it reads the role's lease from the hubs it can reach, as in
+//       rule S1, and the holder's key from its roster. It refuses the order when
+//       another node holds the role by then, or the same node with another key
+//       than the one that signed the order. A newer lease_epoch of the same node
+//       and key is no reason to refuse. If nothing speaks against the order but
+//       nobody can say who holds the role (no hub answers, no lease that is in
+//       force, or two holders), it does not start; it waits, and ends at its
+//       deadline (rule H5) as REFUSED.
 //   H7. Write STARTED durably, then act; if the write fails, do not act. After
 //       a restart, an order that is STARTED without a final state is never
-//       acted on again: it ends as FINISHED if the host can prove how it
-//       ended (with work_not_begun, if the host always notes the begin durably
-//       and the note is missing); in that last case as CANCELLED, if a cancel
-//       is on disk; else as LOST. For an action that takes the host down, LOST
-//       is the normal course.
+//       acted on again: it ends as LOST, unless the host can prove how it
+//       ended: then as FINISHED. If the host always writes durably, before the
+//       work can begin, that it is about to, and that note is missing, the work
+//       never began: it ends as CANCELLED if a cancel for it is on disk, else as
+//       FINISHED with work_not_begun. For an action that takes the host down,
+//       LOST is the normal course.
 //   H8. Every started order has a time limit, the host's own if the order sets
 //       none, so none stays open for ever.
 //   H9. An order claims its job in the same durable write that accepts it. The
@@ -410,7 +418,8 @@ const (
 	RefusalReason_REFUSAL_REASON_CONDITION RefusalReason = 5
 	// No room, and the host lets no more orders wait.
 	RefusalReason_REFUSAL_REASON_BUSY RefusalReason = 6
-	// The claim changed, or the sender was revoked, before it started.
+	// The claim changed, the sender was revoked, or another node or key took the
+	// role, before it started.
 	RefusalReason_REFUSAL_REASON_CLAIM RefusalReason = 7
 	// Another order holds the job on this host (rule H9). It says nothing against
 	// the host, and it does not mean that the job did not run.
@@ -1716,10 +1725,11 @@ func (x *ResultAck) GetLeaseEpoch() uint64 {
 // or issued_at is 0, whose not_after has passed, or whose issued_at is more
 // than 30 seconds ahead. The host's current scheduler may cancel any order,
 // whoever gave it; a former scheduler none. An order that has ended keeps its
-// result, which the host reports again. An unknown order_id is entered as
-// CANCELLED, so that an order arriving after its cancel does not run. When the
-// order arrives, that entry takes its job_id and attempt and holds the job from
-// then on (rule H9).
+// result, which the host reports again. A host that takes orders in this format
+// writes the cancel of a STARTED order durably before it acks it. An unknown
+// order_id is entered as CANCELLED, so that an order arriving after its cancel
+// does not run. When the order arrives, that entry takes its job_id and attempt
+// and holds the job from then on (rule H9).
 type Cancel struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`

@@ -162,7 +162,8 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
   /// No room, and the host lets no more orders wait.
   case busy // = 6
 
-  /// The claim changed, or the sender was revoked, before it started.
+  /// The claim changed, the sender was revoked, or another node or key took the
+  /// role, before it started.
   case claim // = 7
 
   /// Another order holds the job on this host (rule H9). It says nothing against
@@ -837,10 +838,11 @@ public nonisolated struct TMDispatchResultAck: Sendable {
 /// or issued_at is 0, whose not_after has passed, or whose issued_at is more
 /// than 30 seconds ahead. The host's current scheduler may cancel any order,
 /// whoever gave it; a former scheduler none. An order that has ended keeps its
-/// result, which the host reports again. An unknown order_id is entered as
-/// CANCELLED, so that an order arriving after its cancel does not run. When the
-/// order arrives, that entry takes its job_id and attempt and holds the job from
-/// then on (rule H9).
+/// result, which the host reports again. A host that takes orders in this format
+/// writes the cancel of a STARTED order durably before it acks it. An unknown
+/// order_id is entered as CANCELLED, so that an order arriving after its cancel
+/// does not run. When the order arrives, that entry takes its job_id and attempt
+/// and holds the job from then on (rule H9).
 public nonisolated struct TMDispatchCancel: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
