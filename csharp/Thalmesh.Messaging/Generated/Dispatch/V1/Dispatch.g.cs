@@ -246,7 +246,8 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     [pbr::OriginalName("REFUSAL_REASON_BUSY")] Busy = 6,
     /**
      * <summary>
-     *  The claim changed, or the sender was revoked, before it started.
+     *  The claim changed, the sender was revoked, or another node or key took the
+     *  role, before it started.
      * </summary>
      */
     [pbr::OriginalName("REFUSAL_REASON_CLAIM")] Claim = 7,
@@ -1169,6 +1170,12 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     /// <summary>Field number for the "free" field.</summary>
     public const int FreeFieldNumber = 3;
     private uint free_;
+    /**
+     * <summary>
+     *  Slots that a new order could take now. Those that the waiting orders will
+     *  need are not among them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public uint Free {
@@ -5533,10 +5540,12 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
    *  or issued_at is 0, whose not_after has passed, or whose issued_at is more
    *  than 30 seconds ahead. The host's current scheduler may cancel any order,
    *  whoever gave it; a former scheduler none. An order that has ended keeps its
-   *  result, which the host reports again. An unknown order_id is entered as
-   *  CANCELLED, so that an order arriving after its cancel does not run. When the
-   *  order arrives, that entry takes its job_id and attempt and holds the job from
-   *  then on (rule H9).
+   *  result, which the host reports again. A host that takes orders in this format
+   *  writes the cancel of a STARTED order durably in its ledger before it acks the
+   *  message to its own node (not the DeliveryAck, which the node sends). An unknown
+   *  order_id is entered as CANCELLED, so that an order arriving after its cancel
+   *  does not run. When the order arrives, that entry takes its job_id and attempt
+   *  and holds the job from then on (rule H9).
    * </summary>
    */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
