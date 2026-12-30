@@ -12,7 +12,7 @@ const (
 	Skew int64 = 2 * 60 * 1000
 	// DefaultLifetime applies when Body.expires_at_unix_ms is 0.
 	DefaultLifetime int64 = 7 * 24 * 60 * 60 * 1000
-	// SeenWindow is how long (node, envelope_id) and lane floors are kept:
+	// SeenWindow is how long (scope, node, envelope_id) and lane floors are kept:
 	// the 8-day epoch-key life plus a day.
 	SeenWindow int64 = 9 * 24 * 60 * 60 * 1000
 	// GapWait is the longest an ordered lane waits for a missing seq.

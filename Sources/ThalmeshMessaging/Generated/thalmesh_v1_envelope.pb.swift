@@ -187,7 +187,7 @@ public nonisolated enum TMSizeBucket: SwiftProtobuf.Enum, Swift.CaseIterable {
 ///     rejected), or that cap when it is 0. Drop when now > deadline + skew.
 ///     The cap keeps every deadline inside the 9-day seen window, so an
 ///     envelope whose seen entry has aged out is always expired.
-///  8. Dedup on (Body.node, envelope_id) in the INBOX seen window of 9 days
+///  8. Dedup on (scope, Body.node, envelope_id) in the INBOX seen window of 9 days
 ///     (longest epoch-key life of 8 days + 1 day, so every envelope that still
 ///     opens is still remembered). A duplicate is not filed again but is
 ///     re-acked, so a sender whose ack was lost stops resending.
@@ -249,7 +249,8 @@ public nonisolated struct TMRoutingHeader: Sendable {
   public var scope: String = String()
 
   /// 16 bytes from a CSPRNG, fixed at first send and kept across resends.
-  /// JetStream Nats-Msg-Id on the hubs; with Body.node the receiver's dedup key.
+  /// JetStream Nats-Msg-Id on the hubs; with the scope and Body.node the
+  /// receiver's dedup key.
   public var envelopeID: Data = Data()
 
   /// Padded plaintext size class, so intermediaries learn little from sizes.
