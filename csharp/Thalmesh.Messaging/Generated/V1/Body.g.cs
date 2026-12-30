@@ -232,7 +232,7 @@ namespace Thalmesh.Messaging.V1 {
     private string lane_ = "";
     /**
      * <summary>
-     *  Order is kept per (node, lane) only.
+     *  Order is kept per (scope, node, lane) only.
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -249,7 +249,7 @@ namespace Thalmesh.Messaging.V1 {
     private ulong seq_;
     /**
      * <summary>
-     *  Ordered lanes: gapless per (node, lane), from 1. Never restarts: not at a
+     *  Ordered lanes: gapless per (scope, node, lane), from 1. Never restarts: not at a
      *  key epoch, not on restart (the node keeps it in its OUTBOX state).
      *  Unordered lanes: 0.
      * </summary>

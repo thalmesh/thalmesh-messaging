@@ -156,13 +156,13 @@ public nonisolated struct TMBody: @unchecked Sendable {
     set {_uniqueStorage()._node = newValue}
   }
 
-  /// Order is kept per (node, lane) only.
+  /// Order is kept per (scope, node, lane) only.
   public var lane: String {
     get {_storage._lane}
     set {_uniqueStorage()._lane = newValue}
   }
 
-  /// Ordered lanes: gapless per (node, lane), from 1. Never restarts: not at a
+  /// Ordered lanes: gapless per (scope, node, lane), from 1. Never restarts: not at a
   /// key epoch, not on restart (the node keeps it in its OUTBOX state).
   /// Unordered lanes: 0.
   public var seq: UInt64 {

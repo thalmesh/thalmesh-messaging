@@ -23,9 +23,9 @@ message Body {
   Destination destination = 3;
   // Sending node's name. Checked against the roster entry of the signer.
   string node = 4;
-  // Order is kept per (node, lane) only.
+  // Order is kept per (scope, node, lane) only.
   string lane = 5;
-  // Ordered lanes: gapless per (node, lane), from 1. Never restarts: not at a
+  // Ordered lanes: gapless per (scope, node, lane), from 1. Never restarts: not at a
   // key epoch, not on restart (the node keeps it in its OUTBOX state).
   // Unordered lanes: 0.
   uint64 seq = 6;

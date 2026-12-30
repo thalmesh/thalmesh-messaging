@@ -219,8 +219,8 @@ func (SizeBucket) EnumDescriptor() ([]byte, []int) {
 //     opens is still remembered). A duplicate is not filed again but is
 //     re-acked, so a sender whose ack was lost stops resending.
 //  9. Ordered lanes (Body.unordered false): drop any seq at or below the
-//     lane's floor, the highest seq delivered or skipped for (node, lane);
-//     the floor is kept as long as the seen window. Deliver in seq order. A
+//     lane's floor, the highest seq delivered or skipped for
+//     (scope, node, lane); the floor is kept as long as the seen window. Deliver in seq order. A
 //     gap is waited for at most 60 s from the arrival of the first envelope
 //     behind it, and never past the expiry of an envelope waiting behind it;
 //     then the missing seqs are skipped, recorded, and the floor moves past

@@ -1,4 +1,4 @@
-/// Orders the envelopes of one ordered (node, lane). `floor` is the highest
+/// Orders the envelopes of one ordered (scope, node, lane). `floor` is the highest
 /// seq delivered or skipped; persist it with the seen window and pass it back
 /// to `init(floor:)` after a restart.
 public struct TMLaneTracker {
