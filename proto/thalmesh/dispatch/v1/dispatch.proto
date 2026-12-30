@@ -143,11 +143,15 @@ syntax = "proto3";
 //       the state of the order it names counts, as if it were the scheduler's
 //       own. The refusal alone is never a reason to raise the attempt, and the
 //       number of a refused order is used again: the next attempt is one above
-//       the highest that a host took, as far as the scheduler knows. While the
-//       order it names is not final, or is LOST or never began but something of
-//       it still runs, the scheduler may ask the same host again with a new
-//       order, at most every 5 minutes. It has to when another role gave that
-//       order, because the result goes only to that role.
+//       the highest whose order did not end as REFUSED, as far as the scheduler
+//       knows. While the order it names is not final, or is LOST or never began
+//       but something of it still runs, the scheduler may ask the same host
+//       again with a new order under the same attempt as the refused one, at
+//       most every 5 minutes. It has to when another role gave the order that
+//       was named, because the result goes only to that role. Such a question
+//       changes nothing by itself: when it counts as never run, or is LOST, the
+//       last known state of the order that was named still counts, and the
+//       scheduler asks again.
 //   P7. Raise the attempt, by 1, only in one of two cases.
 //       The last one ended as FINISHED with work_not_begun: this needs no
 //       permission, also for a job that must not run twice.
@@ -168,15 +172,21 @@ syntax = "proto3";
 //       A job with a derived job_id counts as submitted when the event outside
 //       the mesh happened, not when this scheduler heard of it.
 //   P9. A scheduler that has just taken the role places nothing for 90
-//       seconds, and goes on waiting while the newest heartbeat of a host
-//       reports more_unconfirmed. A job that a heartbeat lists, open or
+//       seconds, and goes on waiting while a host whose newest heartbeat was
+//       sent at most 90 seconds ago reports more_unconfirmed in it. It confirms
+//       results during the wait. A job that a heartbeat lists, open or
 //       unconfirmed, is taken over with its order: from then on it counts as if
 //       this scheduler had placed it, and rules P6 and P7 apply to its end. When
-//       several are listed for one job, the highest attempt counts. Rule P4
-//       does not fit an order that was taken over: it stays open while
-//       heartbeats list it. It is LOST, never "never run", when no final state
-//       came and a later heartbeat with more_unconfirmed false does not list it,
-//       or the ledger_id changed.
+//       several are listed for one job, then or later, or this scheduler has
+//       placed it too, the highest attempt counts. Among orders with the same
+//       attempt, one that has not ended counts first, then one that ended other
+//       than as REFUSED or with work_not_begun, then one with work_not_begun,
+//       and a REFUSED one last.
+//       Rule P4 does not fit an order that was taken over: it stays open while
+//       heartbeats list it. When no final state came, it is LOST, never "never
+//       run", as soon as a later heartbeat with more_unconfirmed false does not
+//       list it, the ledger_id changed, or 7 days have passed since a heartbeat
+//       last listed it.
 //       A scheduler that comes back after its own restart has not just taken
 //       the role when it still holds it under the same lease_epoch and has its
 //       own durable record. In that it wrote every order before it sent it,
@@ -219,8 +229,9 @@ syntax = "proto3";
 //       - when a new holder gets it after the old one confirmed the result;
 //       - when a new holder does not hear in its wait from the host that has
 //         the job, or has its newest attempt, because that host is down, cut off
-//         or follows another role by now. This holds also for a job that nobody
-//         allowed to run again.
+//         or follows another role by now, or went silent before it had listed
+//         all its results. This holds also for a job that nobody allowed to run
+//         again.
 //     It can run twice on one host that lost its ledger, because the claims
 //     went with it. Work that must never run twice needs a guard of its own
 //     where it takes effect.
