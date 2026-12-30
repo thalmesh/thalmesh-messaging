@@ -1169,6 +1169,12 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     /// <summary>Field number for the "free" field.</summary>
     public const int FreeFieldNumber = 3;
     private uint free_;
+    /**
+     * <summary>
+     *  Slots that a new order could take now. Those that the waiting orders will
+     *  need are not among them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public uint Free {

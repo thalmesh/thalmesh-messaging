@@ -78,12 +78,16 @@
 //       no longer names the giver at the order's claim_epoch, the sending
 //       node's key is no longer valid, or the host's own condition for the
 //       action does not hold (e.g. locked, idle). No order overrides a
-//       condition of the host.
+//       condition of the host. While nobody can say who holds the role, a
+//       waiting order does not start: it goes on waiting, until its deadline at
+//       the latest (rule H5).
 //   H7. Write STARTED durably, then act; if the write fails, do not act. After
 //       a restart, an order that is STARTED without a final state is never
 //       acted on again: it ends as FINISHED if the host can prove how it
-//       ended, else as LOST. For an action that takes the host down that is
-//       the normal course.
+//       ended (with work_not_begun, if the host always notes the begin durably
+//       and the note is missing); in that last case as CANCELLED, if a cancel
+//       is on disk; else as LOST. For an action that takes the host down, LOST
+//       is the normal course.
 //   H8. Every started order has a time limit, the host's own if the order sets
 //       none, so none stays open for ever.
 //   H9. An order claims its job in the same durable write that accepts it. The
@@ -717,8 +721,10 @@ func (x *Heartbeat) GetSentAtUnixMs() int64 {
 type SlotCapacity struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Host-declared class, e.g. "linux-x64".
-	Class         string `protobuf:"bytes,1,opt,name=class,proto3" json:"class,omitempty"`
-	Slots         uint32 `protobuf:"varint,2,opt,name=slots,proto3" json:"slots,omitempty"`
+	Class string `protobuf:"bytes,1,opt,name=class,proto3" json:"class,omitempty"`
+	Slots uint32 `protobuf:"varint,2,opt,name=slots,proto3" json:"slots,omitempty"`
+	// Slots that a new order could take now. Those that the waiting orders will
+	// need are not among them.
 	Free          uint32 `protobuf:"varint,3,opt,name=free,proto3" json:"free,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

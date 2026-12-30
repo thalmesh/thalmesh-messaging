@@ -392,6 +392,8 @@ public nonisolated struct TMDispatchSlotCapacity: Sendable {
 
   public var slots: UInt32 = 0
 
+  /// Slots that a new order could take now. Those that the waiting orders will
+  /// need are not among them.
   public var free: UInt32 = 0
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
