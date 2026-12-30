@@ -343,15 +343,18 @@ public nonisolated struct TMRevocationRecord: Sendable {
   /// The revoked identity or admin key.
   public var keyID: Data = Data()
 
-  /// The node the key belonged to; empty for an admin key.
+  /// The node the key belonged to, by the signer's word; empty for an admin
+  /// key.
   public var nodeID: String = String()
 
   public var reason: TMRevocationReason = .unspecified
 
   public var revokedAtUnixMs: Int64 = 0
 
-  /// Copied from the revoked NodeRecord, so the hubs can drop the NATS user,
-  /// its mailbox consumer and its mail after the NodeRecord is gone.
+  /// The node's NATS user and mailbox, by the signer's word. No reader compares
+  /// them (or node_id) with a NodeRecord, so they are for display and for
+  /// refusing a new device that asks for the same ones. Hubs drop users and mail
+  /// by the revoked key, never because of these fields.
   public var natsUser: String = String()
 
   public var mailbox: String = String()

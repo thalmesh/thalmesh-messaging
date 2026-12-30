@@ -665,12 +665,15 @@ type RevocationRecord struct {
 	Scope string                 `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	// The revoked identity or admin key.
 	KeyId []byte `protobuf:"bytes,2,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
-	// The node the key belonged to; empty for an admin key.
+	// The node the key belonged to, by the signer's word; empty for an admin
+	// key.
 	NodeId          string           `protobuf:"bytes,3,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
 	Reason          RevocationReason `protobuf:"varint,4,opt,name=reason,proto3,enum=thalmesh.v1.RevocationReason" json:"reason,omitempty"`
 	RevokedAtUnixMs int64            `protobuf:"varint,5,opt,name=revoked_at_unix_ms,json=revokedAtUnixMs,proto3" json:"revoked_at_unix_ms,omitempty"`
-	// Copied from the revoked NodeRecord, so the hubs can drop the NATS user,
-	// its mailbox consumer and its mail after the NodeRecord is gone.
+	// The node's NATS user and mailbox, by the signer's word. No reader compares
+	// them (or node_id) with a NodeRecord, so they are for display and for
+	// refusing a new device that asks for the same ones. Hubs drop users and mail
+	// by the revoked key, never because of these fields.
 	NatsUser      string `protobuf:"bytes,6,opt,name=nats_user,json=natsUser,proto3" json:"nats_user,omitempty"`
 	Mailbox       string `protobuf:"bytes,7,opt,name=mailbox,proto3" json:"mailbox,omitempty"`
 	unknownFields protoimpl.UnknownFields
