@@ -46,8 +46,9 @@ jobs:
           xcode="$(ls -d /Applications/Xcode_*.app | grep -v -i -e beta -e candidate -e _rc | sort -V | tail -n 1)"
           sudo xcode-select --switch "$xcode"
           swift --version
+      # Fails when Package.resolved does not fit Package.swift, instead of resolving anew.
       - name: swift test
-        run: swift test
+        run: swift test --force-resolved-versions
 
   gate:
     needs: [linux, swift]

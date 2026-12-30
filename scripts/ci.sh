@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The whole check, for a self-hosted runner or a local run:
+# The whole check, for CI (.github/workflows/ci.yml) or a local run:
 #   tools -> generated code up to date -> buf lint + breaking -> Go, C#, Swift tests
 #   -> C# native AOT smoke.
 # Needs: go 1.26, swift 6, git, curl, unzip, tar, shasum. The .NET SDK is
