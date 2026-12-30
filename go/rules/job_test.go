@@ -36,7 +36,7 @@ func TestDerivedJobIDMatchesVectors(t *testing.T) {
 }
 
 func TestDerivedJobIDRefusesBadInput(t *testing.T) {
-	for _, c := range [][2]string{{"", "k"}, {"a\x00b", "k"}, {"private", ""}} {
+	for _, c := range [][2]string{{"", "k"}, {"a\x00b", "k"}, {"private", ""}, {"private", "\xff"}} {
 		if got, err := rules.DerivedJobID(c[0], c[1]); err == nil {
 			t.Errorf("DerivedJobID(%q, %q) = %q, want an error", c[0], c[1], got)
 		}

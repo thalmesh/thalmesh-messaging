@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"unicode/utf8"
 
 	"github.com/thalmesh/thalmesh-messaging/go/subjects"
 )
@@ -20,8 +21,8 @@ func DerivedJobID(scope, key string) (string, error) {
 	if err := subjects.ValidateScope(scope); err != nil {
 		return "", err
 	}
-	if key == "" {
-		return "", errors.New("derived job id: empty key")
+	if key == "" || !utf8.ValidString(key) {
+		return "", errors.New("derived job id: the key is empty or not UTF-8")
 	}
 	sum := sha256.Sum256([]byte(jobContext + scope + "\x00" + key))
 	return hex.EncodeToString(sum[:16]), nil

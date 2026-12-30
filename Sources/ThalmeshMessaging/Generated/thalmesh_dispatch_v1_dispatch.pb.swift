@@ -578,7 +578,7 @@ public nonisolated struct TMDispatchOrder: @unchecked Sendable {
     set {_uniqueStorage()._jobID = newValue}
   }
 
-  /// Which attempt at the job this is, from 1. The host takes each at most once,
+  /// Which attempt at the job this is, from 1. The host acts on each at most once,
   /// and a higher one only after LOST or work_not_begun (rules H9 and P7).
   public var attempt: UInt32 {
     get {_storage._attempt}
@@ -690,7 +690,7 @@ public nonisolated struct TMDispatchOrderResult: @unchecked Sendable {
     set {_uniqueStorage()._detail = newValue}
   }
 
-  /// The rest is set for FINISHED, as far as the host knows it.
+  /// Fields 5 to 10 and 12 are set for FINISHED, as far as the host knows them.
   public var exitCode: Int32 {
     get {_storage._exitCode}
     set {_uniqueStorage()._exitCode = newValue}
@@ -739,7 +739,7 @@ public nonisolated struct TMDispatchOrderResult: @unchecked Sendable {
     set {_uniqueStorage()._limitExceeded = newValue}
   }
 
-  /// Order.job_id and attempt.
+  /// Order.job_id and attempt, set in every state in which the host has them.
   public var jobID: String {
     get {_storage._jobID}
     set {_uniqueStorage()._jobID = newValue}
@@ -764,7 +764,10 @@ public nonisolated struct TMDispatchOrderResult: @unchecked Sendable {
   /// the order, but the job's own work never began and never will: the image
   /// could not be pulled, the VM did not start, a runner ended without having
   /// been given a job. exit_code then says nothing. The host sets it only when it
-  /// knows this for certain; false means that the work began or may have.
+  /// knows this for certain; false means that the work began or may have. After a
+  /// restart it knows it only when it writes durably, before the work can begin,
+  /// that it is about to, and that mark is missing. That nothing is found running
+  /// proves nothing.
   public var workNotBegun: Bool {
     get {_storage._workNotBegun}
     set {_uniqueStorage()._workNotBegun = newValue}
@@ -793,8 +796,13 @@ public nonisolated struct TMDispatchJobHolder: Sendable {
   /// Its state when the other order was refused.
   public var state: TMDispatchOrderState = .unspecified
 
-  /// OrderResult.work_not_begun of that order.
+  /// The fields of the same name in that order's OrderResult, so that a scheduler
+  /// to which the result never went learns how the job ended.
   public var workNotBegun: Bool = false
+
+  public var exitCode: Int32 = 0
+
+  public var limitExceeded: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -828,7 +836,9 @@ public nonisolated struct TMDispatchResultAck: Sendable {
 /// than 30 seconds ahead. The host's current scheduler may cancel any order,
 /// whoever gave it; a former scheduler none. An order that has ended keeps its
 /// result, which the host reports again. An unknown order_id is entered as
-/// CANCELLED, so that an order arriving after its cancel does not run.
+/// CANCELLED, so that an order arriving after its cancel does not run. When the
+/// order arrives, that entry takes its job_id and attempt and holds the job from
+/// then on (rule H9).
 public nonisolated struct TMDispatchCancel: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -1764,7 +1774,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
 
 nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".JobHolder"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}attempt\0\u{1}state\0\u{3}work_not_begun\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}attempt\0\u{1}state\0\u{3}work_not_begun\0\u{3}exit_code\0\u{3}limit_exceeded\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1777,6 +1787,8 @@ nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf.
       case 3: try { try decoder.decodeSingularUInt32Field(value: &self.attempt) }()
       case 4: try { try decoder.decodeSingularEnumField(value: &self.state) }()
       case 5: try { try decoder.decodeSingularBoolField(value: &self.workNotBegun) }()
+      case 6: try { try decoder.decodeSingularInt32Field(value: &self.exitCode) }()
+      case 7: try { try decoder.decodeSingularBoolField(value: &self.limitExceeded) }()
       default: break
       }
     }
@@ -1798,6 +1810,12 @@ nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf.
     if self.workNotBegun != false {
       try visitor.visitSingularBoolField(value: self.workNotBegun, fieldNumber: 5)
     }
+    if self.exitCode != 0 {
+      try visitor.visitSingularInt32Field(value: self.exitCode, fieldNumber: 6)
+    }
+    if self.limitExceeded != false {
+      try visitor.visitSingularBoolField(value: self.limitExceeded, fieldNumber: 7)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1807,6 +1825,8 @@ nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf.
     if lhs.attempt != rhs.attempt {return false}
     if lhs.state != rhs.state {return false}
     if lhs.workNotBegun != rhs.workNotBegun {return false}
+    if lhs.exitCode != rhs.exitCode {return false}
+    if lhs.limitExceeded != rhs.limitExceeded {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

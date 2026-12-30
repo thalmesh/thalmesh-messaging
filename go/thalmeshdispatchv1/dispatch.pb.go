@@ -27,8 +27,8 @@
 //           snapshot) keeps it elsewhere or starts a new one after a restore.
 //   job     what a submitter wants done once. It has one job_id, whichever
 //           scheduler places it and under however many order_ids.
-//   attempt how often the job was placed, counting only up from an attempt
-//           that was LOST or whose work never began. The first is 1.
+//   attempt the number of the try, from 1. It is raised only after one that was
+//           LOST or whose work never began; a refused order used up none.
 //
 // Clocks: scheduler and host may differ by 30 seconds. Machines with a time
 // service are well inside that; it is one heartbeat interval, so a host whose
@@ -86,11 +86,14 @@
 //       the normal course.
 //   H8. Every started order has a time limit, the host's own if the order sets
 //       none, so none stays open for ever.
-//   H9. An order that passed H4 claims its job, in the same durable write that
-//       accepts it. The key is (scope, job_id), whichever role gave the order.
-//       The entries that hold the job are those of its orders that did not end
-//       as REFUSED: a refused order did not act and claims nothing, so the
-//       same attempt may come again in a new order. The order is taken when
+//   H9. An order claims its job in the same durable write that accepts it. The
+//       host checks this before every other reason to refuse, as soon as job_id
+//       and attempt are valid: when another entry holds the job and the order
+//       may not be taken, the reason is DUPLICATE_JOB, whatever else is wrong
+//       with the order. The key is (scope, job_id), whichever role gave the
+//       order. The entries that hold the job are those of its orders that did
+//       not end as REFUSED: a refused order did not act and claims nothing, so
+//       the same attempt may come again in a new order. The order is taken when
 //       no entry holds the job, or when its attempt is higher than that of
 //       every entry that does, all of these ended as LOST, and nothing they
 //       started still runs. That includes a process that outlived the host
@@ -142,14 +145,16 @@
 //       when its last order ended as REFUSED for another reason than
 //       DUPLICATE_JOB, or counts as never run (rule P4). After DUPLICATE_JOB
 //       the state of the order it names counts, as if it were the scheduler's
-//       own. The refusal alone is never a reason to raise the attempt.
+//       own. The refusal alone is never a reason to raise the attempt, and the
+//       number of a refused order is used again: the next attempt is one above
+//       the highest that a host took, as far as the scheduler knows. While the
+//       order it names is not final, or is LOST or never began but something of
+//       it still runs, the scheduler may ask the same host again with a new
+//       order, at most every 5 minutes. It has to when another role gave that
+//       order, because the result goes only to that role.
 //   P7. Raise the attempt, by 1, only in one of two cases.
 //       The last one ended as FINISHED with work_not_begun: this needs no
-//       permission, also for a job that must not run twice, but it never goes
-//       above attempt 5. Then the job has failed, and only the submitter can
-//       ask for it again, as a new job. Without that limit a broken image would
-//       be tried for ever; and because it is a limit on the attempt itself, a
-//       new holder of the role keeps to it without knowing the earlier ones.
+//       permission, also for a job that must not run twice.
 //       Or the last one is LOST and the submitter allowed another. The default
 //       is that it did not. A submitter does not allow it for a job that
 //       deploys, publishes or otherwise must not run twice: LOST means that it
@@ -157,18 +162,33 @@
 //       running. The permission is not in any message. A scheduler that does
 //       not have it from the submitter itself, such as a new holder of the
 //       role, treats it as not given.
-//   P8. Never place a job later than 7 days after it was submitted. Every claim
-//       of it lasts at least that long. A job with a derived job_id counts as
-//       submitted when the event outside the mesh happened, not when this
-//       scheduler heard of it.
+//       No attempt is ever above 5, whatever the reason for raising it, or a
+//       broken image would be tried for ever. After that the job has failed,
+//       and only the submitter can ask for it again, as a new job. A new holder
+//       that learns of an earlier attempt goes on counting from it; one that
+//       learns of none starts at 1.
+//   P8. Never place a job later than 7 days after it was submitted, and set no
+//       not_after later than that. Every claim of it lasts at least that long.
+//       A job with a derived job_id counts as submitted when the event outside
+//       the mesh happened, not when this scheduler heard of it.
 //   P9. A scheduler that has just taken the role places nothing for 90
-//       seconds. A job that a heartbeat then lists, open or unconfirmed, is
-//       taken over with its order and attempt, and not placed.
+//       seconds, and goes on waiting while the newest heartbeat of a host
+//       reports more_unconfirmed. A job that a heartbeat lists, open or
+//       unconfirmed, is taken over with its order: from then on it counts as if
+//       this scheduler had placed it, and rules P6 and P7 apply to its end. When
+//       several are listed for one job, the highest attempt counts. Rule P4
+//       does not fit an order that was taken over: it stays open while
+//       heartbeats list it. It is LOST, never "never run", when no final state
+//       came and a later heartbeat with more_unconfirmed false does not list it,
+//       or the ledger_id changed.
 //       A scheduler that comes back after its own restart has not just taken
 //       the role when it still holds it under the same lease_epoch and has its
-//       own durable record, in which it wrote every order before it sent it.
-//       It only waits out what was left of an earlier wait. A record restored
-//       from a backup is not such a record.
+//       own durable record. In that it wrote every order before it sent it,
+//       every job it took over when it heard of it, every result before it
+//       confirmed it, and the end of its wait. If the end of the wait is not in
+//       it, the 90 seconds start again; time in which it did not run does not
+//       count. A record restored from a backup is not such a record. For rule
+//       P4 such a restart is no break.
 //
 // Jobs:
 //   - job_id is 16 bytes, made in one of two ways. The host cannot tell them
@@ -198,9 +218,16 @@
 //     (a rerun outside the mesh has one, if the key counts them) or a random
 //     job_id.
 //   - What this does not prevent: one host cannot see the claims of another. A
-//     job can run twice when two holders get it while the hubs are separated,
-//     or a new holder gets it after the old one confirmed the result; and also
-//     when the host lost its ledger, because the claims went with it.
+//     job can run twice, on two hosts,
+//       - when two holders get it while the hubs are separated;
+//       - when a new holder gets it after the old one confirmed the result;
+//       - when a new holder does not hear in its wait from the host that has
+//         the job, or has its newest attempt, because that host is down, cut off
+//         or follows another role by now. This holds also for a job that nobody
+//         allowed to run again.
+//     It can run twice on one host that lost its ledger, because the claims
+//     went with it. Work that must never run twice needs a guard of its own
+//     where it takes effect.
 //
 // Another transport that gives orders to the same host is bound by the same
 // rules. It uses the same order_id, issued_at and not_after and the same
@@ -1045,7 +1072,7 @@ type Order struct {
 	// action. An action that is no submitted job, such as a power action, gets a
 	// new random one per decision.
 	JobId string `protobuf:"bytes,10,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	// Which attempt at the job this is, from 1. The host takes each at most once,
+	// Which attempt at the job this is, from 1. The host acts on each at most once,
 	// and a higher one only after LOST or work_not_begun (rules H9 and P7).
 	Attempt uint32 `protobuf:"varint,11,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// Set when this job deliberately repeats an earlier one: that job's job_id.
@@ -1338,7 +1365,7 @@ type OrderResult struct {
 	Refusal RefusalReason `protobuf:"varint,3,opt,name=refusal,proto3,enum=thalmesh.dispatch.v1.RefusalReason" json:"refusal,omitempty"`
 	// Text for people.
 	Detail string `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
-	// The rest is set for FINISHED, as far as the host knows it.
+	// Fields 5 to 10 and 12 are set for FINISHED, as far as the host knows them.
 	ExitCode        int32  `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
 	DurationMs      uint64 `protobuf:"varint,6,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
 	PeakMemoryBytes uint64 `protobuf:"varint,7,opt,name=peak_memory_bytes,json=peakMemoryBytes,proto3" json:"peak_memory_bytes,omitempty"`
@@ -1351,7 +1378,7 @@ type OrderResult struct {
 	SentAtUnixMs int64    `protobuf:"varint,11,opt,name=sent_at_unix_ms,json=sentAtUnixMs,proto3" json:"sent_at_unix_ms,omitempty"`
 	// The host stopped it at a limit of time or memory; exit_code says nothing.
 	LimitExceeded bool `protobuf:"varint,12,opt,name=limit_exceeded,json=limitExceeded,proto3" json:"limit_exceeded,omitempty"`
-	// Order.job_id and attempt.
+	// Order.job_id and attempt, set in every state in which the host has them.
 	JobId   string `protobuf:"bytes,13,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
 	Attempt uint32 `protobuf:"varint,14,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// Set for DUPLICATE_JOB.
@@ -1360,7 +1387,10 @@ type OrderResult struct {
 	// the order, but the job's own work never began and never will: the image
 	// could not be pulled, the VM did not start, a runner ended without having
 	// been given a job. exit_code then says nothing. The host sets it only when it
-	// knows this for certain; false means that the work began or may have.
+	// knows this for certain; false means that the work began or may have. After a
+	// restart it knows it only when it writes durably, before the work can begin,
+	// that it is about to, and that mark is missing. That nothing is found running
+	// proves nothing.
 	WorkNotBegun  bool `protobuf:"varint,16,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1517,8 +1547,11 @@ type JobHolder struct {
 	Attempt   uint32 `protobuf:"varint,3,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// Its state when the other order was refused.
 	State OrderState `protobuf:"varint,4,opt,name=state,proto3,enum=thalmesh.dispatch.v1.OrderState" json:"state,omitempty"`
-	// OrderResult.work_not_begun of that order.
-	WorkNotBegun  bool `protobuf:"varint,5,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
+	// The fields of the same name in that order's OrderResult, so that a scheduler
+	// to which the result never went learns how the job ended.
+	WorkNotBegun  bool  `protobuf:"varint,5,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
+	ExitCode      int32 `protobuf:"varint,6,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
+	LimitExceeded bool  `protobuf:"varint,7,opt,name=limit_exceeded,json=limitExceeded,proto3" json:"limit_exceeded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1588,6 +1621,20 @@ func (x *JobHolder) GetWorkNotBegun() bool {
 	return false
 }
 
+func (x *JobHolder) GetExitCode() int32 {
+	if x != nil {
+		return x.ExitCode
+	}
+	return 0
+}
+
+func (x *JobHolder) GetLimitExceeded() bool {
+	if x != nil {
+		return x.LimitExceeded
+	}
+	return false
+}
+
 // dispatch.result.ack: the scheduler has durably recorded these final results
 // and the host may stop repeating them. Also sent for results the scheduler
 // has already recorded or whose order it does not know. Sent to the host's
@@ -1653,7 +1700,9 @@ func (x *ResultAck) GetLeaseEpoch() uint64 {
 // than 30 seconds ahead. The host's current scheduler may cancel any order,
 // whoever gave it; a former scheduler none. An order that has ended keeps its
 // result, which the host reports again. An unknown order_id is entered as
-// CANCELLED, so that an order arriving after its cancel does not run.
+// CANCELLED, so that an order arriving after its cancel does not run. When the
+// order arrives, that entry takes its job_id and attempt and holds the job from
+// then on (rule H9).
 type Cancel struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -2044,14 +2093,16 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\aattempt\x18\x0e \x01(\rR\aattempt\x12>\n" +
 	"\n" +
 	"job_holder\x18\x0f \x01(\v2\x1f.thalmesh.dispatch.v1.JobHolderR\tjobHolder\x12$\n" +
-	"\x0ework_not_begun\x18\x10 \x01(\bR\fworkNotBegun\"\xbd\x01\n" +
+	"\x0ework_not_begun\x18\x10 \x01(\bR\fworkNotBegun\"\x81\x02\n" +
 	"\tJobHolder\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
 	"\n" +
 	"giver_role\x18\x02 \x01(\tR\tgiverRole\x12\x18\n" +
 	"\aattempt\x18\x03 \x01(\rR\aattempt\x126\n" +
 	"\x05state\x18\x04 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\x12$\n" +
-	"\x0ework_not_begun\x18\x05 \x01(\bR\fworkNotBegun\"I\n" +
+	"\x0ework_not_begun\x18\x05 \x01(\bR\fworkNotBegun\x12\x1b\n" +
+	"\texit_code\x18\x06 \x01(\x05R\bexitCode\x12%\n" +
+	"\x0elimit_exceeded\x18\a \x01(\bR\rlimitExceeded\"I\n" +
 	"\tResultAck\x12\x1b\n" +
 	"\torder_ids\x18\x01 \x03(\tR\borderIds\x12\x1f\n" +
 	"\vlease_epoch\x18\x02 \x01(\x04R\n" +
