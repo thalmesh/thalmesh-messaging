@@ -86,7 +86,7 @@ public enum TMSubjects {
     /// The subject `local.v1.ctl.status`. The agent's status per scope.
     public static let localCtlStatus = "local.v1.ctl.status"
 
-    /// The subject `local.v1.ctl.lease.sign`. The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope and node id as holder and a role its NodeRecord allows, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
+    /// The subject `local.v1.ctl.lease.sign`. The agent signs a LeaseRecord with its identity key, and nothing else - only for its own scope, its own node id as holder and the role hub, if its NodeRecord allows that role, with renewed_at_unix_ms from its own clock, answering only the local user hub. No component reads the identity key file; there is no general signing request.
     public static let localCtlLeaseSign = "local.v1.ctl.lease.sign"
 
     /// The subject `local.v1.ctl.lease.get`. Who holds a role now, read from every hub the agent can reach and verified by the agent.
@@ -164,7 +164,7 @@ public enum TMSubjects {
     /// The kv LEASE (every hub of the scope, hub-only account <scope>-hub; history 8 per key; rollup headers and purges refused; written only by the hub service).
     public static let bucketLease = "LEASE"
 
-    /// The stream LOCAL_IN (the node's own server, LOCAL account; limits, file storage, max age 7 days, Nats-Msg-Id "<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window).
+    /// The stream LOCAL_IN (the node's own server, LOCAL account; limits, file storage, max age 7 days, Nats-Msg-Id "<scope>.<sender node>.<hex(envelope_id)>" with a 10-minute duplicate window).
     public static let streamLocalIn = "LOCAL_IN"
 
     /// The subjects the LOCAL_IN stream captures.

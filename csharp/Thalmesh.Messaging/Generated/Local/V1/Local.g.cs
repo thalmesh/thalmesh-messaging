@@ -1569,9 +1569,12 @@ namespace Thalmesh.Messaging.Local.V1 {
     private bool claimsKnown_;
     /**
      * <summary>
-     *  The agent evaluates claims and has this scope's roster. False (an older
-     *  agent, an unknown scope): nobody can say whom a host follows, which is not
-     *  the same as a host without a claim.
+     *  The agent evaluates claims and has read this scope's whole roster from a
+     *  hub since it started. False: nobody can say whom a host follows, which is
+     *  not the same as a host without a claim. So it is with an older agent, an
+     *  unknown scope, before the first whole fetch after a start, and while the
+     *  agent could not store a valid record. True means known, not current: it
+     *  stays true while no hub can be reached.
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1890,8 +1893,8 @@ namespace Thalmesh.Messaging.Local.V1 {
     private bool conflict_;
     /**
      * <summary>
-     *  Valid admins signed different claims for this host at this epoch, the
-     *  highest one. The host follows no scheduler until a higher epoch.
+     *  Claims of valid admins name different roles for this host at this epoch,
+     *  the highest one. The host follows no scheduler until a higher epoch.
      * </summary>
      */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

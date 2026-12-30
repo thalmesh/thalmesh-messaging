@@ -401,9 +401,12 @@ public nonisolated struct TMLocalRosterView: Sendable {
   /// without a claim is not listed. Read them only when claims_known is true.
   public var claims: [TMLocalHostClaim] = []
 
-  /// The agent evaluates claims and has this scope's roster. False (an older
-  /// agent, an unknown scope): nobody can say whom a host follows, which is not
-  /// the same as a host without a claim.
+  /// The agent evaluates claims and has read this scope's whole roster from a
+  /// hub since it started. False: nobody can say whom a host follows, which is
+  /// not the same as a host without a claim. So it is with an older agent, an
+  /// unknown scope, before the first whole fetch after a start, and while the
+  /// agent could not store a valid record. True means known, not current: it
+  /// stays true while no hub can be reached.
   public var claimsKnown: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
@@ -425,8 +428,8 @@ public nonisolated struct TMLocalHostClaim: Sendable {
 
   public var epoch: UInt64 = 0
 
-  /// Valid admins signed different claims for this host at this epoch, the
-  /// highest one. The host follows no scheduler until a higher epoch.
+  /// Claims of valid admins name different roles for this host at this epoch,
+  /// the highest one. The host follows no scheduler until a higher epoch.
   public var conflict: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
