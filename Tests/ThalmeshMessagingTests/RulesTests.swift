@@ -43,13 +43,6 @@ final class RulesTests: XCTestCase {
         }
     }
 
-    func testSeenKey() throws {
-        for (i, r) in try rows("seen_key").enumerated() {
-            let got = TMReceiverRules.seenKey(node: r["node"] as! String, envelopeID: hex(r["envelope_id_hex"] as! String))
-            XCTAssertEqual(got, r["want"] as? String, "seen_key row \(i)")
-        }
-    }
-
     func testSignatureInput() throws {
         for (i, r) in try rows("signature_input").enumerated() {
             let got = TMReceiverRules.signatureInput(hex(r["body_hex"] as! String))

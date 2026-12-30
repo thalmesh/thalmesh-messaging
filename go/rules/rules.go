@@ -1,13 +1,10 @@
 // Package rules holds the receiver rules of thalmesh that are plain
 // computation (see the comment on Envelope in envelope.proto): expiry, the
-// dedup key, the signature input and the ordered-lane tracker. It does no
-// I/O and keeps no clock; callers pass unix milliseconds.
+// signature input and the ordered-lane tracker. It does no I/O and keeps no
+// clock; callers pass unix milliseconds.
 package rules
 
-import (
-	"encoding/hex"
-	"math"
-)
+import "math"
 
 // Times in milliseconds.
 const (
@@ -49,11 +46,6 @@ func Expired(sentAt, expiresAt, now int64) bool {
 		return false
 	}
 	return now > d+Skew
-}
-
-// SeenKey is the INBOX dedup key for an envelope: "<node>/<hex envelope_id>".
-func SeenKey(node string, envelopeID []byte) string {
-	return node + "/" + hex.EncodeToString(envelopeID)
 }
 
 // SignatureInput is what the sender signs and the receiver verifies:
