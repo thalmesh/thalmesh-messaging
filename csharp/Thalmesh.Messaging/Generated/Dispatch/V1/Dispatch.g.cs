@@ -48,98 +48,108 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
             "YXBhY2l0eRIUCgVjbGFzcxgBIAEoCVIFY2xhc3MSFAoFc2xvdHMYAiABKA1S",
             "BXNsb3RzEhIKBGZyZWUYAyABKA1SBGZyZWUiTAoORGVjbGFyZWRBY3Rpb24S",
             "EgoEbmFtZRgBIAEoCVIEbmFtZRImCg9tYXhfYWdlX3NlY29uZHMYAiABKA1S",
-            "DW1heEFnZVNlY29uZHMi6gEKCU9wZW5PcmRlchIZCghvcmRlcl9pZBgBIAEo",
+            "DW1heEFnZVNlY29uZHMimwIKCU9wZW5PcmRlchIZCghvcmRlcl9pZBgBIAEo",
             "CVIHb3JkZXJJZBIdCgpnaXZlcl9yb2xlGAIgASgJUglnaXZlclJvbGUSFgoG",
             "YWN0aW9uGAMgASgJUgZhY3Rpb24SLwoDa2V5GAQgASgLMh0udGhhbG1lc2gu",
             "ZGlzcGF0Y2gudjEuVGFza0tleVIDa2V5Ei0KE2FjY2VwdGVkX2F0X3VuaXhf",
             "bXMYBSABKANSEGFjY2VwdGVkQXRVbml4TXMSKwoSc3RhcnRlZF9hdF91bml4",
-            "X21zGAYgASgDUg9zdGFydGVkQXRVbml4TXMiUwoHVGFza0tleRISCgRyZXBv",
-            "GAEgASgJUgRyZXBvEjQKBnRhcmdldBgCIAEoCzIcLnRoYWxtZXNoLmRpc3Bh",
-            "dGNoLnYxLlRhcmdldFIGdGFyZ2V0ImYKBlRhcmdldBI0CgRraW5kGAEgASgO",
-            "MiAudGhhbG1lc2guZGlzcGF0Y2gudjEuVGFyZ2V0S2luZFIEa2luZBISCgRu",
-            "YW1lGAIgASgJUgRuYW1lEhIKBHBhdGgYAyABKAlSBHBhdGgivgMKBU9yZGVy",
-            "EhkKCG9yZGVyX2lkGAEgASgJUgdvcmRlcklkEhYKBmFjdGlvbhgCIAEoCVIG",
-            "YWN0aW9uEjEKBHRhc2sYAyABKAsyHS50aGFsbWVzaC5kaXNwYXRjaC52MS5U",
-            "YXNrUnVuUgR0YXNrEj8KBnBhcmFtcxgEIAMoCzInLnRoYWxtZXNoLmRpc3Bh",
-            "dGNoLnYxLk9yZGVyLlBhcmFtc0VudHJ5UgZwYXJhbXMSOwoHc2VjcmV0cxgF",
-            "IAMoCzIhLnRoYWxtZXNoLmRpc3BhdGNoLnYxLlNlY3JldFZhbHVlUgdzZWNy",
-            "ZXRzEikKEWlzc3VlZF9hdF91bml4X21zGAYgASgDUg5pc3N1ZWRBdFVuaXhN",
-            "cxIpChFub3RfYWZ0ZXJfdW5peF9tcxgHIAEoA1IObm90QWZ0ZXJVbml4TXMS",
-            "HwoLbGVhc2VfZXBvY2gYCCABKARSCmxlYXNlRXBvY2gSHwoLY2xhaW1fZXBv",
-            "Y2gYCSABKARSCmNsYWltRXBvY2gaOQoLUGFyYW1zRW50cnkSEAoDa2V5GAEg",
-            "ASgJUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOgI4ASI3CgtTZWNyZXRW",
-            "YWx1ZRISCgRuYW1lGAEgASgJUgRuYW1lEhQKBXZhbHVlGAIgASgMUgV2YWx1",
-            "ZSLIAgoHVGFza1J1bhIvCgNrZXkYASABKAsyHS50aGFsbWVzaC5kaXNwYXRj",
-            "aC52MS5UYXNrS2V5UgNrZXkSGwoJY29tbWl0X2lkGAIgASgJUghjb21taXRJ",
-            "ZBI4CgNlbnYYAyADKAsyJi50aGFsbWVzaC5kaXNwYXRjaC52MS5UYXNrUnVu",
-            "LkVudkVudHJ5UgNlbnYSFAoFY2xhc3MYBCABKAlSBWNsYXNzEicKD3RpbWVv",
-            "dXRfc2Vjb25kcxgFIAEoDVIOdGltZW91dFNlY29uZHMSGwoJY3B1X21pbGxp",
-            "GAYgASgNUghjcHVNaWxsaRIhCgxtZW1vcnlfYnl0ZXMYByABKARSC21lbW9y",
-            "eUJ5dGVzGjYKCEVudkVudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVl",
-            "GAIgASgJUgV2YWx1ZToCOAEi0AMKC09yZGVyUmVzdWx0EhkKCG9yZGVyX2lk",
-            "GAEgASgJUgdvcmRlcklkEjYKBXN0YXRlGAIgASgOMiAudGhhbG1lc2guZGlz",
-            "cGF0Y2gudjEuT3JkZXJTdGF0ZVIFc3RhdGUSPQoHcmVmdXNhbBgDIAEoDjIj",
-            "LnRoYWxtZXNoLmRpc3BhdGNoLnYxLlJlZnVzYWxSZWFzb25SB3JlZnVzYWwS",
-            "FgoGZGV0YWlsGAQgASgJUgZkZXRhaWwSGwoJZXhpdF9jb2RlGAUgASgFUghl",
-            "eGl0Q29kZRIfCgtkdXJhdGlvbl9tcxgGIAEoBFIKZHVyYXRpb25NcxIqChFw",
-            "ZWFrX21lbW9yeV9ieXRlcxgHIAEoBFIPcGVha01lbW9yeUJ5dGVzEhUKBmNw",
-            "dV9tcxgIIAEoBFIFY3B1TXMSFwoHbG9nX3JlZhgJIAEoCVIGbG9nUmVmEi8K",
-            "A2tleRgKIAEoCzIdLnRoYWxtZXNoLmRpc3BhdGNoLnYxLlRhc2tLZXlSA2tl",
-            "eRIlCg9zZW50X2F0X3VuaXhfbXMYCyABKANSDHNlbnRBdFVuaXhNcxIlCg5s",
-            "aW1pdF9leGNlZWRlZBgMIAEoCFINbGltaXRFeGNlZWRlZCJJCglSZXN1bHRB",
-            "Y2sSGwoJb3JkZXJfaWRzGAEgAygJUghvcmRlcklkcxIfCgtsZWFzZV9lcG9j",
-            "aBgCIAEoBFIKbGVhc2VFcG9jaCLyAQoGQ2FuY2VsEhkKCG9yZGVyX2lkGAEg",
-            "ASgJUgdvcmRlcklkEh0KCmdpdmVyX3JvbGUYAiABKAlSCWdpdmVyUm9sZRIW",
-            "CgZyZWFzb24YAyABKAlSBnJlYXNvbhIpChFpc3N1ZWRfYXRfdW5peF9tcxgE",
-            "IAEoA1IOaXNzdWVkQXRVbml4TXMSKQoRbm90X2FmdGVyX3VuaXhfbXMYBSAB",
-            "KANSDm5vdEFmdGVyVW5peE1zEh8KC2xlYXNlX2Vwb2NoGAYgASgEUgpsZWFz",
-            "ZUVwb2NoEh8KC2NsYWltX2Vwb2NoGAcgASgEUgpjbGFpbUVwb2NoIpkCCgVR",
-            "dWVyeRIZCghxdWVyeV9pZBgBIAEoCVIHcXVlcnlJZBISCgRuYW1lGAIgASgJ",
-            "UgRuYW1lEj8KBnBhcmFtcxgDIAMoCzInLnRoYWxtZXNoLmRpc3BhdGNoLnYx",
-            "LlF1ZXJ5LlBhcmFtc0VudHJ5UgZwYXJhbXMSGQoIb3JkZXJfaWQYBCABKAlS",
-            "B29yZGVySWQSKQoRbm90X2FmdGVyX3VuaXhfbXMYBSABKANSDm5vdEFmdGVy",
-            "VW5peE1zEh8KC2NsYWltX2Vwb2NoGAYgASgEUgpjbGFpbUVwb2NoGjkKC1Bh",
-            "cmFtc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgJUgV2",
-            "YWx1ZToCOAEiuQIKBkFuc3dlchIZCghxdWVyeV9pZBgBIAEoCVIHcXVlcnlJ",
-            "ZBI9Cgd2ZXJkaWN0GAIgASgOMiMudGhhbG1lc2guZGlzcGF0Y2gudjEuQW5z",
-            "d2VyVmVyZGljdFIHdmVyZGljdBIWCgZyZWFzb24YAyABKAlSBnJlYXNvbhJA",
-            "CgZwYXJhbXMYBCADKAsyKC50aGFsbWVzaC5kaXNwYXRjaC52MS5BbnN3ZXIu",
-            "UGFyYW1zRW50cnlSBnBhcmFtcxIfCgtsZWFzZV9lcG9jaBgFIAEoBFIKbGVh",
-            "c2VFcG9jaBIfCgtjbGFpbV9lcG9jaBgGIAEoBFIKY2xhaW1FcG9jaBo5CgtQ",
-            "YXJhbXNFbnRyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoCVIF",
-            "dmFsdWU6AjgBKrUBCgpUYXJnZXRLaW5kEhsKF1RBUkdFVF9LSU5EX1VOU1BF",
-            "Q0lGSUVEEAASFAoQVEFSR0VUX0tJTkRfTUFLRRABEh4KGlRBUkdFVF9LSU5E",
-            "X1BBQ0tBR0VfU0NSSVBUEAISHgoaVEFSR0VUX0tJTkRfRE9UTkVUX1BST0pF",
-            "Q1QQAxIcChhUQVJHRVRfS0lORF9YQ09ERV9TQ0hFTUUQBBIWChJUQVJHRVRf",
-            "S0lORF9TQ1JJUFQQBSrAAQoKT3JkZXJTdGF0ZRIbChdPUkRFUl9TVEFURV9V",
-            "TlNQRUNJRklFRBAAEhgKFE9SREVSX1NUQVRFX0FDQ0VQVEVEEAESFwoTT1JE",
-            "RVJfU1RBVEVfU1RBUlRFRBACEhcKE09SREVSX1NUQVRFX1JFRlVTRUQQAxIY",
-            "ChRPUkRFUl9TVEFURV9GSU5JU0hFRBAEEhkKFU9SREVSX1NUQVRFX0NBTkNF",
-            "TExFRBAFEhQKEE9SREVSX1NUQVRFX0xPU1QQBir1AQoNUmVmdXNhbFJlYXNv",
-            "bhIeChpSRUZVU0FMX1JFQVNPTl9VTlNQRUNJRklFRBAAEhoKFlJFRlVTQUxf",
-            "UkVBU09OX0VYUElSRUQQARIYChRSRUZVU0FMX1JFQVNPTl9DTE9DSxACEiEK",
-            "HVJFRlVTQUxfUkVBU09OX1VOS05PV05fQUNUSU9OEAMSGgoWUkVGVVNBTF9S",
-            "RUFTT05fSU5WQUxJRBAEEhwKGFJFRlVTQUxfUkVBU09OX0NPTkRJVElPThAF",
-            "EhcKE1JFRlVTQUxfUkVBU09OX0JVU1kQBhIYChRSRUZVU0FMX1JFQVNPTl9D",
-            "TEFJTRAHKl4KDUFuc3dlclZlcmRpY3QSHgoaQU5TV0VSX1ZFUkRJQ1RfVU5T",
-            "UEVDSUZJRUQQABIWChJBTlNXRVJfVkVSRElDVF9ZRVMQARIVChFBTlNXRVJf",
-            "VkVSRElDVF9OTxACQn9aT2dpdGh1Yi5jb20vdGhhbG1lc2gvdGhhbG1lc2gt",
-            "bWVzc2FnaW5nL2dvL3RoYWxtZXNoZGlzcGF0Y2h2MTt0aGFsbWVzaGRpc3Bh",
-            "dGNodjGqAh5UaGFsbWVzaC5NZXNzYWdpbmcuRGlzcGF0Y2guVjG6AgpUTURp",
-            "c3BhdGNoYgZwcm90bzM="));
+            "X21zGAYgASgDUg9zdGFydGVkQXRVbml4TXMSFQoGam9iX2lkGAcgASgJUgVq",
+            "b2JJZBIYCgdhdHRlbXB0GAggASgNUgdhdHRlbXB0IlMKB1Rhc2tLZXkSEgoE",
+            "cmVwbxgBIAEoCVIEcmVwbxI0CgZ0YXJnZXQYAiABKAsyHC50aGFsbWVzaC5k",
+            "aXNwYXRjaC52MS5UYXJnZXRSBnRhcmdldCJmCgZUYXJnZXQSNAoEa2luZBgB",
+            "IAEoDjIgLnRoYWxtZXNoLmRpc3BhdGNoLnYxLlRhcmdldEtpbmRSBGtpbmQS",
+            "EgoEbmFtZRgCIAEoCVIEbmFtZRISCgRwYXRoGAMgASgJUgRwYXRoIooECgVP",
+            "cmRlchIZCghvcmRlcl9pZBgBIAEoCVIHb3JkZXJJZBIWCgZhY3Rpb24YAiAB",
+            "KAlSBmFjdGlvbhIxCgR0YXNrGAMgASgLMh0udGhhbG1lc2guZGlzcGF0Y2gu",
+            "djEuVGFza1J1blIEdGFzaxI/CgZwYXJhbXMYBCADKAsyJy50aGFsbWVzaC5k",
+            "aXNwYXRjaC52MS5PcmRlci5QYXJhbXNFbnRyeVIGcGFyYW1zEjsKB3NlY3Jl",
+            "dHMYBSADKAsyIS50aGFsbWVzaC5kaXNwYXRjaC52MS5TZWNyZXRWYWx1ZVIH",
+            "c2VjcmV0cxIpChFpc3N1ZWRfYXRfdW5peF9tcxgGIAEoA1IOaXNzdWVkQXRV",
+            "bml4TXMSKQoRbm90X2FmdGVyX3VuaXhfbXMYByABKANSDm5vdEFmdGVyVW5p",
+            "eE1zEh8KC2xlYXNlX2Vwb2NoGAggASgEUgpsZWFzZUVwb2NoEh8KC2NsYWlt",
+            "X2Vwb2NoGAkgASgEUgpjbGFpbUVwb2NoEhUKBmpvYl9pZBgKIAEoCVIFam9i",
+            "SWQSGAoHYXR0ZW1wdBgLIAEoDVIHYXR0ZW1wdBIZCghyZXJ1bl9vZhgMIAEo",
+            "CVIHcmVydW5PZho5CgtQYXJhbXNFbnRyeRIQCgNrZXkYASABKAlSA2tleRIU",
+            "CgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgBIjcKC1NlY3JldFZhbHVlEhIKBG5h",
+            "bWUYASABKAlSBG5hbWUSFAoFdmFsdWUYAiABKAxSBXZhbHVlIsgCCgdUYXNr",
+            "UnVuEi8KA2tleRgBIAEoCzIdLnRoYWxtZXNoLmRpc3BhdGNoLnYxLlRhc2tL",
+            "ZXlSA2tleRIbCgljb21taXRfaWQYAiABKAlSCGNvbW1pdElkEjgKA2VudhgD",
+            "IAMoCzImLnRoYWxtZXNoLmRpc3BhdGNoLnYxLlRhc2tSdW4uRW52RW50cnlS",
+            "A2VudhIUCgVjbGFzcxgEIAEoCVIFY2xhc3MSJwoPdGltZW91dF9zZWNvbmRz",
+            "GAUgASgNUg50aW1lb3V0U2Vjb25kcxIbCgljcHVfbWlsbGkYBiABKA1SCGNw",
+            "dU1pbGxpEiEKDG1lbW9yeV9ieXRlcxgHIAEoBFILbWVtb3J5Qnl0ZXMaNgoI",
+            "RW52RW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZh",
+            "bHVlOgI4ASLBBAoLT3JkZXJSZXN1bHQSGQoIb3JkZXJfaWQYASABKAlSB29y",
+            "ZGVySWQSNgoFc3RhdGUYAiABKA4yIC50aGFsbWVzaC5kaXNwYXRjaC52MS5P",
+            "cmRlclN0YXRlUgVzdGF0ZRI9CgdyZWZ1c2FsGAMgASgOMiMudGhhbG1lc2gu",
+            "ZGlzcGF0Y2gudjEuUmVmdXNhbFJlYXNvblIHcmVmdXNhbBIWCgZkZXRhaWwY",
+            "BCABKAlSBmRldGFpbBIbCglleGl0X2NvZGUYBSABKAVSCGV4aXRDb2RlEh8K",
+            "C2R1cmF0aW9uX21zGAYgASgEUgpkdXJhdGlvbk1zEioKEXBlYWtfbWVtb3J5",
+            "X2J5dGVzGAcgASgEUg9wZWFrTWVtb3J5Qnl0ZXMSFQoGY3B1X21zGAggASgE",
+            "UgVjcHVNcxIXCgdsb2dfcmVmGAkgASgJUgZsb2dSZWYSLwoDa2V5GAogASgL",
+            "Mh0udGhhbG1lc2guZGlzcGF0Y2gudjEuVGFza0tleVIDa2V5EiUKD3NlbnRf",
+            "YXRfdW5peF9tcxgLIAEoA1IMc2VudEF0VW5peE1zEiUKDmxpbWl0X2V4Y2Vl",
+            "ZGVkGAwgASgIUg1saW1pdEV4Y2VlZGVkEhUKBmpvYl9pZBgNIAEoCVIFam9i",
+            "SWQSGAoHYXR0ZW1wdBgOIAEoDVIHYXR0ZW1wdBI+Cgpqb2JfaG9sZGVyGA8g",
+            "ASgLMh8udGhhbG1lc2guZGlzcGF0Y2gudjEuSm9iSG9sZGVyUglqb2JIb2xk",
+            "ZXIilwEKCUpvYkhvbGRlchIZCghvcmRlcl9pZBgBIAEoCVIHb3JkZXJJZBId",
+            "CgpnaXZlcl9yb2xlGAIgASgJUglnaXZlclJvbGUSGAoHYXR0ZW1wdBgDIAEo",
+            "DVIHYXR0ZW1wdBI2CgVzdGF0ZRgEIAEoDjIgLnRoYWxtZXNoLmRpc3BhdGNo",
+            "LnYxLk9yZGVyU3RhdGVSBXN0YXRlIkkKCVJlc3VsdEFjaxIbCglvcmRlcl9p",
+            "ZHMYASADKAlSCG9yZGVySWRzEh8KC2xlYXNlX2Vwb2NoGAIgASgEUgpsZWFz",
+            "ZUVwb2NoIvIBCgZDYW5jZWwSGQoIb3JkZXJfaWQYASABKAlSB29yZGVySWQS",
+            "HQoKZ2l2ZXJfcm9sZRgCIAEoCVIJZ2l2ZXJSb2xlEhYKBnJlYXNvbhgDIAEo",
+            "CVIGcmVhc29uEikKEWlzc3VlZF9hdF91bml4X21zGAQgASgDUg5pc3N1ZWRB",
+            "dFVuaXhNcxIpChFub3RfYWZ0ZXJfdW5peF9tcxgFIAEoA1IObm90QWZ0ZXJV",
+            "bml4TXMSHwoLbGVhc2VfZXBvY2gYBiABKARSCmxlYXNlRXBvY2gSHwoLY2xh",
+            "aW1fZXBvY2gYByABKARSCmNsYWltRXBvY2gimQIKBVF1ZXJ5EhkKCHF1ZXJ5",
+            "X2lkGAEgASgJUgdxdWVyeUlkEhIKBG5hbWUYAiABKAlSBG5hbWUSPwoGcGFy",
+            "YW1zGAMgAygLMicudGhhbG1lc2guZGlzcGF0Y2gudjEuUXVlcnkuUGFyYW1z",
+            "RW50cnlSBnBhcmFtcxIZCghvcmRlcl9pZBgEIAEoCVIHb3JkZXJJZBIpChFu",
+            "b3RfYWZ0ZXJfdW5peF9tcxgFIAEoA1IObm90QWZ0ZXJVbml4TXMSHwoLY2xh",
+            "aW1fZXBvY2gYBiABKARSCmNsYWltRXBvY2gaOQoLUGFyYW1zRW50cnkSEAoD",
+            "a2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOgI4ASK5AgoG",
+            "QW5zd2VyEhkKCHF1ZXJ5X2lkGAEgASgJUgdxdWVyeUlkEj0KB3ZlcmRpY3QY",
+            "AiABKA4yIy50aGFsbWVzaC5kaXNwYXRjaC52MS5BbnN3ZXJWZXJkaWN0Ugd2",
+            "ZXJkaWN0EhYKBnJlYXNvbhgDIAEoCVIGcmVhc29uEkAKBnBhcmFtcxgEIAMo",
+            "CzIoLnRoYWxtZXNoLmRpc3BhdGNoLnYxLkFuc3dlci5QYXJhbXNFbnRyeVIG",
+            "cGFyYW1zEh8KC2xlYXNlX2Vwb2NoGAUgASgEUgpsZWFzZUVwb2NoEh8KC2Ns",
+            "YWltX2Vwb2NoGAYgASgEUgpjbGFpbUVwb2NoGjkKC1BhcmFtc0VudHJ5EhAK",
+            "A2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgJUgV2YWx1ZToCOAEqtQEK",
+            "ClRhcmdldEtpbmQSGwoXVEFSR0VUX0tJTkRfVU5TUEVDSUZJRUQQABIUChBU",
+            "QVJHRVRfS0lORF9NQUtFEAESHgoaVEFSR0VUX0tJTkRfUEFDS0FHRV9TQ1JJ",
+            "UFQQAhIeChpUQVJHRVRfS0lORF9ET1RORVRfUFJPSkVDVBADEhwKGFRBUkdF",
+            "VF9LSU5EX1hDT0RFX1NDSEVNRRAEEhYKElRBUkdFVF9LSU5EX1NDUklQVBAF",
+            "KsABCgpPcmRlclN0YXRlEhsKF09SREVSX1NUQVRFX1VOU1BFQ0lGSUVEEAAS",
+            "GAoUT1JERVJfU1RBVEVfQUNDRVBURUQQARIXChNPUkRFUl9TVEFURV9TVEFS",
+            "VEVEEAISFwoTT1JERVJfU1RBVEVfUkVGVVNFRBADEhgKFE9SREVSX1NUQVRF",
+            "X0ZJTklTSEVEEAQSGQoVT1JERVJfU1RBVEVfQ0FOQ0VMTEVEEAUSFAoQT1JE",
+            "RVJfU1RBVEVfTE9TVBAGKpcCCg1SZWZ1c2FsUmVhc29uEh4KGlJFRlVTQUxf",
+            "UkVBU09OX1VOU1BFQ0lGSUVEEAASGgoWUkVGVVNBTF9SRUFTT05fRVhQSVJF",
+            "RBABEhgKFFJFRlVTQUxfUkVBU09OX0NMT0NLEAISIQodUkVGVVNBTF9SRUFT",
+            "T05fVU5LTk9XTl9BQ1RJT04QAxIaChZSRUZVU0FMX1JFQVNPTl9JTlZBTElE",
+            "EAQSHAoYUkVGVVNBTF9SRUFTT05fQ09ORElUSU9OEAUSFwoTUkVGVVNBTF9S",
+            "RUFTT05fQlVTWRAGEhgKFFJFRlVTQUxfUkVBU09OX0NMQUlNEAcSIAocUkVG",
+            "VVNBTF9SRUFTT05fRFVQTElDQVRFX0pPQhAIKl4KDUFuc3dlclZlcmRpY3QS",
+            "HgoaQU5TV0VSX1ZFUkRJQ1RfVU5TUEVDSUZJRUQQABIWChJBTlNXRVJfVkVS",
+            "RElDVF9ZRVMQARIVChFBTlNXRVJfVkVSRElDVF9OTxACQn9aT2dpdGh1Yi5j",
+            "b20vdGhhbG1lc2gvdGhhbG1lc2gtbWVzc2FnaW5nL2dvL3RoYWxtZXNoZGlz",
+            "cGF0Y2h2MTt0aGFsbWVzaGRpc3BhdGNodjGqAh5UaGFsbWVzaC5NZXNzYWdp",
+            "bmcuRGlzcGF0Y2guVjG6AgpUTURpc3BhdGNoYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Thalmesh.Messaging.Dispatch.V1.TargetKind), typeof(global::Thalmesh.Messaging.Dispatch.V1.OrderState), typeof(global::Thalmesh.Messaging.Dispatch.V1.RefusalReason), typeof(global::Thalmesh.Messaging.Dispatch.V1.AnswerVerdict), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.Heartbeat), global::Thalmesh.Messaging.Dispatch.V1.Heartbeat.Parser, new[]{ "HostVersion", "ConfigFingerprint", "SchedulerRole", "ClaimEpoch", "LedgerId", "MachineId", "Capacity", "MemoryFreeBytes", "CpuFreeMilli", "DiskFreeBytes", "Facts", "Actions", "OpenOrders", "UnconfirmedResults", "MoreUnconfirmed", "DroppedMessages", "SentAtUnixMs" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.SlotCapacity), global::Thalmesh.Messaging.Dispatch.V1.SlotCapacity.Parser, new[]{ "Class", "Slots", "Free" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.DeclaredAction), global::Thalmesh.Messaging.Dispatch.V1.DeclaredAction.Parser, new[]{ "Name", "MaxAgeSeconds" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.OpenOrder), global::Thalmesh.Messaging.Dispatch.V1.OpenOrder.Parser, new[]{ "OrderId", "GiverRole", "Action", "Key", "AcceptedAtUnixMs", "StartedAtUnixMs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.OpenOrder), global::Thalmesh.Messaging.Dispatch.V1.OpenOrder.Parser, new[]{ "OrderId", "GiverRole", "Action", "Key", "AcceptedAtUnixMs", "StartedAtUnixMs", "JobId", "Attempt" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.TaskKey), global::Thalmesh.Messaging.Dispatch.V1.TaskKey.Parser, new[]{ "Repo", "Target" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.Target), global::Thalmesh.Messaging.Dispatch.V1.Target.Parser, new[]{ "Kind", "Name", "Path" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.Order), global::Thalmesh.Messaging.Dispatch.V1.Order.Parser, new[]{ "OrderId", "Action", "Task", "Params", "Secrets", "IssuedAtUnixMs", "NotAfterUnixMs", "LeaseEpoch", "ClaimEpoch" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.Order), global::Thalmesh.Messaging.Dispatch.V1.Order.Parser, new[]{ "OrderId", "Action", "Task", "Params", "Secrets", "IssuedAtUnixMs", "NotAfterUnixMs", "LeaseEpoch", "ClaimEpoch", "JobId", "Attempt", "RerunOf" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.SecretValue), global::Thalmesh.Messaging.Dispatch.V1.SecretValue.Parser, new[]{ "Name", "Value" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.TaskRun), global::Thalmesh.Messaging.Dispatch.V1.TaskRun.Parser, new[]{ "Key", "CommitId", "Env", "Class", "TimeoutSeconds", "CpuMilli", "MemoryBytes" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.OrderResult), global::Thalmesh.Messaging.Dispatch.V1.OrderResult.Parser, new[]{ "OrderId", "State", "Refusal", "Detail", "ExitCode", "DurationMs", "PeakMemoryBytes", "CpuMs", "LogRef", "Key", "SentAtUnixMs", "LimitExceeded" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.OrderResult), global::Thalmesh.Messaging.Dispatch.V1.OrderResult.Parser, new[]{ "OrderId", "State", "Refusal", "Detail", "ExitCode", "DurationMs", "PeakMemoryBytes", "CpuMs", "LogRef", "Key", "SentAtUnixMs", "LimitExceeded", "JobId", "Attempt", "JobHolder" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.JobHolder), global::Thalmesh.Messaging.Dispatch.V1.JobHolder.Parser, new[]{ "OrderId", "GiverRole", "Attempt", "State" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.ResultAck), global::Thalmesh.Messaging.Dispatch.V1.ResultAck.Parser, new[]{ "OrderIds", "LeaseEpoch" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.Cancel), global::Thalmesh.Messaging.Dispatch.V1.Cancel.Parser, new[]{ "OrderId", "GiverRole", "Reason", "IssuedAtUnixMs", "NotAfterUnixMs", "LeaseEpoch", "ClaimEpoch" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Thalmesh.Messaging.Dispatch.V1.Query), global::Thalmesh.Messaging.Dispatch.V1.Query.Parser, new[]{ "QueryId", "Name", "Params", "OrderId", "NotAfterUnixMs", "ClaimEpoch" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
@@ -213,7 +223,8 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     [pbr::OriginalName("REFUSAL_REASON_UNKNOWN_ACTION")] UnknownAction = 3,
     /**
      * <summary>
-     *  Malformed: not_after or issued_at 0, no full commit id, a task missing.
+     *  Malformed: not_after or issued_at 0, no valid job_id, attempt 0, no full
+     *  commit id, a task missing.
      * </summary>
      */
     [pbr::OriginalName("REFUSAL_REASON_INVALID")] Invalid = 4,
@@ -235,6 +246,13 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
      * </summary>
      */
     [pbr::OriginalName("REFUSAL_REASON_CLAIM")] Claim = 7,
+    /**
+     * <summary>
+     *  Another order holds the job on this host (rule H9). It says nothing against
+     *  the host, and it does not mean that the job did not run.
+     * </summary>
+     */
+    [pbr::OriginalName("REFUSAL_REASON_DUPLICATE_JOB")] DuplicateJob = 8,
   }
 
   public enum AnswerVerdict {
@@ -1642,6 +1660,8 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       key_ = other.key_ != null ? other.key_.Clone() : null;
       acceptedAtUnixMs_ = other.acceptedAtUnixMs_;
       startedAtUnixMs_ = other.startedAtUnixMs_;
+      jobId_ = other.jobId_;
+      attempt_ = other.attempt_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1744,6 +1764,35 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
     }
 
+    /// <summary>Field number for the "job_id" field.</summary>
+    public const int JobIdFieldNumber = 7;
+    private string jobId_ = "";
+    /**
+     * <summary>
+     *  Order.job_id and attempt; empty and 0 for an order another role gave.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string JobId {
+      get { return jobId_; }
+      set {
+        jobId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "attempt" field.</summary>
+    public const int AttemptFieldNumber = 8;
+    private uint attempt_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Attempt {
+      get { return attempt_; }
+      set {
+        attempt_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1765,6 +1814,8 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       if (!object.Equals(Key, other.Key)) return false;
       if (AcceptedAtUnixMs != other.AcceptedAtUnixMs) return false;
       if (StartedAtUnixMs != other.StartedAtUnixMs) return false;
+      if (JobId != other.JobId) return false;
+      if (Attempt != other.Attempt) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1778,6 +1829,8 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       if (key_ != null) hash ^= Key.GetHashCode();
       if (AcceptedAtUnixMs != 0L) hash ^= AcceptedAtUnixMs.GetHashCode();
       if (StartedAtUnixMs != 0L) hash ^= StartedAtUnixMs.GetHashCode();
+      if (JobId.Length != 0) hash ^= JobId.GetHashCode();
+      if (Attempt != 0) hash ^= Attempt.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1820,6 +1873,14 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
         output.WriteRawTag(48);
         output.WriteInt64(StartedAtUnixMs);
       }
+      if (JobId.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(JobId);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(Attempt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1854,6 +1915,14 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
         output.WriteRawTag(48);
         output.WriteInt64(StartedAtUnixMs);
       }
+      if (JobId.Length != 0) {
+        output.WriteRawTag(58);
+        output.WriteString(JobId);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(Attempt);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1881,6 +1950,12 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
       if (StartedAtUnixMs != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(StartedAtUnixMs);
+      }
+      if (JobId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(JobId);
+      }
+      if (Attempt != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Attempt);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1914,6 +1989,12 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
       if (other.StartedAtUnixMs != 0L) {
         StartedAtUnixMs = other.StartedAtUnixMs;
+      }
+      if (other.JobId.Length != 0) {
+        JobId = other.JobId;
+      }
+      if (other.Attempt != 0) {
+        Attempt = other.Attempt;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1961,6 +2042,14 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
             StartedAtUnixMs = input.ReadInt64();
             break;
           }
+          case 58: {
+            JobId = input.ReadString();
+            break;
+          }
+          case 64: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -2005,6 +2094,14 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
           }
           case 48: {
             StartedAtUnixMs = input.ReadInt64();
+            break;
+          }
+          case 58: {
+            JobId = input.ReadString();
+            break;
+          }
+          case 64: {
+            Attempt = input.ReadUInt32();
             break;
           }
         }
@@ -2606,6 +2703,9 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       notAfterUnixMs_ = other.notAfterUnixMs_;
       leaseEpoch_ = other.leaseEpoch_;
       claimEpoch_ = other.claimEpoch_;
+      jobId_ = other.jobId_;
+      attempt_ = other.attempt_;
+      rerunOf_ = other.rerunOf_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2762,6 +2862,60 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
     }
 
+    /// <summary>Field number for the "job_id" field.</summary>
+    public const int JobIdFieldNumber = 10;
+    private string jobId_ = "";
+    /**
+     * <summary>
+     *  The job this order is for: 32 lower-case hex digits, made by the submitter
+     *  from 16 random bytes. Must be set, for every action.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string JobId {
+      get { return jobId_; }
+      set {
+        jobId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "attempt" field.</summary>
+    public const int AttemptFieldNumber = 11;
+    private uint attempt_;
+    /**
+     * <summary>
+     *  Which attempt at the job this is, from 1. The host takes each at most once,
+     *  and a higher one only after LOST (rules H9 and P7).
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Attempt {
+      get { return attempt_; }
+      set {
+        attempt_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "rerun_of" field.</summary>
+    public const int RerunOfFieldNumber = 12;
+    private string rerunOf_ = "";
+    /**
+     * <summary>
+     *  Set when this job deliberately repeats an earlier one: that job's job_id.
+     *  For people and logs; no rule depends on it.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RerunOf {
+      get { return rerunOf_; }
+      set {
+        rerunOf_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2786,6 +2940,9 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       if (NotAfterUnixMs != other.NotAfterUnixMs) return false;
       if (LeaseEpoch != other.LeaseEpoch) return false;
       if (ClaimEpoch != other.ClaimEpoch) return false;
+      if (JobId != other.JobId) return false;
+      if (Attempt != other.Attempt) return false;
+      if (RerunOf != other.RerunOf) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2802,6 +2959,9 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       if (NotAfterUnixMs != 0L) hash ^= NotAfterUnixMs.GetHashCode();
       if (LeaseEpoch != 0UL) hash ^= LeaseEpoch.GetHashCode();
       if (ClaimEpoch != 0UL) hash ^= ClaimEpoch.GetHashCode();
+      if (JobId.Length != 0) hash ^= JobId.GetHashCode();
+      if (Attempt != 0) hash ^= Attempt.GetHashCode();
+      if (RerunOf.Length != 0) hash ^= RerunOf.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2850,6 +3010,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
         output.WriteRawTag(72);
         output.WriteUInt64(ClaimEpoch);
       }
+      if (JobId.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(JobId);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(88);
+        output.WriteUInt32(Attempt);
+      }
+      if (RerunOf.Length != 0) {
+        output.WriteRawTag(98);
+        output.WriteString(RerunOf);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2890,6 +3062,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
         output.WriteRawTag(72);
         output.WriteUInt64(ClaimEpoch);
       }
+      if (JobId.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(JobId);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(88);
+        output.WriteUInt32(Attempt);
+      }
+      if (RerunOf.Length != 0) {
+        output.WriteRawTag(98);
+        output.WriteString(RerunOf);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2922,6 +3106,15 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
       if (ClaimEpoch != 0UL) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ClaimEpoch);
+      }
+      if (JobId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(JobId);
+      }
+      if (Attempt != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Attempt);
+      }
+      if (RerunOf.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(RerunOf);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2960,6 +3153,15 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
       if (other.ClaimEpoch != 0UL) {
         ClaimEpoch = other.ClaimEpoch;
+      }
+      if (other.JobId.Length != 0) {
+        JobId = other.JobId;
+      }
+      if (other.Attempt != 0) {
+        Attempt = other.Attempt;
+      }
+      if (other.RerunOf.Length != 0) {
+        RerunOf = other.RerunOf;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3019,6 +3221,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
             ClaimEpoch = input.ReadUInt64();
             break;
           }
+          case 82: {
+            JobId = input.ReadString();
+            break;
+          }
+          case 88: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
+          case 98: {
+            RerunOf = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -3075,6 +3289,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
           }
           case 72: {
             ClaimEpoch = input.ReadUInt64();
+            break;
+          }
+          case 82: {
+            JobId = input.ReadString();
+            break;
+          }
+          case 88: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
+          case 98: {
+            RerunOf = input.ReadString();
             break;
           }
         }
@@ -3837,6 +4063,9 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       key_ = other.key_ != null ? other.key_.Clone() : null;
       sentAtUnixMs_ = other.sentAtUnixMs_;
       limitExceeded_ = other.limitExceeded_;
+      jobId_ = other.jobId_;
+      attempt_ = other.attempt_;
+      jobHolder_ = other.jobHolder_ != null ? other.jobHolder_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4021,6 +4250,52 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
     }
 
+    /// <summary>Field number for the "job_id" field.</summary>
+    public const int JobIdFieldNumber = 13;
+    private string jobId_ = "";
+    /**
+     * <summary>
+     *  Order.job_id and attempt.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string JobId {
+      get { return jobId_; }
+      set {
+        jobId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "attempt" field.</summary>
+    public const int AttemptFieldNumber = 14;
+    private uint attempt_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Attempt {
+      get { return attempt_; }
+      set {
+        attempt_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "job_holder" field.</summary>
+    public const int JobHolderFieldNumber = 15;
+    private global::Thalmesh.Messaging.Dispatch.V1.JobHolder jobHolder_;
+    /**
+     * <summary>
+     *  Set for DUPLICATE_JOB.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Thalmesh.Messaging.Dispatch.V1.JobHolder JobHolder {
+      get { return jobHolder_; }
+      set {
+        jobHolder_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4048,6 +4323,9 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       if (!object.Equals(Key, other.Key)) return false;
       if (SentAtUnixMs != other.SentAtUnixMs) return false;
       if (LimitExceeded != other.LimitExceeded) return false;
+      if (JobId != other.JobId) return false;
+      if (Attempt != other.Attempt) return false;
+      if (!object.Equals(JobHolder, other.JobHolder)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4067,6 +4345,9 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       if (key_ != null) hash ^= Key.GetHashCode();
       if (SentAtUnixMs != 0L) hash ^= SentAtUnixMs.GetHashCode();
       if (LimitExceeded != false) hash ^= LimitExceeded.GetHashCode();
+      if (JobId.Length != 0) hash ^= JobId.GetHashCode();
+      if (Attempt != 0) hash ^= Attempt.GetHashCode();
+      if (jobHolder_ != null) hash ^= JobHolder.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4133,6 +4414,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
         output.WriteRawTag(96);
         output.WriteBool(LimitExceeded);
       }
+      if (JobId.Length != 0) {
+        output.WriteRawTag(106);
+        output.WriteString(JobId);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(112);
+        output.WriteUInt32(Attempt);
+      }
+      if (jobHolder_ != null) {
+        output.WriteRawTag(122);
+        output.WriteMessage(JobHolder);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4191,6 +4484,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
         output.WriteRawTag(96);
         output.WriteBool(LimitExceeded);
       }
+      if (JobId.Length != 0) {
+        output.WriteRawTag(106);
+        output.WriteString(JobId);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(112);
+        output.WriteUInt32(Attempt);
+      }
+      if (jobHolder_ != null) {
+        output.WriteRawTag(122);
+        output.WriteMessage(JobHolder);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4236,6 +4541,15 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
       if (LimitExceeded != false) {
         size += 1 + 1;
+      }
+      if (JobId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(JobId);
+      }
+      if (Attempt != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Attempt);
+      }
+      if (jobHolder_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(JobHolder);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -4287,6 +4601,18 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
       }
       if (other.LimitExceeded != false) {
         LimitExceeded = other.LimitExceeded;
+      }
+      if (other.JobId.Length != 0) {
+        JobId = other.JobId;
+      }
+      if (other.Attempt != 0) {
+        Attempt = other.Attempt;
+      }
+      if (other.jobHolder_ != null) {
+        if (jobHolder_ == null) {
+          JobHolder = new global::Thalmesh.Messaging.Dispatch.V1.JobHolder();
+        }
+        JobHolder.MergeFrom(other.JobHolder);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -4356,6 +4682,21 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
           }
           case 96: {
             LimitExceeded = input.ReadBool();
+            break;
+          }
+          case 106: {
+            JobId = input.ReadString();
+            break;
+          }
+          case 112: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
+          case 122: {
+            if (jobHolder_ == null) {
+              JobHolder = new global::Thalmesh.Messaging.Dispatch.V1.JobHolder();
+            }
+            input.ReadMessage(JobHolder);
             break;
           }
         }
@@ -4428,6 +4769,345 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
             LimitExceeded = input.ReadBool();
             break;
           }
+          case 106: {
+            JobId = input.ReadString();
+            break;
+          }
+          case 112: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
+          case 122: {
+            if (jobHolder_ == null) {
+              JobHolder = new global::Thalmesh.Messaging.Dispatch.V1.JobHolder();
+            }
+            input.ReadMessage(JobHolder);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /**
+   * <summary>
+   *  The order that holds a job on the host (rule H9).
+   * </summary>
+   */
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class JobHolder : pb::IMessage<JobHolder>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<JobHolder> _parser = new pb::MessageParser<JobHolder>(() => new JobHolder());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<JobHolder> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[10]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public JobHolder() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public JobHolder(JobHolder other) : this() {
+      orderId_ = other.orderId_;
+      giverRole_ = other.giverRole_;
+      attempt_ = other.attempt_;
+      state_ = other.state_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public JobHolder Clone() {
+      return new JobHolder(this);
+    }
+
+    /// <summary>Field number for the "order_id" field.</summary>
+    public const int OrderIdFieldNumber = 1;
+    private string orderId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OrderId {
+      get { return orderId_; }
+      set {
+        orderId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "giver_role" field.</summary>
+    public const int GiverRoleFieldNumber = 2;
+    private string giverRole_ = "";
+    /**
+     * <summary>
+     *  The role that gave it.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string GiverRole {
+      get { return giverRole_; }
+      set {
+        giverRole_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "attempt" field.</summary>
+    public const int AttemptFieldNumber = 3;
+    private uint attempt_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Attempt {
+      get { return attempt_; }
+      set {
+        attempt_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "state" field.</summary>
+    public const int StateFieldNumber = 4;
+    private global::Thalmesh.Messaging.Dispatch.V1.OrderState state_ = global::Thalmesh.Messaging.Dispatch.V1.OrderState.Unspecified;
+    /**
+     * <summary>
+     *  Its state when the other order was refused.
+     * </summary>
+     */
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Thalmesh.Messaging.Dispatch.V1.OrderState State {
+      get { return state_; }
+      set {
+        state_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as JobHolder);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(JobHolder other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (OrderId != other.OrderId) return false;
+      if (GiverRole != other.GiverRole) return false;
+      if (Attempt != other.Attempt) return false;
+      if (State != other.State) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (OrderId.Length != 0) hash ^= OrderId.GetHashCode();
+      if (GiverRole.Length != 0) hash ^= GiverRole.GetHashCode();
+      if (Attempt != 0) hash ^= Attempt.GetHashCode();
+      if (State != global::Thalmesh.Messaging.Dispatch.V1.OrderState.Unspecified) hash ^= State.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (OrderId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(OrderId);
+      }
+      if (GiverRole.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GiverRole);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(Attempt);
+      }
+      if (State != global::Thalmesh.Messaging.Dispatch.V1.OrderState.Unspecified) {
+        output.WriteRawTag(32);
+        output.WriteEnum((int) State);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (OrderId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(OrderId);
+      }
+      if (GiverRole.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(GiverRole);
+      }
+      if (Attempt != 0) {
+        output.WriteRawTag(24);
+        output.WriteUInt32(Attempt);
+      }
+      if (State != global::Thalmesh.Messaging.Dispatch.V1.OrderState.Unspecified) {
+        output.WriteRawTag(32);
+        output.WriteEnum((int) State);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (OrderId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OrderId);
+      }
+      if (GiverRole.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(GiverRole);
+      }
+      if (Attempt != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Attempt);
+      }
+      if (State != global::Thalmesh.Messaging.Dispatch.V1.OrderState.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) State);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(JobHolder other) {
+      if (other == null) {
+        return;
+      }
+      if (other.OrderId.Length != 0) {
+        OrderId = other.OrderId;
+      }
+      if (other.GiverRole.Length != 0) {
+        GiverRole = other.GiverRole;
+      }
+      if (other.Attempt != 0) {
+        Attempt = other.Attempt;
+      }
+      if (other.State != global::Thalmesh.Messaging.Dispatch.V1.OrderState.Unspecified) {
+        State = other.State;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            OrderId = input.ReadString();
+            break;
+          }
+          case 18: {
+            GiverRole = input.ReadString();
+            break;
+          }
+          case 24: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            State = (global::Thalmesh.Messaging.Dispatch.V1.OrderState) input.ReadEnum();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            OrderId = input.ReadString();
+            break;
+          }
+          case 18: {
+            GiverRole = input.ReadString();
+            break;
+          }
+          case 24: {
+            Attempt = input.ReadUInt32();
+            break;
+          }
+          case 32: {
+            State = (global::Thalmesh.Messaging.Dispatch.V1.OrderState) input.ReadEnum();
+            break;
+          }
         }
       }
     }
@@ -4458,7 +5138,7 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4700,7 +5380,7 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5148,7 +5828,7 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5557,7 +6237,7 @@ namespace Thalmesh.Messaging.Dispatch.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Thalmesh.Messaging.Dispatch.V1.DispatchReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

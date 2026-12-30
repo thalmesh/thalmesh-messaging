@@ -151,7 +151,8 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
   case clock // = 2
   case unknownAction // = 3
 
-  /// Malformed: not_after or issued_at 0, no full commit id, a task missing.
+  /// Malformed: not_after or issued_at 0, no valid job_id, attempt 0, no full
+  /// commit id, a task missing.
   case invalid // = 4
 
   /// The host's own condition for the action does not hold.
@@ -162,6 +163,10 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
 
   /// The claim changed, or the sender was revoked, before it started.
   case claim // = 7
+
+  /// Another order holds the job on this host (rule H9). It says nothing against
+  /// the host, and it does not mean that the job did not run.
+  case duplicateJob // = 8
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -178,6 +183,7 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
     case 5: self = .condition
     case 6: self = .busy
     case 7: self = .claim
+    case 8: self = .duplicateJob
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -192,6 +198,7 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
     case .condition: return 5
     case .busy: return 6
     case .claim: return 7
+    case .duplicateJob: return 8
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -206,6 +213,7 @@ public nonisolated enum TMDispatchRefusalReason: SwiftProtobuf.Enum, Swift.CaseI
     .condition,
     .busy,
     .claim,
+    .duplicateJob,
   ]
 
 }
@@ -438,6 +446,11 @@ public nonisolated struct TMDispatchOpenOrder: Sendable {
   /// 0 while it waits.
   public var startedAtUnixMs: Int64 = 0
 
+  /// Order.job_id and attempt; empty and 0 for an order another role gave.
+  public var jobID: String = String()
+
+  public var attempt: UInt32 = 0
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -555,6 +568,27 @@ public nonisolated struct TMDispatchOrder: @unchecked Sendable {
     set {_uniqueStorage()._claimEpoch = newValue}
   }
 
+  /// The job this order is for: 32 lower-case hex digits, made by the submitter
+  /// from 16 random bytes. Must be set, for every action.
+  public var jobID: String {
+    get {_storage._jobID}
+    set {_uniqueStorage()._jobID = newValue}
+  }
+
+  /// Which attempt at the job this is, from 1. The host takes each at most once,
+  /// and a higher one only after LOST (rules H9 and P7).
+  public var attempt: UInt32 {
+    get {_storage._attempt}
+    set {_uniqueStorage()._attempt = newValue}
+  }
+
+  /// Set when this job deliberately repeats an earlier one: that job's job_id.
+  /// For people and logs; no rule depends on it.
+  public var rerunOf: String {
+    get {_storage._rerunOf}
+    set {_uniqueStorage()._rerunOf = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -626,54 +660,129 @@ public nonisolated struct TMDispatchTaskRun: Sendable {
 /// A final result is repeated until the giver confirms it (ResultAck): in the
 /// heartbeat while the host follows the giver, otherwise as this message every
 /// 5 minutes. It is given up when its ledger entry ends (rule H2).
-public nonisolated struct TMDispatchOrderResult: Sendable {
+public nonisolated struct TMDispatchOrderResult: @unchecked Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var orderID: String {
+    get {_storage._orderID}
+    set {_uniqueStorage()._orderID = newValue}
+  }
+
+  public var state: TMDispatchOrderState {
+    get {_storage._state}
+    set {_uniqueStorage()._state = newValue}
+  }
+
+  /// Set for REFUSED.
+  public var refusal: TMDispatchRefusalReason {
+    get {_storage._refusal}
+    set {_uniqueStorage()._refusal = newValue}
+  }
+
+  /// Text for people.
+  public var detail: String {
+    get {_storage._detail}
+    set {_uniqueStorage()._detail = newValue}
+  }
+
+  /// The rest is set for FINISHED, as far as the host knows it.
+  public var exitCode: Int32 {
+    get {_storage._exitCode}
+    set {_uniqueStorage()._exitCode = newValue}
+  }
+
+  public var durationMs: UInt64 {
+    get {_storage._durationMs}
+    set {_uniqueStorage()._durationMs = newValue}
+  }
+
+  public var peakMemoryBytes: UInt64 {
+    get {_storage._peakMemoryBytes}
+    set {_uniqueStorage()._peakMemoryBytes = newValue}
+  }
+
+  public var cpuMs: UInt64 {
+    get {_storage._cpuMs}
+    set {_uniqueStorage()._cpuMs = newValue}
+  }
+
+  /// Where the log stays on the host; logs are not uploaded.
+  public var logRef: String {
+    get {_storage._logRef}
+    set {_uniqueStorage()._logRef = newValue}
+  }
+
+  /// Set for "task.run", so that a holder that did not place the order can
+  /// still learn from it.
+  public var key: TMDispatchTaskKey {
+    get {_storage._key ?? TMDispatchTaskKey()}
+    set {_uniqueStorage()._key = newValue}
+  }
+  /// Returns true if `key` has been explicitly set.
+  public var hasKey: Bool {_storage._key != nil}
+  /// Clears the value of `key`. Subsequent reads from it will return its default value.
+  public mutating func clearKey() {_uniqueStorage()._key = nil}
+
+  public var sentAtUnixMs: Int64 {
+    get {_storage._sentAtUnixMs}
+    set {_uniqueStorage()._sentAtUnixMs = newValue}
+  }
+
+  /// The host stopped it at a limit of time or memory; exit_code says nothing.
+  public var limitExceeded: Bool {
+    get {_storage._limitExceeded}
+    set {_uniqueStorage()._limitExceeded = newValue}
+  }
+
+  /// Order.job_id and attempt.
+  public var jobID: String {
+    get {_storage._jobID}
+    set {_uniqueStorage()._jobID = newValue}
+  }
+
+  public var attempt: UInt32 {
+    get {_storage._attempt}
+    set {_uniqueStorage()._attempt = newValue}
+  }
+
+  /// Set for DUPLICATE_JOB.
+  public var jobHolder: TMDispatchJobHolder {
+    get {_storage._jobHolder ?? TMDispatchJobHolder()}
+    set {_uniqueStorage()._jobHolder = newValue}
+  }
+  /// Returns true if `jobHolder` has been explicitly set.
+  public var hasJobHolder: Bool {_storage._jobHolder != nil}
+  /// Clears the value of `jobHolder`. Subsequent reads from it will return its default value.
+  public mutating func clearJobHolder() {_uniqueStorage()._jobHolder = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+/// The order that holds a job on the host (rule H9).
+public nonisolated struct TMDispatchJobHolder: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   public var orderID: String = String()
 
+  /// The role that gave it.
+  public var giverRole: String = String()
+
+  public var attempt: UInt32 = 0
+
+  /// Its state when the other order was refused.
   public var state: TMDispatchOrderState = .unspecified
-
-  /// Set for REFUSED.
-  public var refusal: TMDispatchRefusalReason = .unspecified
-
-  /// Text for people.
-  public var detail: String = String()
-
-  /// The rest is set for FINISHED, as far as the host knows it.
-  public var exitCode: Int32 = 0
-
-  public var durationMs: UInt64 = 0
-
-  public var peakMemoryBytes: UInt64 = 0
-
-  public var cpuMs: UInt64 = 0
-
-  /// Where the log stays on the host; logs are not uploaded.
-  public var logRef: String = String()
-
-  /// Set for "task.run", so that a holder that did not place the order can
-  /// still learn from it.
-  public var key: TMDispatchTaskKey {
-    get {_key ?? TMDispatchTaskKey()}
-    set {_key = newValue}
-  }
-  /// Returns true if `key` has been explicitly set.
-  public var hasKey: Bool {self._key != nil}
-  /// Clears the value of `key`. Subsequent reads from it will return its default value.
-  public mutating func clearKey() {self._key = nil}
-
-  public var sentAtUnixMs: Int64 = 0
-
-  /// The host stopped it at a limit of time or memory; exit_code says nothing.
-  public var limitExceeded: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
-
-  fileprivate var _key: TMDispatchTaskKey? = nil
 }
 
 /// dispatch.result.ack: the scheduler has durably recorded these final results
@@ -808,7 +917,7 @@ nonisolated extension TMDispatchOrderState: SwiftProtobuf._ProtoNameProviding {
 }
 
 nonisolated extension TMDispatchRefusalReason: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0REFUSAL_REASON_UNSPECIFIED\0\u{1}REFUSAL_REASON_EXPIRED\0\u{1}REFUSAL_REASON_CLOCK\0\u{1}REFUSAL_REASON_UNKNOWN_ACTION\0\u{1}REFUSAL_REASON_INVALID\0\u{1}REFUSAL_REASON_CONDITION\0\u{1}REFUSAL_REASON_BUSY\0\u{1}REFUSAL_REASON_CLAIM\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0REFUSAL_REASON_UNSPECIFIED\0\u{1}REFUSAL_REASON_EXPIRED\0\u{1}REFUSAL_REASON_CLOCK\0\u{1}REFUSAL_REASON_UNKNOWN_ACTION\0\u{1}REFUSAL_REASON_INVALID\0\u{1}REFUSAL_REASON_CONDITION\0\u{1}REFUSAL_REASON_BUSY\0\u{1}REFUSAL_REASON_CLAIM\0\u{1}REFUSAL_REASON_DUPLICATE_JOB\0")
 }
 
 nonisolated extension TMDispatchAnswerVerdict: SwiftProtobuf._ProtoNameProviding {
@@ -1070,7 +1179,7 @@ nonisolated extension TMDispatchDeclaredAction: SwiftProtobuf.Message, SwiftProt
 
 nonisolated extension TMDispatchOpenOrder: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".OpenOrder"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}action\0\u{1}key\0\u{3}accepted_at_unix_ms\0\u{3}started_at_unix_ms\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}action\0\u{1}key\0\u{3}accepted_at_unix_ms\0\u{3}started_at_unix_ms\0\u{3}job_id\0\u{1}attempt\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1084,6 +1193,8 @@ nonisolated extension TMDispatchOpenOrder: SwiftProtobuf.Message, SwiftProtobuf.
       case 4: try { try decoder.decodeSingularMessageField(value: &self._key) }()
       case 5: try { try decoder.decodeSingularInt64Field(value: &self.acceptedAtUnixMs) }()
       case 6: try { try decoder.decodeSingularInt64Field(value: &self.startedAtUnixMs) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self.jobID) }()
+      case 8: try { try decoder.decodeSingularUInt32Field(value: &self.attempt) }()
       default: break
       }
     }
@@ -1112,6 +1223,12 @@ nonisolated extension TMDispatchOpenOrder: SwiftProtobuf.Message, SwiftProtobuf.
     if self.startedAtUnixMs != 0 {
       try visitor.visitSingularInt64Field(value: self.startedAtUnixMs, fieldNumber: 6)
     }
+    if !self.jobID.isEmpty {
+      try visitor.visitSingularStringField(value: self.jobID, fieldNumber: 7)
+    }
+    if self.attempt != 0 {
+      try visitor.visitSingularUInt32Field(value: self.attempt, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1122,6 +1239,8 @@ nonisolated extension TMDispatchOpenOrder: SwiftProtobuf.Message, SwiftProtobuf.
     if lhs._key != rhs._key {return false}
     if lhs.acceptedAtUnixMs != rhs.acceptedAtUnixMs {return false}
     if lhs.startedAtUnixMs != rhs.startedAtUnixMs {return false}
+    if lhs.jobID != rhs.jobID {return false}
+    if lhs.attempt != rhs.attempt {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -1208,7 +1327,7 @@ nonisolated extension TMDispatchTarget: SwiftProtobuf.Message, SwiftProtobuf._Me
 
 nonisolated extension TMDispatchOrder: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Order"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}action\0\u{1}task\0\u{1}params\0\u{1}secrets\0\u{3}issued_at_unix_ms\0\u{3}not_after_unix_ms\0\u{3}lease_epoch\0\u{3}claim_epoch\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}action\0\u{1}task\0\u{1}params\0\u{1}secrets\0\u{3}issued_at_unix_ms\0\u{3}not_after_unix_ms\0\u{3}lease_epoch\0\u{3}claim_epoch\0\u{3}job_id\0\u{1}attempt\0\u{3}rerun_of\0")
 
   fileprivate class _StorageClass {
     var _orderID: String = String()
@@ -1220,6 +1339,9 @@ nonisolated extension TMDispatchOrder: SwiftProtobuf.Message, SwiftProtobuf._Mes
     var _notAfterUnixMs: Int64 = 0
     var _leaseEpoch: UInt64 = 0
     var _claimEpoch: UInt64 = 0
+    var _jobID: String = String()
+    var _attempt: UInt32 = 0
+    var _rerunOf: String = String()
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1239,6 +1361,9 @@ nonisolated extension TMDispatchOrder: SwiftProtobuf.Message, SwiftProtobuf._Mes
       _notAfterUnixMs = source._notAfterUnixMs
       _leaseEpoch = source._leaseEpoch
       _claimEpoch = source._claimEpoch
+      _jobID = source._jobID
+      _attempt = source._attempt
+      _rerunOf = source._rerunOf
     }
   }
 
@@ -1266,6 +1391,9 @@ nonisolated extension TMDispatchOrder: SwiftProtobuf.Message, SwiftProtobuf._Mes
         case 7: try { try decoder.decodeSingularInt64Field(value: &_storage._notAfterUnixMs) }()
         case 8: try { try decoder.decodeSingularUInt64Field(value: &_storage._leaseEpoch) }()
         case 9: try { try decoder.decodeSingularUInt64Field(value: &_storage._claimEpoch) }()
+        case 10: try { try decoder.decodeSingularStringField(value: &_storage._jobID) }()
+        case 11: try { try decoder.decodeSingularUInt32Field(value: &_storage._attempt) }()
+        case 12: try { try decoder.decodeSingularStringField(value: &_storage._rerunOf) }()
         default: break
         }
       }
@@ -1305,6 +1433,15 @@ nonisolated extension TMDispatchOrder: SwiftProtobuf.Message, SwiftProtobuf._Mes
       if _storage._claimEpoch != 0 {
         try visitor.visitSingularUInt64Field(value: _storage._claimEpoch, fieldNumber: 9)
       }
+      if !_storage._jobID.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._jobID, fieldNumber: 10)
+      }
+      if _storage._attempt != 0 {
+        try visitor.visitSingularUInt32Field(value: _storage._attempt, fieldNumber: 11)
+      }
+      if !_storage._rerunOf.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._rerunOf, fieldNumber: 12)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1323,6 +1460,9 @@ nonisolated extension TMDispatchOrder: SwiftProtobuf.Message, SwiftProtobuf._Mes
         if _storage._notAfterUnixMs != rhs_storage._notAfterUnixMs {return false}
         if _storage._leaseEpoch != rhs_storage._leaseEpoch {return false}
         if _storage._claimEpoch != rhs_storage._claimEpoch {return false}
+        if _storage._jobID != rhs_storage._jobID {return false}
+        if _storage._attempt != rhs_storage._attempt {return false}
+        if _storage._rerunOf != rhs_storage._rerunOf {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -1433,7 +1573,175 @@ nonisolated extension TMDispatchTaskRun: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".OrderResult"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}state\0\u{1}refusal\0\u{1}detail\0\u{3}exit_code\0\u{3}duration_ms\0\u{3}peak_memory_bytes\0\u{3}cpu_ms\0\u{3}log_ref\0\u{1}key\0\u{3}sent_at_unix_ms\0\u{3}limit_exceeded\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}state\0\u{1}refusal\0\u{1}detail\0\u{3}exit_code\0\u{3}duration_ms\0\u{3}peak_memory_bytes\0\u{3}cpu_ms\0\u{3}log_ref\0\u{1}key\0\u{3}sent_at_unix_ms\0\u{3}limit_exceeded\0\u{3}job_id\0\u{1}attempt\0\u{3}job_holder\0")
+
+  fileprivate class _StorageClass {
+    var _orderID: String = String()
+    var _state: TMDispatchOrderState = .unspecified
+    var _refusal: TMDispatchRefusalReason = .unspecified
+    var _detail: String = String()
+    var _exitCode: Int32 = 0
+    var _durationMs: UInt64 = 0
+    var _peakMemoryBytes: UInt64 = 0
+    var _cpuMs: UInt64 = 0
+    var _logRef: String = String()
+    var _key: TMDispatchTaskKey? = nil
+    var _sentAtUnixMs: Int64 = 0
+    var _limitExceeded: Bool = false
+    var _jobID: String = String()
+    var _attempt: UInt32 = 0
+    var _jobHolder: TMDispatchJobHolder? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _orderID = source._orderID
+      _state = source._state
+      _refusal = source._refusal
+      _detail = source._detail
+      _exitCode = source._exitCode
+      _durationMs = source._durationMs
+      _peakMemoryBytes = source._peakMemoryBytes
+      _cpuMs = source._cpuMs
+      _logRef = source._logRef
+      _key = source._key
+      _sentAtUnixMs = source._sentAtUnixMs
+      _limitExceeded = source._limitExceeded
+      _jobID = source._jobID
+      _attempt = source._attempt
+      _jobHolder = source._jobHolder
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._orderID) }()
+        case 2: try { try decoder.decodeSingularEnumField(value: &_storage._state) }()
+        case 3: try { try decoder.decodeSingularEnumField(value: &_storage._refusal) }()
+        case 4: try { try decoder.decodeSingularStringField(value: &_storage._detail) }()
+        case 5: try { try decoder.decodeSingularInt32Field(value: &_storage._exitCode) }()
+        case 6: try { try decoder.decodeSingularUInt64Field(value: &_storage._durationMs) }()
+        case 7: try { try decoder.decodeSingularUInt64Field(value: &_storage._peakMemoryBytes) }()
+        case 8: try { try decoder.decodeSingularUInt64Field(value: &_storage._cpuMs) }()
+        case 9: try { try decoder.decodeSingularStringField(value: &_storage._logRef) }()
+        case 10: try { try decoder.decodeSingularMessageField(value: &_storage._key) }()
+        case 11: try { try decoder.decodeSingularInt64Field(value: &_storage._sentAtUnixMs) }()
+        case 12: try { try decoder.decodeSingularBoolField(value: &_storage._limitExceeded) }()
+        case 13: try { try decoder.decodeSingularStringField(value: &_storage._jobID) }()
+        case 14: try { try decoder.decodeSingularUInt32Field(value: &_storage._attempt) }()
+        case 15: try { try decoder.decodeSingularMessageField(value: &_storage._jobHolder) }()
+        default: break
+        }
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      if !_storage._orderID.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._orderID, fieldNumber: 1)
+      }
+      if _storage._state != .unspecified {
+        try visitor.visitSingularEnumField(value: _storage._state, fieldNumber: 2)
+      }
+      if _storage._refusal != .unspecified {
+        try visitor.visitSingularEnumField(value: _storage._refusal, fieldNumber: 3)
+      }
+      if !_storage._detail.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._detail, fieldNumber: 4)
+      }
+      if _storage._exitCode != 0 {
+        try visitor.visitSingularInt32Field(value: _storage._exitCode, fieldNumber: 5)
+      }
+      if _storage._durationMs != 0 {
+        try visitor.visitSingularUInt64Field(value: _storage._durationMs, fieldNumber: 6)
+      }
+      if _storage._peakMemoryBytes != 0 {
+        try visitor.visitSingularUInt64Field(value: _storage._peakMemoryBytes, fieldNumber: 7)
+      }
+      if _storage._cpuMs != 0 {
+        try visitor.visitSingularUInt64Field(value: _storage._cpuMs, fieldNumber: 8)
+      }
+      if !_storage._logRef.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._logRef, fieldNumber: 9)
+      }
+      try { if let v = _storage._key {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 10)
+      } }()
+      if _storage._sentAtUnixMs != 0 {
+        try visitor.visitSingularInt64Field(value: _storage._sentAtUnixMs, fieldNumber: 11)
+      }
+      if _storage._limitExceeded != false {
+        try visitor.visitSingularBoolField(value: _storage._limitExceeded, fieldNumber: 12)
+      }
+      if !_storage._jobID.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._jobID, fieldNumber: 13)
+      }
+      if _storage._attempt != 0 {
+        try visitor.visitSingularUInt32Field(value: _storage._attempt, fieldNumber: 14)
+      }
+      try { if let v = _storage._jobHolder {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 15)
+      } }()
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: TMDispatchOrderResult, rhs: TMDispatchOrderResult) -> Bool {
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._orderID != rhs_storage._orderID {return false}
+        if _storage._state != rhs_storage._state {return false}
+        if _storage._refusal != rhs_storage._refusal {return false}
+        if _storage._detail != rhs_storage._detail {return false}
+        if _storage._exitCode != rhs_storage._exitCode {return false}
+        if _storage._durationMs != rhs_storage._durationMs {return false}
+        if _storage._peakMemoryBytes != rhs_storage._peakMemoryBytes {return false}
+        if _storage._cpuMs != rhs_storage._cpuMs {return false}
+        if _storage._logRef != rhs_storage._logRef {return false}
+        if _storage._key != rhs_storage._key {return false}
+        if _storage._sentAtUnixMs != rhs_storage._sentAtUnixMs {return false}
+        if _storage._limitExceeded != rhs_storage._limitExceeded {return false}
+        if _storage._jobID != rhs_storage._jobID {return false}
+        if _storage._attempt != rhs_storage._attempt {return false}
+        if _storage._jobHolder != rhs_storage._jobHolder {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".JobHolder"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}attempt\0\u{1}state\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1442,79 +1750,35 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
       // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self.orderID) }()
-      case 2: try { try decoder.decodeSingularEnumField(value: &self.state) }()
-      case 3: try { try decoder.decodeSingularEnumField(value: &self.refusal) }()
-      case 4: try { try decoder.decodeSingularStringField(value: &self.detail) }()
-      case 5: try { try decoder.decodeSingularInt32Field(value: &self.exitCode) }()
-      case 6: try { try decoder.decodeSingularUInt64Field(value: &self.durationMs) }()
-      case 7: try { try decoder.decodeSingularUInt64Field(value: &self.peakMemoryBytes) }()
-      case 8: try { try decoder.decodeSingularUInt64Field(value: &self.cpuMs) }()
-      case 9: try { try decoder.decodeSingularStringField(value: &self.logRef) }()
-      case 10: try { try decoder.decodeSingularMessageField(value: &self._key) }()
-      case 11: try { try decoder.decodeSingularInt64Field(value: &self.sentAtUnixMs) }()
-      case 12: try { try decoder.decodeSingularBoolField(value: &self.limitExceeded) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.giverRole) }()
+      case 3: try { try decoder.decodeSingularUInt32Field(value: &self.attempt) }()
+      case 4: try { try decoder.decodeSingularEnumField(value: &self.state) }()
       default: break
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
     if !self.orderID.isEmpty {
       try visitor.visitSingularStringField(value: self.orderID, fieldNumber: 1)
     }
+    if !self.giverRole.isEmpty {
+      try visitor.visitSingularStringField(value: self.giverRole, fieldNumber: 2)
+    }
+    if self.attempt != 0 {
+      try visitor.visitSingularUInt32Field(value: self.attempt, fieldNumber: 3)
+    }
     if self.state != .unspecified {
-      try visitor.visitSingularEnumField(value: self.state, fieldNumber: 2)
-    }
-    if self.refusal != .unspecified {
-      try visitor.visitSingularEnumField(value: self.refusal, fieldNumber: 3)
-    }
-    if !self.detail.isEmpty {
-      try visitor.visitSingularStringField(value: self.detail, fieldNumber: 4)
-    }
-    if self.exitCode != 0 {
-      try visitor.visitSingularInt32Field(value: self.exitCode, fieldNumber: 5)
-    }
-    if self.durationMs != 0 {
-      try visitor.visitSingularUInt64Field(value: self.durationMs, fieldNumber: 6)
-    }
-    if self.peakMemoryBytes != 0 {
-      try visitor.visitSingularUInt64Field(value: self.peakMemoryBytes, fieldNumber: 7)
-    }
-    if self.cpuMs != 0 {
-      try visitor.visitSingularUInt64Field(value: self.cpuMs, fieldNumber: 8)
-    }
-    if !self.logRef.isEmpty {
-      try visitor.visitSingularStringField(value: self.logRef, fieldNumber: 9)
-    }
-    try { if let v = self._key {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 10)
-    } }()
-    if self.sentAtUnixMs != 0 {
-      try visitor.visitSingularInt64Field(value: self.sentAtUnixMs, fieldNumber: 11)
-    }
-    if self.limitExceeded != false {
-      try visitor.visitSingularBoolField(value: self.limitExceeded, fieldNumber: 12)
+      try visitor.visitSingularEnumField(value: self.state, fieldNumber: 4)
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
-  public static func ==(lhs: TMDispatchOrderResult, rhs: TMDispatchOrderResult) -> Bool {
+  public static func ==(lhs: TMDispatchJobHolder, rhs: TMDispatchJobHolder) -> Bool {
     if lhs.orderID != rhs.orderID {return false}
+    if lhs.giverRole != rhs.giverRole {return false}
+    if lhs.attempt != rhs.attempt {return false}
     if lhs.state != rhs.state {return false}
-    if lhs.refusal != rhs.refusal {return false}
-    if lhs.detail != rhs.detail {return false}
-    if lhs.exitCode != rhs.exitCode {return false}
-    if lhs.durationMs != rhs.durationMs {return false}
-    if lhs.peakMemoryBytes != rhs.peakMemoryBytes {return false}
-    if lhs.cpuMs != rhs.cpuMs {return false}
-    if lhs.logRef != rhs.logRef {return false}
-    if lhs._key != rhs._key {return false}
-    if lhs.sentAtUnixMs != rhs.sentAtUnixMs {return false}
-    if lhs.limitExceeded != rhs.limitExceeded {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -21,6 +21,10 @@ syntax = "proto3";
 //   ledger  the host's durable record of orders, keyed by (giver, order_id).
 //           It survives a restart. A host whose disk can be rolled back (a VM
 //           snapshot) keeps it elsewhere or starts a new one after a restore.
+//   job     what a submitter wants done once. It has one job_id, whichever
+//           scheduler places it and under however many order_ids.
+//   attempt how often the job was placed, counting only up from an attempt
+//           that was LOST. The first is 1.
 //
 // Clocks: scheduler and host may differ by 30 seconds. Machines with a time
 // service are well inside that; it is one heartbeat interval, so a host whose
@@ -60,8 +64,8 @@ syntax = "proto3";
 //       a ledger, so no new order falls into that time.
 //   H4. Refuse it when not_after or issued_at is 0, issued_at is more than 30
 //       seconds ahead of the host's clock, not_after is more than 7 days after
-//       issued_at, the action is not declared, or the message is malformed for
-//       it.
+//       issued_at, the action is not declared, job_id is not 32 lower-case hex
+//       digits, attempt is 0, or the message is malformed for it.
 //   H5. The deadline is the smaller of not_after and issued_at + the action's
 //       max_age_seconds, with no tolerance added. An order without room waits,
 //       or is refused as BUSY if the host lets no more orders wait. One that
@@ -78,8 +82,23 @@ syntax = "proto3";
 //       the normal course.
 //   H8. Every started order has a time limit, the host's own if the order sets
 //       none, so none stays open for ever.
+//   H9. An order that passed H4 claims its job, in the same durable write that
+//       accepts it. The key is (scope, job_id), whichever role gave the order.
+//       The entries that hold the job are those of its orders that did not end
+//       as REFUSED: a refused order did not act and claims nothing, so the
+//       same attempt may come again in a new order. The order is taken when
+//       no entry holds the job, or when its attempt is higher than that of
+//       every entry that does, all of these ended as LOST, and nothing they
+//       started still runs. That includes a process that outlived the host
+//       program; a host that cannot show that it is gone counts it as running.
+//       So after FINISHED or CANCELLED no attempt of the job is taken again.
+//       Any other order ends as REFUSED with DUPLICATE_JOB and names the entry
+//       with the highest attempt (JobHolder).
+//       A claim lives as long as its ledger entry: on disk, also across a
+//       restart of the host, for the 7 days of rule H2.
 // Every state that ends an order is final for its order_id. Only REFUSED
-// proves that the host did not act.
+// proves that the host did not act on that order. With DUPLICATE_JOB another
+// order did, or may still.
 //
 // The scheduler:
 //   P1. Place nothing on a host unless its newest heartbeat was sent at most
@@ -108,6 +127,42 @@ syntax = "proto3";
 //       move forward; anything after a final state is ignored but confirmed.
 //       A final state from the host replaces a LOST that the scheduler
 //       concluded itself.
+//   P6. Place a job again under the same attempt, on this host or another, only
+//       when its last order ended as REFUSED for another reason than
+//       DUPLICATE_JOB, or counts as never run (rule P4). After DUPLICATE_JOB
+//       the state of the order it names counts, as if it were the scheduler's
+//       own. The refusal alone is never a reason to raise the attempt.
+//   P7. Raise the attempt, by 1, only when the last one is LOST and the
+//       submitter allowed another. The default is that it did not. A submitter
+//       does not allow it for a job that deploys, publishes or otherwise must
+//       not run twice: LOST means that it may have run, and on a host that is
+//       only cut off it may still be running. The permission is not in any
+//       message. A scheduler that does not have it from the submitter itself,
+//       such as a new holder of the role, treats it as not given.
+//   P8. Never place a job later than 7 days after it was submitted. Every claim
+//       of it lasts at least that long.
+//   P9. A scheduler that has just taken the role places nothing for 90
+//       seconds. A job that a heartbeat then lists, open or unconfirmed, is
+//       taken over with its order and attempt, and not placed.
+//
+// Jobs:
+//   - job_id is 16 bytes from a cryptographic random source, so nobody can
+//     guess one and block a job by claiming it first. Only an order that
+//     passed the sender check claims anything, and whoever can send one can
+//     run anything the host declares. A job_id is not a secret after that:
+//     everyone who held the role may know it.
+//   - It is not bound to the submitter. Today a job can be handed in only on
+//     the scheduler's own node, so the scheduler is the only one that brings in
+//     job_ids. A message for submitting from another node must bind the two:
+//     the scheduler then refuses a job_id that another node brought in first.
+//   - Handing a job in again with the same job_id asks for its outcome, not for
+//     another run. A deliberate rerun is a new job: a new job_id, with the old
+//     one in rerun_of, and attempt 1.
+//   - What this does not prevent: one host cannot see the claims of another. A
+//     job can run twice when its submitter hands it in to two holders while the
+//     hubs are separated, or to a new holder after the old one confirmed the
+//     result; and also when the host lost its ledger, because the claims went
+//     with it.
 //
 // Another transport that gives orders to the same host is bound by the same
 // rules. It uses the same order_id, issued_at and not_after and the same
@@ -195,6 +250,9 @@ message OpenOrder {
   int64 accepted_at_unix_ms = 5;
   // 0 while it waits.
   int64 started_at_unix_ms = 6;
+  // Order.job_id and attempt; empty and 0 for an order another role gave.
+  string job_id = 7;
+  uint32 attempt = 8;
 }
 
 // What a task is: a repo and a target the repo declares. Raw command text is
@@ -244,6 +302,15 @@ message Order {
   uint64 lease_epoch = 8;
   // The epoch of the host's claim.
   uint64 claim_epoch = 9;
+  // The job this order is for: 32 lower-case hex digits, made by the submitter
+  // from 16 random bytes. Must be set, for every action.
+  string job_id = 10;
+  // Which attempt at the job this is, from 1. The host takes each at most once,
+  // and a higher one only after LOST (rules H9 and P7).
+  uint32 attempt = 11;
+  // Set when this job deliberately repeats an earlier one: that job's job_id.
+  // For people and logs; no rule depends on it.
+  string rerun_of = 12;
 }
 
 // A secret handed to one host inside an Order.
@@ -298,6 +365,21 @@ message OrderResult {
   int64 sent_at_unix_ms = 11;
   // The host stopped it at a limit of time or memory; exit_code says nothing.
   bool limit_exceeded = 12;
+  // Order.job_id and attempt.
+  string job_id = 13;
+  uint32 attempt = 14;
+  // Set for DUPLICATE_JOB.
+  JobHolder job_holder = 15;
+}
+
+// The order that holds a job on the host (rule H9).
+message JobHolder {
+  string order_id = 1;
+  // The role that gave it.
+  string giver_role = 2;
+  uint32 attempt = 3;
+  // Its state when the other order was refused.
+  OrderState state = 4;
 }
 
 // ACCEPTED, then STARTED, then one final state. An accepted order can still
@@ -324,7 +406,8 @@ enum RefusalReason {
   // issued_at is too far ahead of the host's clock.
   REFUSAL_REASON_CLOCK = 2;
   REFUSAL_REASON_UNKNOWN_ACTION = 3;
-  // Malformed: not_after or issued_at 0, no full commit id, a task missing.
+  // Malformed: not_after or issued_at 0, no valid job_id, attempt 0, no full
+  // commit id, a task missing.
   REFUSAL_REASON_INVALID = 4;
   // The host's own condition for the action does not hold.
   REFUSAL_REASON_CONDITION = 5;
@@ -332,6 +415,9 @@ enum RefusalReason {
   REFUSAL_REASON_BUSY = 6;
   // The claim changed, or the sender was revoked, before it started.
   REFUSAL_REASON_CLAIM = 7;
+  // Another order holds the job on this host (rule H9). It says nothing against
+  // the host, and it does not mean that the job did not run.
+  REFUSAL_REASON_DUPLICATE_JOB = 8;
 }
 
 // dispatch.result.ack: the scheduler has durably recorded these final results
