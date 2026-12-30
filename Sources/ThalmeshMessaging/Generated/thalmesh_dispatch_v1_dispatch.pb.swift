@@ -86,7 +86,8 @@ public nonisolated enum TMDispatchOrderState: SwiftProtobuf.Enum, Swift.CaseIter
   /// Final. The host did not act, and will not.
   case refused // = 3
 
-  /// Final. It ran to an end; see exit_code.
+  /// Final. It ran to an end, see exit_code; or its work never began, see
+  /// work_not_begun.
   case finished // = 4
 
   /// Final. Stopped, or not started, because of a Cancel. It does not prove
@@ -568,15 +569,17 @@ public nonisolated struct TMDispatchOrder: @unchecked Sendable {
     set {_uniqueStorage()._claimEpoch = newValue}
   }
 
-  /// The job this order is for: 32 lower-case hex digits, made by the submitter
-  /// from 16 random bytes. Must be set, for every action.
+  /// The job this order is for: 16 bytes as 32 lower-case hex digits, random or
+  /// derived from a key outside the mesh (see "Jobs"). Must be set, for every
+  /// action. An action that is no submitted job, such as a power action, gets a
+  /// new random one per decision.
   public var jobID: String {
     get {_storage._jobID}
     set {_uniqueStorage()._jobID = newValue}
   }
 
   /// Which attempt at the job this is, from 1. The host takes each at most once,
-  /// and a higher one only after LOST (rules H9 and P7).
+  /// and a higher one only after LOST or work_not_begun (rules H9 and P7).
   public var attempt: UInt32 {
     get {_storage._attempt}
     set {_uniqueStorage()._attempt = newValue}
@@ -757,6 +760,16 @@ public nonisolated struct TMDispatchOrderResult: @unchecked Sendable {
   /// Clears the value of `jobHolder`. Subsequent reads from it will return its default value.
   public mutating func clearJobHolder() {_uniqueStorage()._jobHolder = nil}
 
+  /// Only with FINISHED; it means nothing with another state. The host started
+  /// the order, but the job's own work never began and never will: the image
+  /// could not be pulled, the VM did not start, a runner ended without having
+  /// been given a job. exit_code then says nothing. The host sets it only when it
+  /// knows this for certain; false means that the work began or may have.
+  public var workNotBegun: Bool {
+    get {_storage._workNotBegun}
+    set {_uniqueStorage()._workNotBegun = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -779,6 +792,9 @@ public nonisolated struct TMDispatchJobHolder: Sendable {
 
   /// Its state when the other order was refused.
   public var state: TMDispatchOrderState = .unspecified
+
+  /// OrderResult.work_not_begun of that order.
+  public var workNotBegun: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -1573,7 +1589,7 @@ nonisolated extension TMDispatchTaskRun: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".OrderResult"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}state\0\u{1}refusal\0\u{1}detail\0\u{3}exit_code\0\u{3}duration_ms\0\u{3}peak_memory_bytes\0\u{3}cpu_ms\0\u{3}log_ref\0\u{1}key\0\u{3}sent_at_unix_ms\0\u{3}limit_exceeded\0\u{3}job_id\0\u{1}attempt\0\u{3}job_holder\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{1}state\0\u{1}refusal\0\u{1}detail\0\u{3}exit_code\0\u{3}duration_ms\0\u{3}peak_memory_bytes\0\u{3}cpu_ms\0\u{3}log_ref\0\u{1}key\0\u{3}sent_at_unix_ms\0\u{3}limit_exceeded\0\u{3}job_id\0\u{1}attempt\0\u{3}job_holder\0\u{3}work_not_begun\0")
 
   fileprivate class _StorageClass {
     var _orderID: String = String()
@@ -1591,6 +1607,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
     var _jobID: String = String()
     var _attempt: UInt32 = 0
     var _jobHolder: TMDispatchJobHolder? = nil
+    var _workNotBegun: Bool = false
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1616,6 +1633,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
       _jobID = source._jobID
       _attempt = source._attempt
       _jobHolder = source._jobHolder
+      _workNotBegun = source._workNotBegun
     }
   }
 
@@ -1649,6 +1667,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
         case 13: try { try decoder.decodeSingularStringField(value: &_storage._jobID) }()
         case 14: try { try decoder.decodeSingularUInt32Field(value: &_storage._attempt) }()
         case 15: try { try decoder.decodeSingularMessageField(value: &_storage._jobHolder) }()
+        case 16: try { try decoder.decodeSingularBoolField(value: &_storage._workNotBegun) }()
         default: break
         }
       }
@@ -1706,6 +1725,9 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
       try { if let v = _storage._jobHolder {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 15)
       } }()
+      if _storage._workNotBegun != false {
+        try visitor.visitSingularBoolField(value: _storage._workNotBegun, fieldNumber: 16)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1730,6 +1752,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
         if _storage._jobID != rhs_storage._jobID {return false}
         if _storage._attempt != rhs_storage._attempt {return false}
         if _storage._jobHolder != rhs_storage._jobHolder {return false}
+        if _storage._workNotBegun != rhs_storage._workNotBegun {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -1741,7 +1764,7 @@ nonisolated extension TMDispatchOrderResult: SwiftProtobuf.Message, SwiftProtobu
 
 nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".JobHolder"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}attempt\0\u{1}state\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}order_id\0\u{3}giver_role\0\u{1}attempt\0\u{1}state\0\u{3}work_not_begun\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1753,6 +1776,7 @@ nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf.
       case 2: try { try decoder.decodeSingularStringField(value: &self.giverRole) }()
       case 3: try { try decoder.decodeSingularUInt32Field(value: &self.attempt) }()
       case 4: try { try decoder.decodeSingularEnumField(value: &self.state) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self.workNotBegun) }()
       default: break
       }
     }
@@ -1771,6 +1795,9 @@ nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf.
     if self.state != .unspecified {
       try visitor.visitSingularEnumField(value: self.state, fieldNumber: 4)
     }
+    if self.workNotBegun != false {
+      try visitor.visitSingularBoolField(value: self.workNotBegun, fieldNumber: 5)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -1779,6 +1806,7 @@ nonisolated extension TMDispatchJobHolder: SwiftProtobuf.Message, SwiftProtobuf.
     if lhs.giverRole != rhs.giverRole {return false}
     if lhs.attempt != rhs.attempt {return false}
     if lhs.state != rhs.state {return false}
+    if lhs.workNotBegun != rhs.workNotBegun {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

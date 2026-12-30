@@ -28,7 +28,7 @@
 //   job     what a submitter wants done once. It has one job_id, whichever
 //           scheduler places it and under however many order_ids.
 //   attempt how often the job was placed, counting only up from an attempt
-//           that was LOST. The first is 1.
+//           that was LOST or whose work never began. The first is 1.
 //
 // Clocks: scheduler and host may differ by 30 seconds. Machines with a time
 // service are well inside that; it is one heartbeat interval, so a host whose
@@ -94,10 +94,17 @@
 //       no entry holds the job, or when its attempt is higher than that of
 //       every entry that does, all of these ended as LOST, and nothing they
 //       started still runs. That includes a process that outlived the host
-//       program; a host that cannot show that it is gone counts it as running.
-//       So after FINISHED or CANCELLED no attempt of the job is taken again.
+//       program; a host that cannot show that it is gone, or cannot list what
+//       runs, counts it as running. An entry that ended as FINISHED with
+//       work_not_begun counts here like one that is LOST. So after any other
+//       FINISHED, and after CANCELLED, no attempt of the job is taken again.
 //       Any other order ends as REFUSED with DUPLICATE_JOB and names the entry
 //       with the highest attempt (JobHolder).
+//       A reboot is such a proof: the host stores the boot id of the machine
+//       with STARTED, and under another boot id no process of the order is
+//       left on that machine. It proves nothing about what the machine starts
+//       again by itself, such as a container with a restart policy or a VM, nor
+//       about what runs on another machine; the host still has to look there.
 //       A claim lives as long as its ledger entry: on disk, also across a
 //       restart of the host, for the 7 days of rule H2.
 // Every state that ends an order is final for its order_id. Only REFUSED
@@ -136,37 +143,64 @@
 //       DUPLICATE_JOB, or counts as never run (rule P4). After DUPLICATE_JOB
 //       the state of the order it names counts, as if it were the scheduler's
 //       own. The refusal alone is never a reason to raise the attempt.
-//   P7. Raise the attempt, by 1, only when the last one is LOST and the
-//       submitter allowed another. The default is that it did not. A submitter
-//       does not allow it for a job that deploys, publishes or otherwise must
-//       not run twice: LOST means that it may have run, and on a host that is
-//       only cut off it may still be running. The permission is not in any
-//       message. A scheduler that does not have it from the submitter itself,
-//       such as a new holder of the role, treats it as not given.
+//   P7. Raise the attempt, by 1, only in one of two cases.
+//       The last one ended as FINISHED with work_not_begun: this needs no
+//       permission, also for a job that must not run twice, but it never goes
+//       above attempt 5. Then the job has failed, and only the submitter can
+//       ask for it again, as a new job. Without that limit a broken image would
+//       be tried for ever; and because it is a limit on the attempt itself, a
+//       new holder of the role keeps to it without knowing the earlier ones.
+//       Or the last one is LOST and the submitter allowed another. The default
+//       is that it did not. A submitter does not allow it for a job that
+//       deploys, publishes or otherwise must not run twice: LOST means that it
+//       may have run, and on a host that is only cut off it may still be
+//       running. The permission is not in any message. A scheduler that does
+//       not have it from the submitter itself, such as a new holder of the
+//       role, treats it as not given.
 //   P8. Never place a job later than 7 days after it was submitted. Every claim
-//       of it lasts at least that long.
+//       of it lasts at least that long. A job with a derived job_id counts as
+//       submitted when the event outside the mesh happened, not when this
+//       scheduler heard of it.
 //   P9. A scheduler that has just taken the role places nothing for 90
 //       seconds. A job that a heartbeat then lists, open or unconfirmed, is
 //       taken over with its order and attempt, and not placed.
+//       A scheduler that comes back after its own restart has not just taken
+//       the role when it still holds it under the same lease_epoch and has its
+//       own durable record, in which it wrote every order before it sent it.
+//       It only waits out what was left of an earlier wait. A record restored
+//       from a backup is not such a record.
 //
 // Jobs:
-//   - job_id is 16 bytes from a cryptographic random source, so nobody can
-//     guess one and block a job by claiming it first. Only an order that
-//     passed the sender check claims anything, and whoever can send one can
-//     run anything the host declares. A job_id is not a secret after that:
+//   - job_id is 16 bytes, made in one of two ways. The host cannot tell them
+//     apart and treats them alike.
+//     Random: from a cryptographic random source, once per job.
+//     Derived: for a job that has a unique key outside the mesh, such as one
+//     that a webhook announces. Two holders that both hear of it must arrive at
+//     the same job_id, so it is the first 16 bytes of
+//       SHA-256("thalmesh.dispatch.v1.job" || 0x00 || scope || 0x00 || key)
+//     with scope and key in UTF-8. A scope never contains 0x00, so the two
+//     cannot run into each other. The key is not empty, begins with the name of
+//     its source, and keeps its own parts apart, e.g.
+//     "webhook:<repo>:<job id>:<run attempt>". Every holder must build it in
+//     the same way. testdata/dispatch.json has vectors.
+//   - A derived job_id can be guessed. That gives nobody anything: only an
+//     order that passed the sender check claims a job, and whoever can send one
+//     can run anything the host declares. A random one is no secret either:
 //     everyone who held the role may know it.
 //   - It is not bound to the submitter. Today a job can be handed in only on
 //     the scheduler's own node, so the scheduler is the only one that brings in
 //     job_ids. A message for submitting from another node must bind the two:
-//     the scheduler then refuses a job_id that another node brought in first.
+//     the scheduler then refuses a job_id that another node brought in first,
+//     and lets no node block a derived one by bringing it in early.
 //   - Handing a job in again with the same job_id asks for its outcome, not for
 //     another run. A deliberate rerun is a new job: a new job_id, with the old
-//     one in rerun_of, and attempt 1.
+//     one in rerun_of, and attempt 1. For a derived job_id that takes a new key
+//     (a rerun outside the mesh has one, if the key counts them) or a random
+//     job_id.
 //   - What this does not prevent: one host cannot see the claims of another. A
-//     job can run twice when its submitter hands it in to two holders while the
-//     hubs are separated, or to a new holder after the old one confirmed the
-//     result; and also when the host lost its ledger, because the claims went
-//     with it.
+//     job can run twice when two holders get it while the hubs are separated,
+//     or a new holder gets it after the old one confirmed the result; and also
+//     when the host lost its ledger, because the claims went with it.
 //
 // Another transport that gives orders to the same host is bound by the same
 // rules. It uses the same order_id, issued_at and not_after and the same
@@ -259,7 +293,8 @@ const (
 	OrderState_ORDER_STATE_STARTED     OrderState = 2
 	// Final. The host did not act, and will not.
 	OrderState_ORDER_STATE_REFUSED OrderState = 3
-	// Final. It ran to an end; see exit_code.
+	// Final. It ran to an end, see exit_code; or its work never began, see
+	// work_not_begun.
 	OrderState_ORDER_STATE_FINISHED OrderState = 4
 	// Final. Stopped, or not started, because of a Cancel. It does not prove
 	// that the host did not act.
@@ -1005,11 +1040,13 @@ type Order struct {
 	LeaseEpoch uint64 `protobuf:"varint,8,opt,name=lease_epoch,json=leaseEpoch,proto3" json:"lease_epoch,omitempty"`
 	// The epoch of the host's claim.
 	ClaimEpoch uint64 `protobuf:"varint,9,opt,name=claim_epoch,json=claimEpoch,proto3" json:"claim_epoch,omitempty"`
-	// The job this order is for: 32 lower-case hex digits, made by the submitter
-	// from 16 random bytes. Must be set, for every action.
+	// The job this order is for: 16 bytes as 32 lower-case hex digits, random or
+	// derived from a key outside the mesh (see "Jobs"). Must be set, for every
+	// action. An action that is no submitted job, such as a power action, gets a
+	// new random one per decision.
 	JobId string `protobuf:"bytes,10,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
 	// Which attempt at the job this is, from 1. The host takes each at most once,
-	// and a higher one only after LOST (rules H9 and P7).
+	// and a higher one only after LOST or work_not_begun (rules H9 and P7).
 	Attempt uint32 `protobuf:"varint,11,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// Set when this job deliberately repeats an earlier one: that job's job_id.
 	// For people and logs; no rule depends on it.
@@ -1318,7 +1355,13 @@ type OrderResult struct {
 	JobId   string `protobuf:"bytes,13,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
 	Attempt uint32 `protobuf:"varint,14,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// Set for DUPLICATE_JOB.
-	JobHolder     *JobHolder `protobuf:"bytes,15,opt,name=job_holder,json=jobHolder,proto3" json:"job_holder,omitempty"`
+	JobHolder *JobHolder `protobuf:"bytes,15,opt,name=job_holder,json=jobHolder,proto3" json:"job_holder,omitempty"`
+	// Only with FINISHED; it means nothing with another state. The host started
+	// the order, but the job's own work never began and never will: the image
+	// could not be pulled, the VM did not start, a runner ended without having
+	// been given a job. exit_code then says nothing. The host sets it only when it
+	// knows this for certain; false means that the work began or may have.
+	WorkNotBegun  bool `protobuf:"varint,16,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1458,6 +1501,13 @@ func (x *OrderResult) GetJobHolder() *JobHolder {
 	return nil
 }
 
+func (x *OrderResult) GetWorkNotBegun() bool {
+	if x != nil {
+		return x.WorkNotBegun
+	}
+	return false
+}
+
 // The order that holds a job on the host (rule H9).
 type JobHolder struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
@@ -1466,7 +1516,9 @@ type JobHolder struct {
 	GiverRole string `protobuf:"bytes,2,opt,name=giver_role,json=giverRole,proto3" json:"giver_role,omitempty"`
 	Attempt   uint32 `protobuf:"varint,3,opt,name=attempt,proto3" json:"attempt,omitempty"`
 	// Its state when the other order was refused.
-	State         OrderState `protobuf:"varint,4,opt,name=state,proto3,enum=thalmesh.dispatch.v1.OrderState" json:"state,omitempty"`
+	State OrderState `protobuf:"varint,4,opt,name=state,proto3,enum=thalmesh.dispatch.v1.OrderState" json:"state,omitempty"`
+	// OrderResult.work_not_begun of that order.
+	WorkNotBegun  bool `protobuf:"varint,5,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1527,6 +1579,13 @@ func (x *JobHolder) GetState() OrderState {
 		return x.State
 	}
 	return OrderState_ORDER_STATE_UNSPECIFIED
+}
+
+func (x *JobHolder) GetWorkNotBegun() bool {
+	if x != nil {
+		return x.WorkNotBegun
+	}
+	return false
 }
 
 // dispatch.result.ack: the scheduler has durably recorded these final results
@@ -1965,7 +2024,7 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\fmemory_bytes\x18\a \x01(\x04R\vmemoryBytes\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc1\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe7\x04\n" +
 	"\vOrderResult\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x126\n" +
 	"\x05state\x18\x02 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\x12=\n" +
@@ -1984,13 +2043,15 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x06job_id\x18\r \x01(\tR\x05jobId\x12\x18\n" +
 	"\aattempt\x18\x0e \x01(\rR\aattempt\x12>\n" +
 	"\n" +
-	"job_holder\x18\x0f \x01(\v2\x1f.thalmesh.dispatch.v1.JobHolderR\tjobHolder\"\x97\x01\n" +
+	"job_holder\x18\x0f \x01(\v2\x1f.thalmesh.dispatch.v1.JobHolderR\tjobHolder\x12$\n" +
+	"\x0ework_not_begun\x18\x10 \x01(\bR\fworkNotBegun\"\xbd\x01\n" +
 	"\tJobHolder\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
 	"\n" +
 	"giver_role\x18\x02 \x01(\tR\tgiverRole\x12\x18\n" +
 	"\aattempt\x18\x03 \x01(\rR\aattempt\x126\n" +
-	"\x05state\x18\x04 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\"I\n" +
+	"\x05state\x18\x04 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\x12$\n" +
+	"\x0ework_not_begun\x18\x05 \x01(\bR\fworkNotBegun\"I\n" +
 	"\tResultAck\x12\x1b\n" +
 	"\torder_ids\x18\x01 \x03(\tR\borderIds\x12\x1f\n" +
 	"\vlease_epoch\x18\x02 \x01(\x04R\n" +
