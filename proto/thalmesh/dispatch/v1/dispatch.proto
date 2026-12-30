@@ -74,16 +74,18 @@ syntax = "proto3";
 //       no longer names the giver at the order's claim_epoch, the sending
 //       node's key is no longer valid, or the host's own condition for the
 //       action does not hold (e.g. locked, idle). No order overrides a
-//       condition of the host. While nobody can say who holds the role, a
-//       waiting order does not start: it goes on waiting, until its deadline at
-//       the latest (rule H5).
+//       condition of the host. Refuse it also when another node or key holds
+//       the role by then. If none of this applies but nobody can say who holds
+//       the role, it does not start; it waits, until its deadline at the latest
+//       (rule H5).
 //   H7. Write STARTED durably, then act; if the write fails, do not act. After
 //       a restart, an order that is STARTED without a final state is never
-//       acted on again: it ends as FINISHED if the host can prove how it
-//       ended (with work_not_begun, if the host always notes the begin durably
-//       and the note is missing); in that last case as CANCELLED, if a cancel
-//       is on disk; else as LOST. For an action that takes the host down, LOST
-//       is the normal course.
+//       acted on again: it ends as LOST, unless the host can prove how it
+//       ended: then as FINISHED. If the host always writes durably, before the
+//       work can begin, that it is about to, and that note is missing, the work
+//       never began: it ends as CANCELLED if a cancel for it is on disk, else as
+//       FINISHED with work_not_begun. For an action that takes the host down,
+//       LOST is the normal course.
 //   H8. Every started order has a time limit, the host's own if the order sets
 //       none, so none stays open for ever.
 //   H9. An order claims its job in the same durable write that accepts it. The
@@ -508,7 +510,8 @@ enum RefusalReason {
   REFUSAL_REASON_CONDITION = 5;
   // No room, and the host lets no more orders wait.
   REFUSAL_REASON_BUSY = 6;
-  // The claim changed, or the sender was revoked, before it started.
+  // The claim changed, the sender was revoked, or another node or key took the
+  // role, before it started.
   REFUSAL_REASON_CLAIM = 7;
   // Another order holds the job on this host (rule H9). It says nothing against
   // the host, and it does not mean that the job did not run.
@@ -532,7 +535,8 @@ message ResultAck {
 // or issued_at is 0, whose not_after has passed, or whose issued_at is more
 // than 30 seconds ahead. The host's current scheduler may cancel any order,
 // whoever gave it; a former scheduler none. An order that has ended keeps its
-// result, which the host reports again. An unknown order_id is entered as
+// result, which the host reports again. For a STARTED order the host writes the
+// cancel durably before it acks it. An unknown order_id is entered as
 // CANCELLED, so that an order arriving after its cancel does not run. When the
 // order arrives, that entry takes its job_id and attempt and holds the job from
 // then on (rule H9).
