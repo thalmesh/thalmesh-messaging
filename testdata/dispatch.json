@@ -1,0 +1,10 @@
+{
+  "_doc": "Shared vectors for thalmesh.dispatch.v1 (dispatch.proto, 'Jobs'): job_id derived from a scope and a key outside the mesh.",
+  "derived_job_id": [
+    {"scope": "private", "key": "webhook:example/app:123456789:1", "job_id": "f8635c2a1aa7365dd6563994fd2da623"},
+    {"scope": "private", "key": "webhook:example/app:123456789:2", "job_id": "3b4377255a55bdc3a32a5a0927001914"},
+    {"scope": "work", "key": "webhook:example/app:123456789:1", "job_id": "805f4a4968f40b7e6b46bbaaff85f782"},
+    {"scope": "a", "key": "b", "job_id": "9eb5cfc54dc80f5bc59d1eb73f226eed"},
+    {"scope": "ab", "key": "ü ✓", "job_id": "721a9229450723db6143dbffda6828d4"}
+  ]
+}

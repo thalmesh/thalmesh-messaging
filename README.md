@@ -25,7 +25,8 @@ The messages and NATS subjects of thalmesh, with packages for Go, C# and Swift.
 - `testdata/`: shared fixtures. `golden/` holds the same messages encoded by
   each language; every language's tests decode the files of all three
   (`golden/CASES.md`). `subjects.json` holds the expected builder results,
-  `rules.json` the receiver-rule vectors.
+  `rules.json` the receiver-rule vectors, `dispatch.json` the vectors for a
+  job id derived from a key outside the mesh (Go only so far: `rules.DerivedJobID`).
 
 ## Packages
 

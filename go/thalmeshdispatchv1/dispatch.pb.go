@@ -25,6 +25,10 @@
 //   ledger  the host's durable record of orders, keyed by (giver, order_id).
 //           It survives a restart. A host whose disk can be rolled back (a VM
 //           snapshot) keeps it elsewhere or starts a new one after a restore.
+//   job     what a submitter wants done once. It has one job_id, whichever
+//           scheduler places it and under however many order_ids.
+//   attempt the number of the try, from 1. It is raised only after one that was
+//           LOST or whose work never began; a refused order used up none.
 //
 // Clocks: scheduler and host may differ by 30 seconds. Machines with a time
 // service are well inside that; it is one heartbeat interval, so a host whose
@@ -64,8 +68,8 @@
 //       a ledger, so no new order falls into that time.
 //   H4. Refuse it when not_after or issued_at is 0, issued_at is more than 30
 //       seconds ahead of the host's clock, not_after is more than 7 days after
-//       issued_at, the action is not declared, or the message is malformed for
-//       it.
+//       issued_at, the action is not declared, job_id is not 32 lower-case hex
+//       digits, attempt is 0, or the message is malformed for it.
 //   H5. The deadline is the smaller of not_after and issued_at + the action's
 //       max_age_seconds, with no tolerance added. An order without room waits,
 //       or is refused as BUSY if the host lets no more orders wait. One that
@@ -82,8 +86,33 @@
 //       the normal course.
 //   H8. Every started order has a time limit, the host's own if the order sets
 //       none, so none stays open for ever.
+//   H9. An order claims its job in the same durable write that accepts it. The
+//       host checks this before every other reason to refuse, as soon as job_id
+//       and attempt are valid: when another entry holds the job and the order
+//       may not be taken, the reason is DUPLICATE_JOB, whatever else is wrong
+//       with the order. The key is (scope, job_id), whichever role gave the
+//       order. The entries that hold the job are those of its orders that did
+//       not end as REFUSED: a refused order did not act and claims nothing, so
+//       the same attempt may come again in a new order. The order is taken when
+//       no entry holds the job, or when its attempt is higher than that of
+//       every entry that does, all of these ended as LOST, and nothing they
+//       started still runs. That includes a process that outlived the host
+//       program; a host that cannot show that it is gone, or cannot list what
+//       runs, counts it as running. An entry that ended as FINISHED with
+//       work_not_begun counts here like one that is LOST. So after any other
+//       FINISHED, and after CANCELLED, no attempt of the job is taken again.
+//       Any other order ends as REFUSED with DUPLICATE_JOB and names the entry
+//       with the highest attempt (JobHolder).
+//       A reboot is such a proof: the host stores the boot id of the machine
+//       with STARTED, and under another boot id no process of the order is
+//       left on that machine. It proves nothing about what the machine starts
+//       again by itself, such as a container with a restart policy or a VM, nor
+//       about what runs on another machine; the host still has to look there.
+//       A claim lives as long as its ledger entry: on disk, also across a
+//       restart of the host, for the 7 days of rule H2.
 // Every state that ends an order is final for its order_id. Only REFUSED
-// proves that the host did not act.
+// proves that the host did not act on that order. With DUPLICATE_JOB another
+// order did, or may still.
 //
 // The scheduler:
 //   P1. Place nothing on a host unless its newest heartbeat was sent at most
@@ -112,6 +141,104 @@
 //       move forward; anything after a final state is ignored but confirmed.
 //       A final state from the host replaces a LOST that the scheduler
 //       concluded itself.
+//   P6. Place a job again under the same attempt, on this host or another, only
+//       when its last order ended as REFUSED for another reason than
+//       DUPLICATE_JOB, or counts as never run (rule P4). After DUPLICATE_JOB
+//       the state of the order it names counts, as if it were the scheduler's
+//       own. The refusal alone is never a reason to raise the attempt, and the
+//       number of a refused order is used again: the next attempt is one above
+//       the highest whose order did not end as REFUSED, as far as the scheduler
+//       knows. While the order it names is not final, or is LOST or never began
+//       but something of it still runs, the scheduler may ask the same host
+//       again with a new order under the same attempt as the refused one, at
+//       most every 5 minutes. It has to when another role gave the order that
+//       was named, because the result goes only to that role. Such a question
+//       changes nothing by itself: when it counts as never run, or is LOST, the
+//       last known state of the order that was named still counts, and the
+//       scheduler asks again.
+//   P7. Raise the attempt, by 1, only in one of two cases.
+//       The last one ended as FINISHED with work_not_begun: this needs no
+//       permission, also for a job that must not run twice.
+//       Or the last one is LOST and the submitter allowed another. The default
+//       is that it did not. A submitter does not allow it for a job that
+//       deploys, publishes or otherwise must not run twice: LOST means that it
+//       may have run, and on a host that is only cut off it may still be
+//       running. The permission is not in any message. A scheduler that does
+//       not have it from the submitter itself, such as a new holder of the
+//       role, treats it as not given.
+//       No attempt is ever above 5, whatever the reason for raising it, or a
+//       broken image would be tried for ever. After that the job has failed,
+//       and only the submitter can ask for it again, as a new job. A new holder
+//       that learns of an earlier attempt goes on counting from it; one that
+//       learns of none starts at 1.
+//   P8. Never place a job later than 7 days after it was submitted, and set no
+//       not_after later than that. Every claim of it lasts at least that long.
+//       A job with a derived job_id counts as submitted when the event outside
+//       the mesh happened, not when this scheduler heard of it.
+//   P9. A scheduler that has just taken the role places nothing for 90
+//       seconds, and goes on waiting while a host whose newest heartbeat was
+//       sent at most 90 seconds ago reports more_unconfirmed in it. It confirms
+//       results during the wait. A job that a heartbeat lists, open or
+//       unconfirmed, is taken over with its order: from then on it counts as if
+//       this scheduler had placed it, and rules P6 and P7 apply to its end. When
+//       several are listed for one job, then or later, or this scheduler has
+//       placed it too, the highest attempt counts. Among orders with the same
+//       attempt, one that has not ended counts first, then one that ended other
+//       than as REFUSED or with work_not_begun, then one with work_not_begun,
+//       and a REFUSED one last.
+//       Rule P4 does not fit an order that was taken over: it stays open while
+//       heartbeats list it. When no final state came, it is LOST, never "never
+//       run", as soon as a later heartbeat with more_unconfirmed false does not
+//       list it, the ledger_id changed, or 7 days have passed since a heartbeat
+//       last listed it.
+//       A scheduler that comes back after its own restart has not just taken
+//       the role when it still holds it under the same lease_epoch and has its
+//       own durable record. In that it wrote every order before it sent it,
+//       every job it took over when it heard of it, every result before it
+//       confirmed it, and the end of its wait. If the end of the wait is not in
+//       it, the 90 seconds start again; time in which it did not run does not
+//       count. A record restored from a backup is not such a record. For rule
+//       P4 such a restart is no break.
+//
+// Jobs:
+//   - job_id is 16 bytes, made in one of two ways. The host cannot tell them
+//     apart and treats them alike.
+//     Random: from a cryptographic random source, once per job.
+//     Derived: for a job that has a unique key outside the mesh, such as one
+//     that a webhook announces. Two holders that both hear of it must arrive at
+//     the same job_id, so it is the first 16 bytes of
+//       SHA-256("thalmesh.dispatch.v1.job" || 0x00 || scope || 0x00 || key)
+//     with scope and key in UTF-8. A scope never contains 0x00, so the two
+//     cannot run into each other. The key is not empty, begins with the name of
+//     its source, and keeps its own parts apart, e.g.
+//     "webhook:<repo>:<job id>:<run attempt>". Every holder must build it in
+//     the same way. testdata/dispatch.json has vectors.
+//   - A derived job_id can be guessed. That gives nobody anything: only an
+//     order that passed the sender check claims a job, and whoever can send one
+//     can run anything the host declares. A random one is no secret either:
+//     everyone who held the role may know it.
+//   - It is not bound to the submitter. Today a job can be handed in only on
+//     the scheduler's own node, so the scheduler is the only one that brings in
+//     job_ids. A message for submitting from another node must bind the two:
+//     the scheduler then refuses a job_id that another node brought in first,
+//     and lets no node block a derived one by bringing it in early.
+//   - Handing a job in again with the same job_id asks for its outcome, not for
+//     another run. A deliberate rerun is a new job: a new job_id, with the old
+//     one in rerun_of, and attempt 1. For a derived job_id that takes a new key
+//     (a rerun outside the mesh has one, if the key counts them) or a random
+//     job_id.
+//   - What this does not prevent: one host cannot see the claims of another. A
+//     job can run twice, on two hosts,
+//       - when two holders get it while the hubs are separated;
+//       - when a new holder gets it after the old one confirmed the result;
+//       - when a new holder does not hear in its wait from the host that has
+//         the job, or has its newest attempt, because that host is down, cut off
+//         or follows another role by now, or went silent before it had listed
+//         all its results. This holds also for a job that nobody allowed to run
+//         again.
+//     It can run twice on one host that lost its ledger, because the claims
+//     went with it. Work that must never run twice needs a guard of its own
+//     where it takes effect.
 //
 // Another transport that gives orders to the same host is bound by the same
 // rules. It uses the same order_id, issued_at and not_after and the same
@@ -204,7 +331,8 @@ const (
 	OrderState_ORDER_STATE_STARTED     OrderState = 2
 	// Final. The host did not act, and will not.
 	OrderState_ORDER_STATE_REFUSED OrderState = 3
-	// Final. It ran to an end; see exit_code.
+	// Final. It ran to an end, see exit_code; or its work never began, see
+	// work_not_begun.
 	OrderState_ORDER_STATE_FINISHED OrderState = 4
 	// Final. Stopped, or not started, because of a Cancel. It does not prove
 	// that the host did not act.
@@ -271,7 +399,8 @@ const (
 	// issued_at is too far ahead of the host's clock.
 	RefusalReason_REFUSAL_REASON_CLOCK          RefusalReason = 2
 	RefusalReason_REFUSAL_REASON_UNKNOWN_ACTION RefusalReason = 3
-	// Malformed: not_after or issued_at 0, no full commit id, a task missing.
+	// Malformed: not_after or issued_at 0, no valid job_id, attempt 0, no full
+	// commit id, a task missing.
 	RefusalReason_REFUSAL_REASON_INVALID RefusalReason = 4
 	// The host's own condition for the action does not hold.
 	RefusalReason_REFUSAL_REASON_CONDITION RefusalReason = 5
@@ -279,6 +408,9 @@ const (
 	RefusalReason_REFUSAL_REASON_BUSY RefusalReason = 6
 	// The claim changed, or the sender was revoked, before it started.
 	RefusalReason_REFUSAL_REASON_CLAIM RefusalReason = 7
+	// Another order holds the job on this host (rule H9). It says nothing against
+	// the host, and it does not mean that the job did not run.
+	RefusalReason_REFUSAL_REASON_DUPLICATE_JOB RefusalReason = 8
 )
 
 // Enum value maps for RefusalReason.
@@ -292,6 +424,7 @@ var (
 		5: "REFUSAL_REASON_CONDITION",
 		6: "REFUSAL_REASON_BUSY",
 		7: "REFUSAL_REASON_CLAIM",
+		8: "REFUSAL_REASON_DUPLICATE_JOB",
 	}
 	RefusalReason_value = map[string]int32{
 		"REFUSAL_REASON_UNSPECIFIED":    0,
@@ -302,6 +435,7 @@ var (
 		"REFUSAL_REASON_CONDITION":      5,
 		"REFUSAL_REASON_BUSY":           6,
 		"REFUSAL_REASON_CLAIM":          7,
+		"REFUSAL_REASON_DUPLICATE_JOB":  8,
 	}
 )
 
@@ -711,8 +845,11 @@ type OpenOrder struct {
 	AcceptedAtUnixMs int64    `protobuf:"varint,5,opt,name=accepted_at_unix_ms,json=acceptedAtUnixMs,proto3" json:"accepted_at_unix_ms,omitempty"`
 	// 0 while it waits.
 	StartedAtUnixMs int64 `protobuf:"varint,6,opt,name=started_at_unix_ms,json=startedAtUnixMs,proto3" json:"started_at_unix_ms,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Order.job_id and attempt; empty and 0 for an order another role gave.
+	JobId         string `protobuf:"bytes,7,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	Attempt       uint32 `protobuf:"varint,8,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OpenOrder) Reset() {
@@ -783,6 +920,20 @@ func (x *OpenOrder) GetAcceptedAtUnixMs() int64 {
 func (x *OpenOrder) GetStartedAtUnixMs() int64 {
 	if x != nil {
 		return x.StartedAtUnixMs
+	}
+	return 0
+}
+
+func (x *OpenOrder) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *OpenOrder) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
 	}
 	return 0
 }
@@ -926,7 +1077,18 @@ type Order struct {
 	// The epoch of the sender's role lease.
 	LeaseEpoch uint64 `protobuf:"varint,8,opt,name=lease_epoch,json=leaseEpoch,proto3" json:"lease_epoch,omitempty"`
 	// The epoch of the host's claim.
-	ClaimEpoch    uint64 `protobuf:"varint,9,opt,name=claim_epoch,json=claimEpoch,proto3" json:"claim_epoch,omitempty"`
+	ClaimEpoch uint64 `protobuf:"varint,9,opt,name=claim_epoch,json=claimEpoch,proto3" json:"claim_epoch,omitempty"`
+	// The job this order is for: 16 bytes as 32 lower-case hex digits, random or
+	// derived from a key outside the mesh (see "Jobs"). Must be set, for every
+	// action. An action that is no submitted job, such as a power action, gets a
+	// new random one per decision.
+	JobId string `protobuf:"bytes,10,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	// Which attempt at the job this is, from 1. The host acts on each at most once,
+	// and a higher one only after LOST or work_not_begun (rules H9 and P7).
+	Attempt uint32 `protobuf:"varint,11,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	// Set when this job deliberately repeats an earlier one: that job's job_id.
+	// For people and logs; no rule depends on it.
+	RerunOf       string `protobuf:"bytes,12,opt,name=rerun_of,json=rerunOf,proto3" json:"rerun_of,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1022,6 +1184,27 @@ func (x *Order) GetClaimEpoch() uint64 {
 		return x.ClaimEpoch
 	}
 	return 0
+}
+
+func (x *Order) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *Order) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *Order) GetRerunOf() string {
+	if x != nil {
+		return x.RerunOf
+	}
+	return ""
 }
 
 // A secret handed to one host inside an Order.
@@ -1193,7 +1376,7 @@ type OrderResult struct {
 	Refusal RefusalReason `protobuf:"varint,3,opt,name=refusal,proto3,enum=thalmesh.dispatch.v1.RefusalReason" json:"refusal,omitempty"`
 	// Text for people.
 	Detail string `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
-	// The rest is set for FINISHED, as far as the host knows it.
+	// Fields 5 to 10 and 12 are set for FINISHED, as far as the host knows them.
 	ExitCode        int32  `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
 	DurationMs      uint64 `protobuf:"varint,6,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
 	PeakMemoryBytes uint64 `protobuf:"varint,7,opt,name=peak_memory_bytes,json=peakMemoryBytes,proto3" json:"peak_memory_bytes,omitempty"`
@@ -1206,6 +1389,20 @@ type OrderResult struct {
 	SentAtUnixMs int64    `protobuf:"varint,11,opt,name=sent_at_unix_ms,json=sentAtUnixMs,proto3" json:"sent_at_unix_ms,omitempty"`
 	// The host stopped it at a limit of time or memory; exit_code says nothing.
 	LimitExceeded bool `protobuf:"varint,12,opt,name=limit_exceeded,json=limitExceeded,proto3" json:"limit_exceeded,omitempty"`
+	// Order.job_id and attempt, set in every state in which the host has them.
+	JobId   string `protobuf:"bytes,13,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	Attempt uint32 `protobuf:"varint,14,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	// Set for DUPLICATE_JOB.
+	JobHolder *JobHolder `protobuf:"bytes,15,opt,name=job_holder,json=jobHolder,proto3" json:"job_holder,omitempty"`
+	// Only with FINISHED; it means nothing with another state. The host started
+	// the order, but the job's own work never began and never will: the image
+	// could not be pulled, the VM did not start, a runner ended without having
+	// been given a job. exit_code then says nothing. The host sets it only when it
+	// knows this for certain; false means that the work began or may have. After a
+	// restart it knows it only when it writes durably, before the work can begin,
+	// that it is about to, and that mark is missing. That nothing is found running
+	// proves nothing.
+	WorkNotBegun  bool `protobuf:"varint,16,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1324,6 +1521,131 @@ func (x *OrderResult) GetLimitExceeded() bool {
 	return false
 }
 
+func (x *OrderResult) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *OrderResult) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *OrderResult) GetJobHolder() *JobHolder {
+	if x != nil {
+		return x.JobHolder
+	}
+	return nil
+}
+
+func (x *OrderResult) GetWorkNotBegun() bool {
+	if x != nil {
+		return x.WorkNotBegun
+	}
+	return false
+}
+
+// The order that holds a job on the host (rule H9).
+type JobHolder struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	// The role that gave it.
+	GiverRole string `protobuf:"bytes,2,opt,name=giver_role,json=giverRole,proto3" json:"giver_role,omitempty"`
+	Attempt   uint32 `protobuf:"varint,3,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	// Its state when the other order was refused.
+	State OrderState `protobuf:"varint,4,opt,name=state,proto3,enum=thalmesh.dispatch.v1.OrderState" json:"state,omitempty"`
+	// The fields of the same name in that order's OrderResult, so that a scheduler
+	// to which the result never went learns how the job ended.
+	WorkNotBegun  bool  `protobuf:"varint,5,opt,name=work_not_begun,json=workNotBegun,proto3" json:"work_not_begun,omitempty"`
+	ExitCode      int32 `protobuf:"varint,6,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
+	LimitExceeded bool  `protobuf:"varint,7,opt,name=limit_exceeded,json=limitExceeded,proto3" json:"limit_exceeded,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *JobHolder) Reset() {
+	*x = JobHolder{}
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JobHolder) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JobHolder) ProtoMessage() {}
+
+func (x *JobHolder) ProtoReflect() protoreflect.Message {
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JobHolder.ProtoReflect.Descriptor instead.
+func (*JobHolder) Descriptor() ([]byte, []int) {
+	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *JobHolder) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *JobHolder) GetGiverRole() string {
+	if x != nil {
+		return x.GiverRole
+	}
+	return ""
+}
+
+func (x *JobHolder) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *JobHolder) GetState() OrderState {
+	if x != nil {
+		return x.State
+	}
+	return OrderState_ORDER_STATE_UNSPECIFIED
+}
+
+func (x *JobHolder) GetWorkNotBegun() bool {
+	if x != nil {
+		return x.WorkNotBegun
+	}
+	return false
+}
+
+func (x *JobHolder) GetExitCode() int32 {
+	if x != nil {
+		return x.ExitCode
+	}
+	return 0
+}
+
+func (x *JobHolder) GetLimitExceeded() bool {
+	if x != nil {
+		return x.LimitExceeded
+	}
+	return false
+}
+
 // dispatch.result.ack: the scheduler has durably recorded these final results
 // and the host may stop repeating them. Also sent for results the scheduler
 // has already recorded or whose order it does not know. Sent to the host's
@@ -1339,7 +1661,7 @@ type ResultAck struct {
 
 func (x *ResultAck) Reset() {
 	*x = ResultAck{}
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[10]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1351,7 +1673,7 @@ func (x *ResultAck) String() string {
 func (*ResultAck) ProtoMessage() {}
 
 func (x *ResultAck) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[10]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +1686,7 @@ func (x *ResultAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResultAck.ProtoReflect.Descriptor instead.
 func (*ResultAck) Descriptor() ([]byte, []int) {
-	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{10}
+	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ResultAck) GetOrderIds() []string {
@@ -1389,7 +1711,9 @@ func (x *ResultAck) GetLeaseEpoch() uint64 {
 // than 30 seconds ahead. The host's current scheduler may cancel any order,
 // whoever gave it; a former scheduler none. An order that has ended keeps its
 // result, which the host reports again. An unknown order_id is entered as
-// CANCELLED, so that an order arriving after its cancel does not run.
+// CANCELLED, so that an order arriving after its cancel does not run. When the
+// order arrives, that entry takes its job_id and attempt and holds the job from
+// then on (rule H9).
 type Cancel struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	OrderId string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
@@ -1408,7 +1732,7 @@ type Cancel struct {
 
 func (x *Cancel) Reset() {
 	*x = Cancel{}
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[11]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1420,7 +1744,7 @@ func (x *Cancel) String() string {
 func (*Cancel) ProtoMessage() {}
 
 func (x *Cancel) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[11]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1433,7 +1757,7 @@ func (x *Cancel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Cancel.ProtoReflect.Descriptor instead.
 func (*Cancel) Descriptor() ([]byte, []int) {
-	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{11}
+	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Cancel) GetOrderId() string {
@@ -1515,7 +1839,7 @@ type Query struct {
 
 func (x *Query) Reset() {
 	*x = Query{}
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[12]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1527,7 +1851,7 @@ func (x *Query) String() string {
 func (*Query) ProtoMessage() {}
 
 func (x *Query) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[12]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1540,7 +1864,7 @@ func (x *Query) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Query.ProtoReflect.Descriptor instead.
 func (*Query) Descriptor() ([]byte, []int) {
-	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{12}
+	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Query) GetQueryId() string {
@@ -1603,7 +1927,7 @@ type Answer struct {
 
 func (x *Answer) Reset() {
 	*x = Answer{}
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[13]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1615,7 +1939,7 @@ func (x *Answer) String() string {
 func (*Answer) ProtoMessage() {}
 
 func (x *Answer) ProtoReflect() protoreflect.Message {
-	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[13]
+	mi := &file_thalmesh_dispatch_v1_dispatch_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1628,7 +1952,7 @@ func (x *Answer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Answer.ProtoReflect.Descriptor instead.
 func (*Answer) Descriptor() ([]byte, []int) {
-	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{13}
+	return file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Answer) GetQueryId() string {
@@ -1710,7 +2034,7 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x04free\x18\x03 \x01(\rR\x04free\"L\n" +
 	"\x0eDeclaredAction\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12&\n" +
-	"\x0fmax_age_seconds\x18\x02 \x01(\rR\rmaxAgeSeconds\"\xea\x01\n" +
+	"\x0fmax_age_seconds\x18\x02 \x01(\rR\rmaxAgeSeconds\"\x9b\x02\n" +
 	"\tOpenOrder\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
 	"\n" +
@@ -1718,14 +2042,16 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x06action\x18\x03 \x01(\tR\x06action\x12/\n" +
 	"\x03key\x18\x04 \x01(\v2\x1d.thalmesh.dispatch.v1.TaskKeyR\x03key\x12-\n" +
 	"\x13accepted_at_unix_ms\x18\x05 \x01(\x03R\x10acceptedAtUnixMs\x12+\n" +
-	"\x12started_at_unix_ms\x18\x06 \x01(\x03R\x0fstartedAtUnixMs\"S\n" +
+	"\x12started_at_unix_ms\x18\x06 \x01(\x03R\x0fstartedAtUnixMs\x12\x15\n" +
+	"\x06job_id\x18\a \x01(\tR\x05jobId\x12\x18\n" +
+	"\aattempt\x18\b \x01(\rR\aattempt\"S\n" +
 	"\aTaskKey\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x124\n" +
 	"\x06target\x18\x02 \x01(\v2\x1c.thalmesh.dispatch.v1.TargetR\x06target\"f\n" +
 	"\x06Target\x124\n" +
 	"\x04kind\x18\x01 \x01(\x0e2 .thalmesh.dispatch.v1.TargetKindR\x04kind\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\"\xbe\x03\n" +
+	"\x04path\x18\x03 \x01(\tR\x04path\"\x8a\x04\n" +
 	"\x05Order\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x16\n" +
 	"\x06action\x18\x02 \x01(\tR\x06action\x121\n" +
@@ -1737,7 +2063,11 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\vlease_epoch\x18\b \x01(\x04R\n" +
 	"leaseEpoch\x12\x1f\n" +
 	"\vclaim_epoch\x18\t \x01(\x04R\n" +
-	"claimEpoch\x1a9\n" +
+	"claimEpoch\x12\x15\n" +
+	"\x06job_id\x18\n" +
+	" \x01(\tR\x05jobId\x12\x18\n" +
+	"\aattempt\x18\v \x01(\rR\aattempt\x12\x19\n" +
+	"\brerun_of\x18\f \x01(\tR\arerunOf\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"7\n" +
@@ -1754,7 +2084,7 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\fmemory_bytes\x18\a \x01(\x04R\vmemoryBytes\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd0\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe7\x04\n" +
 	"\vOrderResult\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x126\n" +
 	"\x05state\x18\x02 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\x12=\n" +
@@ -1769,7 +2099,21 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x03key\x18\n" +
 	" \x01(\v2\x1d.thalmesh.dispatch.v1.TaskKeyR\x03key\x12%\n" +
 	"\x0fsent_at_unix_ms\x18\v \x01(\x03R\fsentAtUnixMs\x12%\n" +
-	"\x0elimit_exceeded\x18\f \x01(\bR\rlimitExceeded\"I\n" +
+	"\x0elimit_exceeded\x18\f \x01(\bR\rlimitExceeded\x12\x15\n" +
+	"\x06job_id\x18\r \x01(\tR\x05jobId\x12\x18\n" +
+	"\aattempt\x18\x0e \x01(\rR\aattempt\x12>\n" +
+	"\n" +
+	"job_holder\x18\x0f \x01(\v2\x1f.thalmesh.dispatch.v1.JobHolderR\tjobHolder\x12$\n" +
+	"\x0ework_not_begun\x18\x10 \x01(\bR\fworkNotBegun\"\x81\x02\n" +
+	"\tJobHolder\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x1d\n" +
+	"\n" +
+	"giver_role\x18\x02 \x01(\tR\tgiverRole\x12\x18\n" +
+	"\aattempt\x18\x03 \x01(\rR\aattempt\x126\n" +
+	"\x05state\x18\x04 \x01(\x0e2 .thalmesh.dispatch.v1.OrderStateR\x05state\x12$\n" +
+	"\x0ework_not_begun\x18\x05 \x01(\bR\fworkNotBegun\x12\x1b\n" +
+	"\texit_code\x18\x06 \x01(\x05R\bexitCode\x12%\n" +
+	"\x0elimit_exceeded\x18\a \x01(\bR\rlimitExceeded\"I\n" +
 	"\tResultAck\x12\x1b\n" +
 	"\torder_ids\x18\x01 \x03(\tR\borderIds\x12\x1f\n" +
 	"\vlease_epoch\x18\x02 \x01(\x04R\n" +
@@ -1824,7 +2168,7 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x13ORDER_STATE_REFUSED\x10\x03\x12\x18\n" +
 	"\x14ORDER_STATE_FINISHED\x10\x04\x12\x19\n" +
 	"\x15ORDER_STATE_CANCELLED\x10\x05\x12\x14\n" +
-	"\x10ORDER_STATE_LOST\x10\x06*\xf5\x01\n" +
+	"\x10ORDER_STATE_LOST\x10\x06*\x97\x02\n" +
 	"\rRefusalReason\x12\x1e\n" +
 	"\x1aREFUSAL_REASON_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16REFUSAL_REASON_EXPIRED\x10\x01\x12\x18\n" +
@@ -1833,7 +2177,8 @@ const file_thalmesh_dispatch_v1_dispatch_proto_rawDesc = "" +
 	"\x16REFUSAL_REASON_INVALID\x10\x04\x12\x1c\n" +
 	"\x18REFUSAL_REASON_CONDITION\x10\x05\x12\x17\n" +
 	"\x13REFUSAL_REASON_BUSY\x10\x06\x12\x18\n" +
-	"\x14REFUSAL_REASON_CLAIM\x10\a*^\n" +
+	"\x14REFUSAL_REASON_CLAIM\x10\a\x12 \n" +
+	"\x1cREFUSAL_REASON_DUPLICATE_JOB\x10\b*^\n" +
 	"\rAnswerVerdict\x12\x1e\n" +
 	"\x1aANSWER_VERDICT_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12ANSWER_VERDICT_YES\x10\x01\x12\x15\n" +
@@ -1853,7 +2198,7 @@ func file_thalmesh_dispatch_v1_dispatch_proto_rawDescGZIP() []byte {
 }
 
 var file_thalmesh_dispatch_v1_dispatch_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_thalmesh_dispatch_v1_dispatch_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_thalmesh_dispatch_v1_dispatch_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_thalmesh_dispatch_v1_dispatch_proto_goTypes = []any{
 	(TargetKind)(0),        // 0: thalmesh.dispatch.v1.TargetKind
 	(OrderState)(0),        // 1: thalmesh.dispatch.v1.OrderState
@@ -1869,19 +2214,20 @@ var file_thalmesh_dispatch_v1_dispatch_proto_goTypes = []any{
 	(*SecretValue)(nil),    // 11: thalmesh.dispatch.v1.SecretValue
 	(*TaskRun)(nil),        // 12: thalmesh.dispatch.v1.TaskRun
 	(*OrderResult)(nil),    // 13: thalmesh.dispatch.v1.OrderResult
-	(*ResultAck)(nil),      // 14: thalmesh.dispatch.v1.ResultAck
-	(*Cancel)(nil),         // 15: thalmesh.dispatch.v1.Cancel
-	(*Query)(nil),          // 16: thalmesh.dispatch.v1.Query
-	(*Answer)(nil),         // 17: thalmesh.dispatch.v1.Answer
-	nil,                    // 18: thalmesh.dispatch.v1.Heartbeat.FactsEntry
-	nil,                    // 19: thalmesh.dispatch.v1.Order.ParamsEntry
-	nil,                    // 20: thalmesh.dispatch.v1.TaskRun.EnvEntry
-	nil,                    // 21: thalmesh.dispatch.v1.Query.ParamsEntry
-	nil,                    // 22: thalmesh.dispatch.v1.Answer.ParamsEntry
+	(*JobHolder)(nil),      // 14: thalmesh.dispatch.v1.JobHolder
+	(*ResultAck)(nil),      // 15: thalmesh.dispatch.v1.ResultAck
+	(*Cancel)(nil),         // 16: thalmesh.dispatch.v1.Cancel
+	(*Query)(nil),          // 17: thalmesh.dispatch.v1.Query
+	(*Answer)(nil),         // 18: thalmesh.dispatch.v1.Answer
+	nil,                    // 19: thalmesh.dispatch.v1.Heartbeat.FactsEntry
+	nil,                    // 20: thalmesh.dispatch.v1.Order.ParamsEntry
+	nil,                    // 21: thalmesh.dispatch.v1.TaskRun.EnvEntry
+	nil,                    // 22: thalmesh.dispatch.v1.Query.ParamsEntry
+	nil,                    // 23: thalmesh.dispatch.v1.Answer.ParamsEntry
 }
 var file_thalmesh_dispatch_v1_dispatch_proto_depIdxs = []int32{
 	5,  // 0: thalmesh.dispatch.v1.Heartbeat.capacity:type_name -> thalmesh.dispatch.v1.SlotCapacity
-	18, // 1: thalmesh.dispatch.v1.Heartbeat.facts:type_name -> thalmesh.dispatch.v1.Heartbeat.FactsEntry
+	19, // 1: thalmesh.dispatch.v1.Heartbeat.facts:type_name -> thalmesh.dispatch.v1.Heartbeat.FactsEntry
 	6,  // 2: thalmesh.dispatch.v1.Heartbeat.actions:type_name -> thalmesh.dispatch.v1.DeclaredAction
 	7,  // 3: thalmesh.dispatch.v1.Heartbeat.open_orders:type_name -> thalmesh.dispatch.v1.OpenOrder
 	13, // 4: thalmesh.dispatch.v1.Heartbeat.unconfirmed_results:type_name -> thalmesh.dispatch.v1.OrderResult
@@ -1889,21 +2235,23 @@ var file_thalmesh_dispatch_v1_dispatch_proto_depIdxs = []int32{
 	9,  // 6: thalmesh.dispatch.v1.TaskKey.target:type_name -> thalmesh.dispatch.v1.Target
 	0,  // 7: thalmesh.dispatch.v1.Target.kind:type_name -> thalmesh.dispatch.v1.TargetKind
 	12, // 8: thalmesh.dispatch.v1.Order.task:type_name -> thalmesh.dispatch.v1.TaskRun
-	19, // 9: thalmesh.dispatch.v1.Order.params:type_name -> thalmesh.dispatch.v1.Order.ParamsEntry
+	20, // 9: thalmesh.dispatch.v1.Order.params:type_name -> thalmesh.dispatch.v1.Order.ParamsEntry
 	11, // 10: thalmesh.dispatch.v1.Order.secrets:type_name -> thalmesh.dispatch.v1.SecretValue
 	8,  // 11: thalmesh.dispatch.v1.TaskRun.key:type_name -> thalmesh.dispatch.v1.TaskKey
-	20, // 12: thalmesh.dispatch.v1.TaskRun.env:type_name -> thalmesh.dispatch.v1.TaskRun.EnvEntry
+	21, // 12: thalmesh.dispatch.v1.TaskRun.env:type_name -> thalmesh.dispatch.v1.TaskRun.EnvEntry
 	1,  // 13: thalmesh.dispatch.v1.OrderResult.state:type_name -> thalmesh.dispatch.v1.OrderState
 	2,  // 14: thalmesh.dispatch.v1.OrderResult.refusal:type_name -> thalmesh.dispatch.v1.RefusalReason
 	8,  // 15: thalmesh.dispatch.v1.OrderResult.key:type_name -> thalmesh.dispatch.v1.TaskKey
-	21, // 16: thalmesh.dispatch.v1.Query.params:type_name -> thalmesh.dispatch.v1.Query.ParamsEntry
-	3,  // 17: thalmesh.dispatch.v1.Answer.verdict:type_name -> thalmesh.dispatch.v1.AnswerVerdict
-	22, // 18: thalmesh.dispatch.v1.Answer.params:type_name -> thalmesh.dispatch.v1.Answer.ParamsEntry
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	14, // 16: thalmesh.dispatch.v1.OrderResult.job_holder:type_name -> thalmesh.dispatch.v1.JobHolder
+	1,  // 17: thalmesh.dispatch.v1.JobHolder.state:type_name -> thalmesh.dispatch.v1.OrderState
+	22, // 18: thalmesh.dispatch.v1.Query.params:type_name -> thalmesh.dispatch.v1.Query.ParamsEntry
+	3,  // 19: thalmesh.dispatch.v1.Answer.verdict:type_name -> thalmesh.dispatch.v1.AnswerVerdict
+	23, // 20: thalmesh.dispatch.v1.Answer.params:type_name -> thalmesh.dispatch.v1.Answer.ParamsEntry
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_thalmesh_dispatch_v1_dispatch_proto_init() }
@@ -1917,7 +2265,7 @@ func file_thalmesh_dispatch_v1_dispatch_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_thalmesh_dispatch_v1_dispatch_proto_rawDesc), len(file_thalmesh_dispatch_v1_dispatch_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   19,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

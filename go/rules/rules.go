@@ -1,7 +1,8 @@
 // Package rules holds the receiver rules of thalmesh that are plain
 // computation (see the comment on Envelope in envelope.proto): expiry, the
-// signature input and the ordered-lane tracker. It does no I/O and keeps no
-// clock; callers pass unix milliseconds.
+// signature input and the ordered-lane tracker. It also derives the job id of
+// a dispatch order. It does no I/O and keeps no clock; callers pass unix
+// milliseconds.
 package rules
 
 import "math"
