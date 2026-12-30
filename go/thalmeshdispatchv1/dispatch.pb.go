@@ -20,7 +20,8 @@
 // Terms:
 //   claim   the SchedulerClaim that the evaluated roster holds for a host. It
 //           names the one role the host follows.
-//   giver   the role whose holder gave an order.
+//   giver   the role whose holder gave an order, together with its scope: the
+//           same role name in two scopes is two givers.
 //   ledger  the host's durable record of orders, keyed by (giver, order_id).
 //           It survives a restart. A host whose disk can be rolled back (a VM
 //           snapshot) keeps it elsewhere or starts a new one after a restore.

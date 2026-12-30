@@ -12,7 +12,7 @@ public static class ReceiverRules
     /// <summary>Lifetime that applies when Body.expires_at_unix_ms is 0.</summary>
     public const long DefaultLifetimeMs = 7L * 24 * 60 * 60 * 1000;
 
-    /// <summary>How long (node, envelope_id) and lane floors are kept: the 8-day epoch-key life plus a day.</summary>
+    /// <summary>How long (scope, node, envelope_id) and lane floors are kept: the 8-day epoch-key life plus a day.</summary>
     public const long SeenWindowMs = 9L * 24 * 60 * 60 * 1000;
 
     /// <summary>The longest an ordered lane waits for a missing seq.</summary>

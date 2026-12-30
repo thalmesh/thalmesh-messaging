@@ -214,13 +214,13 @@ func (SizeBucket) EnumDescriptor() ([]byte, []int) {
 //     rejected), or that cap when it is 0. Drop when now > deadline + skew.
 //     The cap keeps every deadline inside the 9-day seen window, so an
 //     envelope whose seen entry has aged out is always expired.
-//  8. Dedup on (Body.node, envelope_id) in the INBOX seen window of 9 days
+//  8. Dedup on (scope, Body.node, envelope_id) in the INBOX seen window of 9 days
 //     (longest epoch-key life of 8 days + 1 day, so every envelope that still
 //     opens is still remembered). A duplicate is not filed again but is
 //     re-acked, so a sender whose ack was lost stops resending.
 //  9. Ordered lanes (Body.unordered false): drop any seq at or below the
-//     lane's floor, the highest seq delivered or skipped for (node, lane);
-//     the floor is kept as long as the seen window. Deliver in seq order. A
+//     lane's floor, the highest seq delivered or skipped for
+//     (scope, node, lane); the floor is kept as long as the seen window. Deliver in seq order. A
 //     gap is waited for at most 60 s from the arrival of the first envelope
 //     behind it, and never past the expiry of an envelope waiting behind it;
 //     then the missing seqs are skipped, recorded, and the floor moves past
@@ -292,7 +292,8 @@ type RoutingHeader struct {
 	// [a-z0-9-], 1-32 characters. Also the first token of mailbox subjects.
 	Scope string `protobuf:"bytes,2,opt,name=scope,proto3" json:"scope,omitempty"`
 	// 16 bytes from a CSPRNG, fixed at first send and kept across resends.
-	// JetStream Nats-Msg-Id on the hubs; with Body.node the receiver's dedup key.
+	// JetStream Nats-Msg-Id on the hubs; with the scope and Body.node the
+	// receiver's dedup key.
 	EnvelopeId []byte `protobuf:"bytes,3,opt,name=envelope_id,json=envelopeId,proto3" json:"envelope_id,omitempty"`
 	// Padded plaintext size class, so intermediaries learn little from sizes.
 	SizeBucket SizeBucket `protobuf:"varint,4,opt,name=size_bucket,json=sizeBucket,proto3,enum=thalmesh.v1.SizeBucket" json:"size_bucket,omitempty"`

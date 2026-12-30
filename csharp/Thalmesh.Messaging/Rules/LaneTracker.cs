@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Thalmesh.Messaging.Rules;
 
 /// <summary>
-/// Orders the envelopes of one ordered (node, lane). The floor is the highest seq delivered or skipped;
+/// Orders the envelopes of one ordered (scope, node, lane). The floor is the highest seq delivered or skipped;
 /// callers persist it with the seen window and pass it back after a restart. Not safe for concurrent use.
 /// </summary>
 public sealed class LaneTracker

@@ -147,9 +147,9 @@ type Body struct {
 	Destination *Destination `protobuf:"bytes,3,opt,name=destination,proto3" json:"destination,omitempty"`
 	// Sending node's name. Checked against the roster entry of the signer.
 	Node string `protobuf:"bytes,4,opt,name=node,proto3" json:"node,omitempty"`
-	// Order is kept per (node, lane) only.
+	// Order is kept per (scope, node, lane) only.
 	Lane string `protobuf:"bytes,5,opt,name=lane,proto3" json:"lane,omitempty"`
-	// Ordered lanes: gapless per (node, lane), from 1. Never restarts: not at a
+	// Ordered lanes: gapless per (scope, node, lane), from 1. Never restarts: not at a
 	// key epoch, not on restart (the node keeps it in its OUTBOX state).
 	// Unordered lanes: 0.
 	Seq          uint64       `protobuf:"varint,6,opt,name=seq,proto3" json:"seq,omitempty"`

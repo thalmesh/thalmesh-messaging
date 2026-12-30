@@ -7,7 +7,7 @@ public enum TMReceiverRules {
     public static let skewMs: Int64 = 2 * 60 * 1000
     /// Lifetime applied when Body.expires_at_unix_ms is 0.
     public static let defaultLifetimeMs: Int64 = 7 * 24 * 60 * 60 * 1000
-    /// How long (node, envelope_id) and lane floors are kept: the 8-day
+    /// How long (scope, node, envelope_id) and lane floors are kept: the 8-day
     /// epoch-key life plus a day.
     public static let seenWindowMs: Int64 = 9 * 24 * 60 * 60 * 1000
     /// The longest an ordered lane waits for a missing seq.
